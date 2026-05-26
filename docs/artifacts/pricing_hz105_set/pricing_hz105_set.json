@@ -1,0 +1,161 @@
+{
+  "test_name": "Pricing Test - HZ 105 / Hybrid (GEN3) (SET)",
+  "test_description": "Validates HZ 105 warm air heater rental pricing on SET tenant by creating a Sales project with Test template, adding HZ 105 equipment with 4 price classes, then for each class iterating through rental period boundary days and comparing the displayed CHF/day rate against expected values from the pricing data file to ensure tier transitions are correct.",
+  "test_group": "Pricelist Validation",
+  "started_at": "2026-05-25 11:25:51 UTC",
+  "test_case_number": "09-02-02",
+  "duration": "00 hr 01 min 36 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/05-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked Projects menu",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/06-clicked-projects-menu.jpeg"
+    },
+    {
+      "step": "Clicked Proposal tab",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/07-clicked-proposal-tab.jpeg"
+    },
+    {
+      "step": "Selected Sales from application dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/08-selected-sales-from-application-dropdown.jpeg"
+    },
+    {
+      "step": "Selected Lead source",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/09-selected-lead-source.jpeg"
+    },
+    {
+      "step": "Selected Test from template dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/10-selected-test-from-template-dropdown.jpeg"
+    },
+    {
+      "step": "Filled project form fields",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/11-filled-project-form-fields.jpeg"
+    },
+    {
+      "step": "Clicked Next button (step 1)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/12-clicked-next-button-step-1.jpeg"
+    },
+    {
+      "step": "Clicked add_circle for Gen 3 / 105 kW / WA",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/13-clicked-add-circle-for-gen-3-105-kw-wa.jpeg"
+    },
+    {
+      "step": "Selected Category: Warm air heaters",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/14-selected-category-warm-air-heaters.jpeg"
+    },
+    {
+      "step": "Selected Group: HZ 105 / Hybrid (GEN3)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/15-selected-group-hz-105-hybrid-gen3.jpeg"
+    },
+    {
+      "step": "Selected Price Class: Gen 3 / 105 kW / WA",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/16-selected-price-class-gen-3-105-kw-wa.jpeg"
+    },
+    {
+      "step": "Clicked Ok to add Gen 3 / 105 kW / WA",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/17-clicked-ok-to-add-gen-3-105-kw-wa.jpeg"
+    },
+    {
+      "step": "Gen 3 / 105 kW / WA: 1 days = 150.0 CHF (expected 150.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/18-gen-3-105-kw-wa-1-days-150-0-chf-expected-150-0.jpeg"
+    },
+    {
+      "step": "Gen 3 / 105 kW / WA: 10 days = 150.0 CHF (expected 150.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/19-gen-3-105-kw-wa-10-days-150-0-chf-expected-150-0.jpeg"
+    },
+    {
+      "step": "Gen 3 / 105 kW / WA: 11 days = 118.0 CHF (expected 118.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/20-gen-3-105-kw-wa-11-days-118-0-chf-expected-118-0.jpeg"
+    },
+    {
+      "step": "Gen 3 / 105 kW / WA: 30 days = 118.0 CHF (expected 118.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/21-gen-3-105-kw-wa-30-days-118-0-chf-expected-118-0.jpeg"
+    },
+    {
+      "step": "Gen 3 / 105 kW / WA: 31 days = 87.0 CHF (expected 87.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/22-gen-3-105-kw-wa-31-days-87-0-chf-expected-87-0.jpeg"
+    },
+    {
+      "step": "Gen 3 / 105 kW / WA: 90 days = 87.0 CHF (expected 87.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/23-gen-3-105-kw-wa-90-days-87-0-chf-expected-87-0.jpeg"
+    },
+    {
+      "step": "Gen 3 / 105 kW / WA: 91 days = 84.0 CHF (expected 84.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/24-gen-3-105-kw-wa-91-days-84-0-chf-expected-84-0.jpeg"
+    },
+    {
+      "step": "Gen 3 / 105 kW / WA: 180 days = 84.0 CHF (expected 84.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/25-gen-3-105-kw-wa-180-days-84-0-chf-expected-84-0.jpeg"
+    },
+    {
+      "step": "Gen 3 / 105 kW / WA: 181 days = 80.0 CHF (expected 80.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/26-gen-3-105-kw-wa-181-days-80-0-chf-expected-80-0.jpeg"
+    },
+    {
+      "step": "Gen 3 / 105 kW / WA: 360 days = 80.0 CHF (expected 80.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/27-gen-3-105-kw-wa-360-days-80-0-chf-expected-80-0.jpeg"
+    },
+    {
+      "step": "Gen 3 / 105 kW / WA: 361 days = 63.0 CHF (expected 63.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/28-gen-3-105-kw-wa-361-days-63-0-chf-expected-63-0.jpeg"
+    },
+    {
+      "step": "Gen 3 / 105 kW / WA: 365 days = 63.0 CHF (expected 63.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/29-gen-3-105-kw-wa-365-days-63-0-chf-expected-63-0.jpeg"
+    },
+    {
+      "step": "Final screenshot captured - HZ 105 Pricing test complete",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_hz105_set/screenshots/30-final-screenshot-captured-hz-105-pricing-test-complete.jpeg"
+    }
+  ]
+}

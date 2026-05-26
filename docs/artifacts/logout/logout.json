@@ -1,0 +1,56 @@
+{
+  "test_name": "Logout Test",
+  "test_description": "Verifies user logout by logging in, clicking the logout button in the user menu, and confirming the browser redirects back to the login page.",
+  "test_group": "Dashboard Functionality",
+  "started_at": "2026-05-25 09:39:04 UTC",
+  "test_case_number": "02-02",
+  "duration": "00 hr 00 min 08 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/logout/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/logout/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/logout/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/logout/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Page fully loaded after login",
+      "status": "pass",
+      "screenshot": "artifacts/logout/screenshots/05-page-fully-loaded-after-login.jpeg"
+    },
+    {
+      "step": "Clicked logout button",
+      "status": "pass",
+      "screenshot": "artifacts/logout/screenshots/06-clicked-logout-button.jpeg"
+    },
+    {
+      "step": "Redirected to login page",
+      "status": "pass",
+      "screenshot": "artifacts/logout/screenshots/07-redirected-to-login-page.jpeg"
+    },
+    {
+      "step": "Login form elements present after logout",
+      "status": "pass",
+      "screenshot": "artifacts/logout/screenshots/08-login-form-elements-present-after-logout.jpeg"
+    },
+    {
+      "step": "Final screenshot captured - Logout test complete",
+      "status": "pass",
+      "screenshot": "artifacts/logout/screenshots/09-final-screenshot-captured-logout-test-complete.jpeg"
+    }
+  ]
+}

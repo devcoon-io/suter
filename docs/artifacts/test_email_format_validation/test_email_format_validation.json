@@ -1,0 +1,33 @@
+{
+  "test_name": "Verify Email Field Format Validation",
+  "test_description": "Login button stays disabled while the email format is invalid.",
+  "test_group": "Auth and Login - Login Page",
+  "test_case_id": "1.01.003",
+  "started_at": "2026-05-26 07:44:19 UTC",
+  "environment": "https://st.sutertechnologies.com/login",
+  "jira_link": "",
+  "duration": "00 hr 00 min 13 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_email_format_validation/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled invalid email and correct password",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_email_format_validation/screenshots/02-filled-invalid-email-and-correct-password.jpeg"
+    },
+    {
+      "step": "Login button is disabled (invalid email format)",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_email_format_validation/screenshots/03-login-button-is-disabled-invalid-email-format.jpeg"
+    },
+    {
+      "step": "User remains on login page",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_email_format_validation/screenshots/04-user-remains-on-login-page.jpeg"
+    }
+  ]
+}

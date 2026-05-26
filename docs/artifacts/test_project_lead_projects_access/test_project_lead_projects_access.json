@@ -1,0 +1,49 @@
+{
+  "test_name": "Verify Project Lead Projects Access",
+  "test_description": "Project Lead can view and manage projects assigned to them.",
+  "test_group": "Auth and Login - Project Lead",
+  "test_case_id": "1.07.004",
+  "started_at": "2026-05-26 07:47:10 UTC",
+  "environment": "https://st.sutertechnologies.com/login",
+  "jira_link": "",
+  "duration": "00 hr 00 min 15 sec",
+  "overall_status": "fail",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_project_lead_projects_access/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Login form elements present",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_project_lead_projects_access/screenshots/02-login-form-elements-present.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_project_lead_projects_access/screenshots/03-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_project_lead_projects_access/screenshots/04-submitted-login-form.jpeg"
+    },
+    {
+      "step": "URL left /login",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_project_lead_projects_access/screenshots/05-url-left-login.jpeg"
+    },
+    {
+      "step": "Logout icon visible \u2014 user authenticated",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_project_lead_projects_access/screenshots/06-logout-icon-visible-user-authenticated.jpeg"
+    },
+    {
+      "step": "TODO: implement assertion",
+      "status": "fail",
+      "details": "Not yet implemented \u2014 see CSV expected result in module docstring.",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_project_lead_projects_access/screenshots/07-todo-implement-assertion.jpeg"
+    }
+  ]
+}

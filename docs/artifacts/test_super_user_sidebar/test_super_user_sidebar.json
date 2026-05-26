@@ -1,0 +1,48 @@
+{
+  "test_name": "Verify Super User Sidebar Items",
+  "test_description": "Sidebar shows profile icon, Market Place, Dashboard, Projects, Customers, Equipment, Statistics, Admin, Remote Maintenance, Log out, plus the support footer.",
+  "test_group": "Auth and Login - Super User",
+  "test_case_id": "1.02.002",
+  "started_at": "2026-05-26 07:44:50 UTC",
+  "environment": "https://st.sutertechnologies.com/login",
+  "jira_link": "",
+  "duration": "00 hr 00 min 13 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_super_user_sidebar/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Logged in as Super User",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_super_user_sidebar/screenshots/02-logged-in-as-super-user.jpeg"
+    },
+    {
+      "step": "Selected 'SET' from tenant dropdown",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_super_user_sidebar/screenshots/03-selected-set-from-tenant-dropdown.jpeg"
+    },
+    {
+      "step": "Sidebar rendered",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_super_user_sidebar/screenshots/04-sidebar-rendered.jpeg"
+    },
+    {
+      "step": "Profile icon (account_circle) visible at top of sidebar",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_super_user_sidebar/screenshots/05-profile-icon-account-circle-visible-at-top-of-sidebar.jpeg"
+    },
+    {
+      "step": "All sidebar nav items visible: Market Place, Dashboard, Projects, Customers, Equipment, Statistics, Admin, Remote Maintenance, Log out",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_super_user_sidebar/screenshots/06-all-sidebar-nav-items-visible-market-place-dashboard-projects-customers-equipment-statistics-admin-remote-maintenance-log-out.jpeg"
+    },
+    {
+      "step": "Footer shows support email, phone, platform link, and availability hours",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_super_user_sidebar/screenshots/07-footer-shows-support-email-phone-platform-link-and-availability-hours.jpeg"
+    }
+  ]
+}

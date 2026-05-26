@@ -1,0 +1,96 @@
+{
+  "test_name": "Calculate Statistics Quantity and Total - SUD",
+  "test_description": "Verifies that the sum of quantities and totals for all categories matches the displayed totals for SUD tenant.",
+  "test_group": "Statistics",
+  "started_at": "2026-05-26 05:08:00 UTC",
+  "test_case_number": null,
+  "duration": "00 hr 00 min 12 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SUD from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/05-selected-sud-from-dropdown.jpeg"
+    },
+    {
+      "step": "Navigated to Statistics page",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/06-navigated-to-statistics-page.jpeg"
+    },
+    {
+      "step": "Dehumidification: Quantity=0, Total=0.00",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/07-dehumidification-quantity-0-total-0-00.jpeg"
+    },
+    {
+      "step": "Warm Air: Quantity=0, Total=0.00",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/08-warm-air-quantity-0-total-0-00.jpeg"
+    },
+    {
+      "step": "Hot Water: Quantity=0, Total=0.00",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/09-hot-water-quantity-0-total-0-00.jpeg"
+    },
+    {
+      "step": "Sales: Quantity=0, Total=0.00",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/10-sales-quantity-0-total-0-00.jpeg"
+    },
+    {
+      "step": "Displayed Quantity: 0",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/11-displayed-quantity-0.jpeg"
+    },
+    {
+      "step": "Displayed Total: 0.00",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/12-displayed-total-0-00.jpeg"
+    },
+    {
+      "step": "Calculated Quantity: 0",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/13-calculated-quantity-0.jpeg"
+    },
+    {
+      "step": "Calculated Total: 0.00",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/14-calculated-total-0-00.jpeg"
+    },
+    {
+      "step": "Quantity matches: 0 = 0",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/15-quantity-matches-0-0.jpeg"
+    },
+    {
+      "step": "Total matches: 0.00 \u2248 0.00",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/16-total-matches-0-00-0-00.jpeg"
+    },
+    {
+      "step": "Final screenshot - Statistics test complete for SUD",
+      "status": "pass",
+      "screenshot": "artifacts/calculate_statistics_quantity_total_sud/screenshots/17-final-screenshot-statistics-test-complete-for-sud.jpeg"
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "test_name": "Invoice Status (SET)",
+  "test_description": "Logs in, selects SET tenant, creates a Warm Air project with one S 150 device, moves it through Ordered (assigns a physical S 150 device via drag and drop) > Ready > Active, adds energy consumption entries, generates an invoice, verifies billing, moves the project to Invoicing stage, then verifies the project card background color is green (rgb(212, 237, 218)) indicating successful invoicing",
+  "test_group": "Invoicing",
+  "started_at": "2026-05-26 05:48:28 UTC",
+  "test_case_number": null,
+  "duration": "00 hr 03 min 43 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/05-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked Projects menu",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/06-clicked-projects-menu.jpeg"
+    },
+    {
+      "step": "Clicked Proposal tab",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/07-clicked-proposal-tab.jpeg"
+    },
+    {
+      "step": "Selected Warm Air from application dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/08-selected-warm-air-from-application-dropdown.jpeg"
+    },
+    {
+      "step": "Selected Lead source",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/09-selected-lead-source.jpeg"
+    },
+    {
+      "step": "Assigned equipment S 150",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/10-assigned-equipment-s-150.jpeg"
+    },
+    {
+      "step": "Filled project form fields",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/11-filled-project-form-fields.jpeg"
+    },
+    {
+      "step": "Clicked Next button (step 1)",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/12-clicked-next-button-step-1.jpeg"
+    },
+    {
+      "step": "Scrolled and clicked Next button (step 2)",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/13-scrolled-and-clicked-next-button-step-2.jpeg"
+    },
+    {
+      "step": "Selected customer from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/14-selected-customer-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked Create button",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/15-clicked-create-button.jpeg"
+    },
+    {
+      "step": "Offer number appeared - Project created",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/16-offer-number-appeared-project-created.jpeg"
+    },
+    {
+      "step": "Clicked Overview tab",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/17-clicked-overview-tab.jpeg"
+    },
+    {
+      "step": "Clicked Ordered button",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/18-clicked-ordered-button.jpeg"
+    },
+    {
+      "step": "Clicked all checkboxes and confirmed Ordered",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/19-clicked-all-checkboxes-and-confirmed-ordered.jpeg"
+    },
+    {
+      "step": "Found and clicked on Ordered project",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/20-found-and-clicked-on-ordered-project.jpeg"
+    },
+    {
+      "step": "Clicked Edit button on Ordered project",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/21-clicked-edit-button-on-ordered-project.jpeg"
+    },
+    {
+      "step": "Clicked Devices tab",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/22-clicked-devices-tab.jpeg"
+    },
+    {
+      "step": "Dragged first device to project",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/23-dragged-first-device-to-project.jpeg"
+    },
+    {
+      "step": "Selected S 150 and dragged device to slot",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/24-selected-s-150-and-dragged-device-to-slot.jpeg"
+    },
+    {
+      "step": "Clicked Save after device assignment",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/25-clicked-save-after-device-assignment.jpeg"
+    },
+    {
+      "step": "Clicked Ready button",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/26-clicked-ready-button.jpeg"
+    },
+    {
+      "step": "Completed Ready checklist",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/27-completed-ready-checklist.jpeg"
+    },
+    {
+      "step": "Clicked project in Ready column",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/28-clicked-project-in-ready-column.jpeg"
+    },
+    {
+      "step": "Clicked Active button",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/29-clicked-active-button.jpeg"
+    },
+    {
+      "step": "Completed Active checklist",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/30-completed-active-checklist.jpeg"
+    },
+    {
+      "step": "Project reached Active state - verified",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/31-project-reached-active-state-verified.jpeg"
+    },
+    {
+      "step": "Clicked Energy consumption tab",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/32-clicked-energy-consumption-tab.jpeg"
+    },
+    {
+      "step": "Added first energy entry (kWh=1, Initial)",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/33-added-first-energy-entry-kwh-1-initial.jpeg"
+    },
+    {
+      "step": "Set Start date to 24.05.2026 and End date to 28.05.2026",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/34-set-start-date-to-24-05-2026-and-end-date-to-28-05-2026.jpeg"
+    },
+    {
+      "step": "Added second energy entry (kWh=100, Intermediate)",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/35-added-second-energy-entry-kwh-100-intermediate.jpeg"
+    },
+    {
+      "step": "Added third energy entry (kWh=101, Final)",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/36-added-third-energy-entry-kwh-101-final.jpeg"
+    },
+    {
+      "step": "Clicked Invoicing tab",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/37-clicked-invoicing-tab.jpeg"
+    },
+    {
+      "step": "Clicked Energy in Billing sidebar",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/38-clicked-energy-in-billing-sidebar.jpeg"
+    },
+    {
+      "step": "Clicked switch_access_shortcut_add and confirmed",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/39-clicked-switch-access-shortcut-add-and-confirmed.jpeg"
+    },
+    {
+      "step": "Verified Energy accumulated is not zero in Billing",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/40-verified-energy-accumulated-is-not-zero-in-billing.jpeg"
+    },
+    {
+      "step": "Clicked Overview tab for Invoicing transition",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/41-clicked-overview-tab-for-invoicing-transition.jpeg"
+    },
+    {
+      "step": "Clicked Invoicing status button",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/42-clicked-invoicing-status-button.jpeg"
+    },
+    {
+      "step": "Checked all checkboxes and confirmed Invoicing",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/43-checked-all-checkboxes-and-confirmed-invoicing.jpeg"
+    },
+    {
+      "step": "Clicked project in Invoicing column",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/44-clicked-project-in-invoicing-column.jpeg"
+    },
+    {
+      "step": "Clicked Invoicing tab in project",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/45-clicked-invoicing-tab-in-project.jpeg"
+    },
+    {
+      "step": "Clicked Invoice button and confirmed",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/46-clicked-invoice-button-and-confirmed.jpeg"
+    },
+    {
+      "step": "Verified Created Date widget with today's date and AbacusId",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/47-verified-created-date-widget-with-today-s-date-and-abacusid.jpeg"
+    },
+    {
+      "step": "Project in Invoicing column with green background - status verified",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/48-project-in-invoicing-column-with-green-background-status-verified.jpeg"
+    },
+    {
+      "step": "Final screenshot captured - Invoice Status test complete",
+      "status": "pass",
+      "screenshot": "artifacts/invoice_status_set/screenshots/49-final-screenshot-captured-invoice-status-test-complete.jpeg"
+    }
+  ]
+}

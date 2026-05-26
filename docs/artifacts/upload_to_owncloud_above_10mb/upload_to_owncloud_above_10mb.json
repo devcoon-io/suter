@@ -1,0 +1,131 @@
+{
+  "test_name": "Upload to OwnCloud - Above 10MB (SET)",
+  "test_description": "Logs in, selects SET tenant, creates a Warm Air project, navigates to OwnCloud tab, attempts to upload a large CSV file (>10MB) to each folder, and verifies the size error snackbar appears",
+  "test_group": "Dashboard Functionality",
+  "started_at": "2026-05-26 02:27:34 UTC",
+  "test_case_number": null,
+  "duration": "00 hr 01 min 31 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/05-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked Projects menu",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/06-clicked-projects-menu.jpeg"
+    },
+    {
+      "step": "Clicked Proposal tab",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/07-clicked-proposal-tab.jpeg"
+    },
+    {
+      "step": "Selected Warm Air from application dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/08-selected-warm-air-from-application-dropdown.jpeg"
+    },
+    {
+      "step": "Selected Lead source",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/09-selected-lead-source.jpeg"
+    },
+    {
+      "step": "Filled project form fields",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/10-filled-project-form-fields.jpeg"
+    },
+    {
+      "step": "Clicked Next button (step 1)",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/11-clicked-next-button-step-1.jpeg"
+    },
+    {
+      "step": "Scrolled and clicked Next button (step 2)",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/12-scrolled-and-clicked-next-button-step-2.jpeg"
+    },
+    {
+      "step": "Selected customer from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/13-selected-customer-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked Create button",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/14-clicked-create-button.jpeg"
+    },
+    {
+      "step": "Offer number appeared - Project created",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/15-offer-number-appeared-project-created.jpeg"
+    },
+    {
+      "step": "Clicked OwnCloud tab",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/16-clicked-owncloud-tab.jpeg"
+    },
+    {
+      "step": "Size error shown for Acquisition",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/17-size-error-shown-for-acquisition.jpeg"
+    },
+    {
+      "step": "Size error shown for Invoices",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/18-size-error-shown-for-invoices.jpeg"
+    },
+    {
+      "step": "Size error shown for Order Acknowledgement",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/19-size-error-shown-for-order-acknowledgement.jpeg"
+    },
+    {
+      "step": "Size error shown for Order Delivery Note",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/20-size-error-shown-for-order-delivery-note.jpeg"
+    },
+    {
+      "step": "Size error shown for Photo",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/21-size-error-shown-for-photo.jpeg"
+    },
+    {
+      "step": "Size error shown for Plans",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/22-size-error-shown-for-plans.jpeg"
+    },
+    {
+      "step": "Size error shown for Reports",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/23-size-error-shown-for-reports.jpeg"
+    },
+    {
+      "step": "Final screenshot captured - Upload above 10MB test complete",
+      "status": "pass",
+      "screenshot": "artifacts/upload_to_owncloud_above_10mb/screenshots/24-final-screenshot-captured-upload-above-10mb-test-complete.jpeg"
+    }
+  ]
+}

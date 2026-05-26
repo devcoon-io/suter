@@ -1,0 +1,23 @@
+{
+  "test_name": "Verify STAGE Banner Displayed",
+  "test_description": "Orange STAGE banners are visible in the corners of the page.",
+  "test_group": "Auth and Login - Login Page",
+  "test_case_id": "1.01.011",
+  "started_at": "2026-05-26 07:44:44 UTC",
+  "environment": "https://st.sutertechnologies.com/login",
+  "jira_link": "",
+  "duration": "00 hr 00 min 05 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_stage_banner_displayed/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "STAGE banner visible on login page",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_stage_banner_displayed/screenshots/02-stage-banner-visible-on-login-page.jpeg"
+    }
+  ]
+}

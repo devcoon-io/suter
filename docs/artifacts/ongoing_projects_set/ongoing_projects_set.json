@@ -1,0 +1,71 @@
+{
+  "test_name": "Ongoing Projects Count Verification - SET",
+  "test_description": "Verifies that the ongoing projects count on dashboard matches the Active column count on kanban board for SET tenant.",
+  "test_group": "Dashboard Functionality",
+  "started_at": "2026-05-26 02:10:56 UTC",
+  "test_case_number": null,
+  "duration": "00 hr 00 min 20 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/ongoing_projects_set/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/ongoing_projects_set/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/ongoing_projects_set/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/ongoing_projects_set/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/ongoing_projects_set/screenshots/05-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Dashboard ongoing projects count: 101",
+      "status": "pass",
+      "screenshot": "artifacts/ongoing_projects_set/screenshots/06-dashboard-ongoing-projects-count-101.jpeg"
+    },
+    {
+      "step": "Navigated to kanban board",
+      "status": "pass",
+      "screenshot": "artifacts/ongoing_projects_set/screenshots/07-navigated-to-kanban-board.jpeg"
+    },
+    {
+      "step": "Found Active column",
+      "status": "pass",
+      "screenshot": "artifacts/ongoing_projects_set/screenshots/08-found-active-column.jpeg"
+    },
+    {
+      "step": "Clicked 'All' button to show all projects",
+      "status": "pass",
+      "screenshot": "artifacts/ongoing_projects_set/screenshots/09-clicked-all-button-to-show-all-projects.jpeg"
+    },
+    {
+      "step": "Active column projects count: 101",
+      "status": "pass",
+      "screenshot": "artifacts/ongoing_projects_set/screenshots/10-active-column-projects-count-101.jpeg"
+    },
+    {
+      "step": "Counts match - Dashboard: 101, Kanban Active: 101",
+      "status": "pass",
+      "screenshot": "artifacts/ongoing_projects_set/screenshots/11-counts-match-dashboard-101-kanban-active-101.jpeg"
+    },
+    {
+      "step": "Final screenshot - Ongoing projects test complete for SET",
+      "status": "pass",
+      "screenshot": "artifacts/ongoing_projects_set/screenshots/12-final-screenshot-ongoing-projects-test-complete-for-set.jpeg"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "test_name": "Verify Tenant Isolation",
+  "test_description": "Access is denied",
+  "test_group": "Auth and Login - Session & Security",
+  "test_case_id": "1.14.007",
+  "started_at": "2026-05-26 07:51:12 UTC",
+  "environment": "https://st.sutertechnologies.com/login",
+  "jira_link": "",
+  "duration": "00 hr 00 min 17 sec",
+  "overall_status": "fail",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_tenant_isolation/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Login form elements present",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_tenant_isolation/screenshots/02-login-form-elements-present.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_tenant_isolation/screenshots/03-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_tenant_isolation/screenshots/04-submitted-login-form.jpeg"
+    },
+    {
+      "step": "URL left /login",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_tenant_isolation/screenshots/05-url-left-login.jpeg"
+    },
+    {
+      "step": "Logout icon visible \u2014 user authenticated",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_tenant_isolation/screenshots/06-logout-icon-visible-user-authenticated.jpeg"
+    },
+    {
+      "step": "TODO: implement assertion",
+      "status": "fail",
+      "details": "Not yet implemented \u2014 see CSV expected result in module docstring.",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_tenant_isolation/screenshots/07-todo-implement-assertion.jpeg"
+    }
+  ]
+}

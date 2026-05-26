@@ -1,0 +1,161 @@
+{
+  "test_name": "Project Ordered Functionality Test (SET)",
+  "test_description": "Creates a new Warm Air project, moves it to Ordered status, and tests all tabs within the project detail view for SET tenant.",
+  "test_group": "Dashboard Functionality",
+  "started_at": "2026-05-25 09:49:21 UTC",
+  "test_case_number": "02-11",
+  "duration": "00 hr 01 min 25 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SET tenant",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/05-selected-set-tenant.jpeg"
+    },
+    {
+      "step": "Clicked Projects menu",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/06-clicked-projects-menu.jpeg"
+    },
+    {
+      "step": "Clicked Proposal tab",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/07-clicked-proposal-tab.jpeg"
+    },
+    {
+      "step": "Selected Warm Air application",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/08-selected-warm-air-application.jpeg"
+    },
+    {
+      "step": "Selected Lead source",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/09-selected-lead-source.jpeg"
+    },
+    {
+      "step": "Filled project form fields",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/10-filled-project-form-fields.jpeg"
+    },
+    {
+      "step": "Clicked Next button (step 1)",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/11-clicked-next-button-step-1.jpeg"
+    },
+    {
+      "step": "Clicked Next button (step 2)",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/12-clicked-next-button-step-2.jpeg"
+    },
+    {
+      "step": "Selected customer",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/13-selected-customer.jpeg"
+    },
+    {
+      "step": "Clicked Create button",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/14-clicked-create-button.jpeg"
+    },
+    {
+      "step": "Project created - Offer number appeared",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/15-project-created-offer-number-appeared.jpeg"
+    },
+    {
+      "step": "Navigated back to Projects",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/16-navigated-back-to-projects.jpeg"
+    },
+    {
+      "step": "Clicked last item in Offered column",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/17-clicked-last-item-in-offered-column.jpeg"
+    },
+    {
+      "step": "Clicked Edit button",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/18-clicked-edit-button.jpeg"
+    },
+    {
+      "step": "Selected Invoice Issuer",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/19-selected-invoice-issuer.jpeg"
+    },
+    {
+      "step": "Clicked Save button",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/20-clicked-save-button.jpeg"
+    },
+    {
+      "step": "Clicked Ordered button",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/21-clicked-ordered-button.jpeg"
+    },
+    {
+      "step": "Completed Ordered checklist",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/22-completed-ordered-checklist.jpeg"
+    },
+    {
+      "step": "Clicked last item in Ordered column",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/23-clicked-last-item-in-ordered-column.jpeg"
+    },
+    {
+      "step": "Overview tab - Ready button visible",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/24-overview-tab-ready-button-visible.jpeg"
+    },
+    {
+      "step": "Time Sheet tab - Date header visible",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/25-time-sheet-tab-date-header-visible.jpeg"
+    },
+    {
+      "step": "Conditions tab - Version title visible",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/26-conditions-tab-version-title-visible.jpeg"
+    },
+    {
+      "step": "Activities tab - clicked",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/27-activities-tab-clicked.jpeg"
+    },
+    {
+      "step": "Comments tab - Add button visible",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/28-comments-tab-add-button-visible.jpeg"
+    },
+    {
+      "step": "OwnCloud tab - Acquisition text visible",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/29-owncloud-tab-acquisition-text-visible.jpeg"
+    },
+    {
+      "step": "Final screenshot captured - Project ordered functionality test complete",
+      "status": "pass",
+      "screenshot": "artifacts/project_ordered_functionality_set/screenshots/30-final-screenshot-captured-project-ordered-functionality-test-complete.jpeg"
+    }
+  ]
+}

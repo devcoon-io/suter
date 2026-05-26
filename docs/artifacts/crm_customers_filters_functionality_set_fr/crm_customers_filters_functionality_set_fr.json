@@ -1,0 +1,371 @@
+{
+  "test_name": "CRM Customers - Filter Functionality FR (SET)",
+  "test_description": "Logs in, switches to French language, navigates to CRM > Clients on SET tenant, applies each filter dropdown one by one, and validates that the customer count changes after each filter is applied, then restores the default state",
+  "test_group": "CRM",
+  "started_at": "2026-05-26 06:05:30 UTC",
+  "test_case_number": "11-06",
+  "duration": "00 hr 04 min 23 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Set language to FR",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/05-set-language-to-fr.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/06-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Navigated to Clients page",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/07-navigated-to-clients-page.jpeg"
+    },
+    {
+      "step": "Initial customer count: 65",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/08-initial-customer-count-65.jpeg"
+    },
+    {
+      "step": "Statut - 'Inactif' changes count (65 \u2192 3)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/09-statut-inactif-changes-count-65-3.jpeg"
+    },
+    {
+      "step": "Statut - 'Inactif' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/10-statut-inactif-restored-to-default.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente - '11' changes count (65 \u2192 19)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/11-r-gion-de-vente-11-changes-count-65-19.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente - '11' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/12-r-gion-de-vente-11-restored-to-default.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente - '12' changes count (65 \u2192 7)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/13-r-gion-de-vente-12-changes-count-65-7.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente - '12' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/14-r-gion-de-vente-12-restored-to-default.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente - '13' changes count (65 \u2192 8)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/15-r-gion-de-vente-13-changes-count-65-8.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente - '13' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/16-r-gion-de-vente-13-restored-to-default.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente - '14' changes count (65 \u2192 8)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/17-r-gion-de-vente-14-changes-count-65-8.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente - '14' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/18-r-gion-de-vente-14-restored-to-default.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente - '15' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/19-r-gion-de-vente-15-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente - '15' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/20-r-gion-de-vente-15-restored-to-default.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente - '16' changes count (65 \u2192 7)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/21-r-gion-de-vente-16-changes-count-65-7.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente - '16' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/22-r-gion-de-vente-16-restored-to-default.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente - '20' changes count (65 \u2192 4)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/23-r-gion-de-vente-20-changes-count-65-4.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente - '20' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/24-r-gion-de-vente-20-restored-to-default.jpeg"
+    },
+    {
+      "step": "Blacklist - 'Oui' changes count (65 \u2192 0)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/25-blacklist-oui-changes-count-65-0.jpeg"
+    },
+    {
+      "step": "Blacklist - 'Oui' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/26-blacklist-oui-restored-to-default.jpeg"
+    },
+    {
+      "step": "Projet disponible - 'Potentiel' changes count (65 \u2192 0)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/27-projet-disponible-potentiel-changes-count-65-0.jpeg"
+    },
+    {
+      "step": "Projet disponible - 'Potentiel' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/28-projet-disponible-potentiel-restored-to-default.jpeg"
+    },
+    {
+      "step": "Projet disponible - 'Offert' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/29-projet-disponible-offert-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Projet disponible - 'Offert' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/30-projet-disponible-offert-restored-to-default.jpeg"
+    },
+    {
+      "step": "Projet disponible - 'Actif' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/31-projet-disponible-actif-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Projet disponible - 'Actif' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/32-projet-disponible-actif-restored-to-default.jpeg"
+    },
+    {
+      "step": "Projet disponible - 'A facturer' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/33-projet-disponible-a-facturer-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Projet disponible - 'A facturer' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/34-projet-disponible-a-facturer-restored-to-default.jpeg"
+    },
+    {
+      "step": "Gestionnaire de compte - 'Aucun compte cl\u00e9' changes count (65 \u2192 58)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/35-gestionnaire-de-compte-aucun-compte-cl-changes-count-65-58.jpeg"
+    },
+    {
+      "step": "Gestionnaire de compte - 'Aucun compte cl\u00e9' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/36-gestionnaire-de-compte-aucun-compte-cl-restored-to-default.jpeg"
+    },
+    {
+      "step": "Taper - 'Aucune valeur' changes count (65 \u2192 3)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/37-taper-aucune-valeur-changes-count-65-3.jpeg"
+    },
+    {
+      "step": "Taper - 'Aucune valeur' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/38-taper-aucune-valeur-restored-to-default.jpeg"
+    },
+    {
+      "step": "Taper - 'Entreprises de construction' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/39-taper-entreprises-de-construction-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Taper - 'Entreprises de construction' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/40-taper-entreprises-de-construction-restored-to-default.jpeg"
+    },
+    {
+      "step": "Taper - 'Architecte / Urbaniste' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/41-taper-architecte-urbaniste-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Taper - 'Architecte / Urbaniste' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/42-taper-architecte-urbaniste-restored-to-default.jpeg"
+    },
+    {
+      "step": "Taper - 'Coop\u00e9rative de logement' changes count (65 \u2192 0)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/43-taper-coop-rative-de-logement-changes-count-65-0.jpeg"
+    },
+    {
+      "step": "Taper - 'Coop\u00e9rative de logement' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/44-taper-coop-rative-de-logement-restored-to-default.jpeg"
+    },
+    {
+      "step": "Taper - 'Services du b\u00e2timent' changes count (65 \u2192 2)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/45-taper-services-du-b-timent-changes-count-65-2.jpeg"
+    },
+    {
+      "step": "Taper - 'Services du b\u00e2timent' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/46-taper-services-du-b-timent-restored-to-default.jpeg"
+    },
+    {
+      "step": "Taper - 'Fourniture d'\u00e9nergie' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/47-taper-fourniture-d-nergie-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Taper - 'Fourniture d'\u00e9nergie' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/48-taper-fourniture-d-nergie-restored-to-default.jpeg"
+    },
+    {
+      "step": "Taper - 'Gestion immobili\u00e8re' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/49-taper-gestion-immobili-re-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Taper - 'Gestion immobili\u00e8re' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/50-taper-gestion-immobili-re-restored-to-default.jpeg"
+    },
+    {
+      "step": "Taper - 'Secteur public / Fondation' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/51-taper-secteur-public-fondation-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Taper - 'Secteur public / Fondation' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/52-taper-secteur-public-fondation-restored-to-default.jpeg"
+    },
+    {
+      "step": "Taper - 'Gestion des d\u00e9chets' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/53-taper-gestion-des-d-chets-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Taper - 'Gestion des d\u00e9chets' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/54-taper-gestion-des-d-chets-restored-to-default.jpeg"
+    },
+    {
+      "step": "Taper - 'Agriculture' changes count (65 \u2192 0)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/55-taper-agriculture-changes-count-65-0.jpeg"
+    },
+    {
+      "step": "Taper - 'Agriculture' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/56-taper-agriculture-restored-to-default.jpeg"
+    },
+    {
+      "step": "Taper - 'Industrie (autre)' changes count (65 \u2192 0)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/57-taper-industrie-autre-changes-count-65-0.jpeg"
+    },
+    {
+      "step": "Taper - 'Industrie (autre)' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/58-taper-industrie-autre-restored-to-default.jpeg"
+    },
+    {
+      "step": "Taper - 'Organisateur / \u00c9v\u00e9nement' changes count (65 \u2192 0)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/59-taper-organisateur-v-nement-changes-count-65-0.jpeg"
+    },
+    {
+      "step": "Taper - 'Organisateur / \u00c9v\u00e9nement' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/60-taper-organisateur-v-nement-restored-to-default.jpeg"
+    },
+    {
+      "step": "Taper - 'Propri\u00e9taire' changes count (65 \u2192 0)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/61-taper-propri-taire-changes-count-65-0.jpeg"
+    },
+    {
+      "step": "Taper - 'Propri\u00e9taire' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/62-taper-propri-taire-restored-to-default.jpeg"
+    },
+    {
+      "step": "Rabais - 'Remise disponible' changes count (65 \u2192 19)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/63-rabais-remise-disponible-changes-count-65-19.jpeg"
+    },
+    {
+      "step": "Rabais - 'Remise disponible' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/64-rabais-remise-disponible-restored-to-default.jpeg"
+    },
+    {
+      "step": "Rabais - 'Remise non disponible' changes count (65 \u2192 46)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/65-rabais-remise-non-disponible-changes-count-65-46.jpeg"
+    },
+    {
+      "step": "Rabais - 'Remise non disponible' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/66-rabais-remise-non-disponible-restored-to-default.jpeg"
+    },
+    {
+      "step": "Client - 'Le client est une personne priv\u00e9e' changes count (65 \u2192 24)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/67-client-le-client-est-une-personne-priv-e-changes-count-65-24.jpeg"
+    },
+    {
+      "step": "Client - 'Le client est une personne priv\u00e9e' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/68-client-le-client-est-une-personne-priv-e-restored-to-default.jpeg"
+    },
+    {
+      "step": "Client - 'Soci\u00e9t\u00e9' changes count (65 \u2192 41)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/69-client-soci-t-changes-count-65-41.jpeg"
+    },
+    {
+      "step": "Client - 'Soci\u00e9t\u00e9' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/70-client-soci-t-restored-to-default.jpeg"
+    },
+    {
+      "step": "Restored language to EN",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/71-restored-language-to-en.jpeg"
+    },
+    {
+      "step": "Final screenshot - FR filter functionality test complete",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_fr/screenshots/72-final-screenshot-fr-filter-functionality-test-complete.jpeg"
+    }
+  ]
+}

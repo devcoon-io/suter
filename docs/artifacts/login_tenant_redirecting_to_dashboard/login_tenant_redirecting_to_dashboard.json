@@ -1,0 +1,77 @@
+{
+  "test_name": "Login, Tenant Selection, and Dashboard Redirect",
+  "test_description": "Verifies that a user can successfully log in, select SET tenant, get redirected to the dashboard, and see the ongoing projects widget.",
+  "test_group": "Dashboard Functionality",
+  "started_at": "2026-05-25 09:55:00 UTC",
+  "test_case_number": null,
+  "duration": "00 hr 00 min 13 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/login_tenant_redirecting_to_dashboard/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Login form elements present",
+      "status": "pass",
+      "screenshot": "artifacts/login_tenant_redirecting_to_dashboard/screenshots/02-login-form-elements-present.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/login_tenant_redirecting_to_dashboard/screenshots/03-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/login_tenant_redirecting_to_dashboard/screenshots/04-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful - URL changed",
+      "status": "pass",
+      "screenshot": "artifacts/login_tenant_redirecting_to_dashboard/screenshots/05-login-successful-url-changed.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/login_tenant_redirecting_to_dashboard/screenshots/06-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Redirected to dashboard: https://st.sutertechnologies.com/dashboard",
+      "status": "pass",
+      "screenshot": "artifacts/login_tenant_redirecting_to_dashboard/screenshots/07-redirected-to-dashboard-https-st-sutertechnologies-com-dashboard.jpeg"
+    },
+    {
+      "step": "Projects widget loaded",
+      "status": "pass",
+      "screenshot": "artifacts/login_tenant_redirecting_to_dashboard/screenshots/08-projects-widget-loaded.jpeg"
+    },
+    {
+      "step": "'Ongoing projects' text found: Ongoing projects",
+      "status": "pass",
+      "screenshot": "artifacts/login_tenant_redirecting_to_dashboard/screenshots/09-ongoing-projects-text-found-ongoing-projects.jpeg"
+    },
+    {
+      "step": "Ongoing projects count displayed: 50",
+      "status": "pass",
+      "screenshot": "artifacts/login_tenant_redirecting_to_dashboard/screenshots/10-ongoing-projects-count-displayed-50.jpeg"
+    },
+    {
+      "step": "'Latest Projects' section found",
+      "status": "pass",
+      "screenshot": "artifacts/login_tenant_redirecting_to_dashboard/screenshots/11-latest-projects-section-found.jpeg"
+    },
+    {
+      "step": "Project cards displayed - Found 2 projects",
+      "status": "pass",
+      "details": "Sample project: HW 5242 Lupfig, SUR_SET_nc_1305_1446 (undefined), Industriestrasse 33",
+      "screenshot": "artifacts/login_tenant_redirecting_to_dashboard/screenshots/12-project-cards-displayed-found-2-projects.jpeg"
+    },
+    {
+      "step": "Final screenshot - Dashboard redirect test complete",
+      "status": "pass",
+      "screenshot": "artifacts/login_tenant_redirecting_to_dashboard/screenshots/13-final-screenshot-dashboard-redirect-test-complete.jpeg"
+    }
+  ]
+}

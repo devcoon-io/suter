@@ -1,0 +1,246 @@
+{
+  "test_name": "CRM Customers - Filter Validation FR (SET)",
+  "test_description": "Logs in, switches to French language, navigates to CRM > Clients on SET tenant, opens each filter dropdown, and validates that all expected French filter options are present",
+  "test_group": "CRM",
+  "started_at": "2026-05-26 05:10:24 UTC",
+  "test_case_number": "11-03",
+  "duration": "00 hr 00 min 34 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Set language to FR",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/05-set-language-to-fr.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/06-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Navigated to Clients page",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/07-navigated-to-clients-page.jpeg"
+    },
+    {
+      "step": "Statut filter - option 'Actif' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/08-statut-filter-option-actif-present.jpeg"
+    },
+    {
+      "step": "Statut filter - option 'Inactif' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/09-statut-filter-option-inactif-present.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente filter - option 'Tous' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/10-r-gion-de-vente-filter-option-tous-present.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente filter - option '11' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/11-r-gion-de-vente-filter-option-11-present.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente filter - option '12' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/12-r-gion-de-vente-filter-option-12-present.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente filter - option '13' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/13-r-gion-de-vente-filter-option-13-present.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente filter - option '14' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/14-r-gion-de-vente-filter-option-14-present.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente filter - option '15' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/15-r-gion-de-vente-filter-option-15-present.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente filter - option '16' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/16-r-gion-de-vente-filter-option-16-present.jpeg"
+    },
+    {
+      "step": "R\u00e9gion de vente filter - option '20' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/17-r-gion-de-vente-filter-option-20-present.jpeg"
+    },
+    {
+      "step": "Blacklist filter - option 'Oui' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/18-blacklist-filter-option-oui-present.jpeg"
+    },
+    {
+      "step": "Blacklist filter - option 'Non' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/19-blacklist-filter-option-non-present.jpeg"
+    },
+    {
+      "step": "Projet disponible filter - option 'Tous' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/20-projet-disponible-filter-option-tous-present.jpeg"
+    },
+    {
+      "step": "Projet disponible filter - option 'Potentiel' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/21-projet-disponible-filter-option-potentiel-present.jpeg"
+    },
+    {
+      "step": "Projet disponible filter - option 'Offert' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/22-projet-disponible-filter-option-offert-present.jpeg"
+    },
+    {
+      "step": "Projet disponible filter - option 'Actif' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/23-projet-disponible-filter-option-actif-present.jpeg"
+    },
+    {
+      "step": "Projet disponible filter - option 'A facturer' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/24-projet-disponible-filter-option-a-facturer-present.jpeg"
+    },
+    {
+      "step": "Gestionnaire de compte filter - option 'Aucun compte cl\u00e9' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/25-gestionnaire-de-compte-filter-option-aucun-compte-cl-present.jpeg"
+    },
+    {
+      "step": "Taper filter - option 'Tous' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/26-taper-filter-option-tous-present.jpeg"
+    },
+    {
+      "step": "Taper filter - option 'Aucune valeur' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/27-taper-filter-option-aucune-valeur-present.jpeg"
+    },
+    {
+      "step": "Taper filter - option 'Entreprises de construction' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/28-taper-filter-option-entreprises-de-construction-present.jpeg"
+    },
+    {
+      "step": "Taper filter - option 'Architecte / Urbaniste' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/29-taper-filter-option-architecte-urbaniste-present.jpeg"
+    },
+    {
+      "step": "Taper filter - option 'Coop\u00e9rative de logement' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/30-taper-filter-option-coop-rative-de-logement-present.jpeg"
+    },
+    {
+      "step": "Taper filter - option 'Services du b\u00e2timent' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/31-taper-filter-option-services-du-b-timent-present.jpeg"
+    },
+    {
+      "step": "Taper filter - option 'Fourniture d'\u00e9nergie' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/32-taper-filter-option-fourniture-d-nergie-present.jpeg"
+    },
+    {
+      "step": "Taper filter - option 'Gestion immobili\u00e8re' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/33-taper-filter-option-gestion-immobili-re-present.jpeg"
+    },
+    {
+      "step": "Taper filter - option 'Secteur public / Fondation' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/34-taper-filter-option-secteur-public-fondation-present.jpeg"
+    },
+    {
+      "step": "Taper filter - option 'Gestion des d\u00e9chets' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/35-taper-filter-option-gestion-des-d-chets-present.jpeg"
+    },
+    {
+      "step": "Taper filter - option 'Agriculture' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/36-taper-filter-option-agriculture-present.jpeg"
+    },
+    {
+      "step": "Taper filter - option 'Industrie (autre)' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/37-taper-filter-option-industrie-autre-present.jpeg"
+    },
+    {
+      "step": "Taper filter - option 'Organisateur / \u00c9v\u00e9nement' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/38-taper-filter-option-organisateur-v-nement-present.jpeg"
+    },
+    {
+      "step": "Taper filter - option 'Propri\u00e9taire' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/39-taper-filter-option-propri-taire-present.jpeg"
+    },
+    {
+      "step": "Rabais filter - option 'Tous' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/40-rabais-filter-option-tous-present.jpeg"
+    },
+    {
+      "step": "Rabais filter - option 'Remise disponible' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/41-rabais-filter-option-remise-disponible-present.jpeg"
+    },
+    {
+      "step": "Rabais filter - option 'Remise non disponible' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/42-rabais-filter-option-remise-non-disponible-present.jpeg"
+    },
+    {
+      "step": "Client filter - option 'Tous' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/43-client-filter-option-tous-present.jpeg"
+    },
+    {
+      "step": "Client filter - option 'Le client est une personne priv\u00e9e' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/44-client-filter-option-le-client-est-une-personne-priv-e-present.jpeg"
+    },
+    {
+      "step": "Client filter - option 'Soci\u00e9t\u00e9' present",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/45-client-filter-option-soci-t-present.jpeg"
+    },
+    {
+      "step": "Restored language to EN",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/46-restored-language-to-en.jpeg"
+    },
+    {
+      "step": "Final screenshot - CRM customers FR filter validation complete",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_set_fr/screenshots/47-final-screenshot-crm-customers-fr-filter-validation-complete.jpeg"
+    }
+  ]
+}

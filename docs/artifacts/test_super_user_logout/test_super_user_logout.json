@@ -1,0 +1,43 @@
+{
+  "test_name": "Verify Super User Logout",
+  "test_description": "User is logged out and redirected to login page",
+  "test_group": "Auth and Login - Super User",
+  "test_case_id": "1.02.007",
+  "started_at": "2026-05-26 07:45:07 UTC",
+  "environment": "https://st.sutertechnologies.com/login",
+  "jira_link": "",
+  "duration": "00 hr 00 min 14 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_super_user_logout/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Logged in as Super User",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_super_user_logout/screenshots/02-logged-in-as-super-user.jpeg"
+    },
+    {
+      "step": "Selected 'SET' from tenant dropdown",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_super_user_logout/screenshots/03-selected-set-from-tenant-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked Log out",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_super_user_logout/screenshots/04-clicked-log-out.jpeg"
+    },
+    {
+      "step": "Redirected back to login page",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_super_user_logout/screenshots/05-redirected-back-to-login-page.jpeg"
+    },
+    {
+      "step": "Login form is rendered again",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_super_user_logout/screenshots/06-login-form-is-rendered-again.jpeg"
+    }
+  ]
+}

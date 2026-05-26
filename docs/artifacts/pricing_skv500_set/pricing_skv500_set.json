@@ -1,0 +1,142 @@
+{
+  "test_name": "Pricing Test - Side channel blower 500 (SET)",
+  "test_description": "Validates Side channel blower 500 dehumidification equipment rental pricing on SET tenant by creating a Sales project with Test template, adding Side channel blower 500 equipment, setting the rental period to 76 days to display all pricing tiers, then comparing each tier's displayed CHF/unit rate against expected values from the pricing data file to ensure all tiers match.",
+  "test_group": "Pricelist Validation",
+  "started_at": "2026-05-25 11:18:11 UTC",
+  "test_case_number": "09-01-11",
+  "duration": "00 hr 01 min 02 sec",
+  "video_file": "page@2e239c3755494e3f644e8df4fdb825f9.mp4",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/05-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked Projects menu",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/06-clicked-projects-menu.jpeg"
+    },
+    {
+      "step": "Clicked Proposal tab",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/07-clicked-proposal-tab.jpeg"
+    },
+    {
+      "step": "Selected Sales from application dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/08-selected-sales-from-application-dropdown.jpeg"
+    },
+    {
+      "step": "Selected Lead source",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/09-selected-lead-source.jpeg"
+    },
+    {
+      "step": "Selected Test from template dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/10-selected-test-from-template-dropdown.jpeg"
+    },
+    {
+      "step": "Filled project form fields",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/11-filled-project-form-fields.jpeg"
+    },
+    {
+      "step": "Clicked Next button (step 1)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/12-clicked-next-button-step-1.jpeg"
+    },
+    {
+      "step": "Clicked add_circle button to add items",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/13-clicked-add-circle-button-to-add-items.jpeg"
+    },
+    {
+      "step": "Selected Category: Dehumidification",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/14-selected-category-dehumidification.jpeg"
+    },
+    {
+      "step": "Selected Group: SKV 500",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/15-selected-group-skv-500.jpeg"
+    },
+    {
+      "step": "Selected Price Class: Side channel blower 500",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/16-selected-price-class-side-channel-blower-500.jpeg"
+    },
+    {
+      "step": "Clicked Ok button to add item",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/17-clicked-ok-button-to-add-item.jpeg"
+    },
+    {
+      "step": "Set days to 76 to display all price tiers",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/18-set-days-to-76-to-display-all-price-tiers.jpeg"
+    },
+    {
+      "step": "Tier 1: 30.00 CHF/Unit (expected 30.00)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/19-tier-1-30-00-chf-unit-expected-30-00.jpeg"
+    },
+    {
+      "step": "Tier 2: 28.00 CHF/Unit (expected 28.00)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/20-tier-2-28-00-chf-unit-expected-28-00.jpeg"
+    },
+    {
+      "step": "Tier 3: 26.00 CHF/Unit (expected 26.00)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/21-tier-3-26-00-chf-unit-expected-26-00.jpeg"
+    },
+    {
+      "step": "Tier 4: 25.00 CHF/Unit (expected 25.00)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/22-tier-4-25-00-chf-unit-expected-25-00.jpeg"
+    },
+    {
+      "step": "Tier 5: 22.00 CHF/Unit (expected 22.00)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/23-tier-5-22-00-chf-unit-expected-22-00.jpeg"
+    },
+    {
+      "step": "Tier 6: 20.00 CHF/Unit (expected 20.00)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/24-tier-6-20-00-chf-unit-expected-20-00.jpeg"
+    },
+    {
+      "step": "All 6 price tiers validated successfully",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/25-all-6-price-tiers-validated-successfully.jpeg"
+    },
+    {
+      "step": "Final screenshot captured - Pricing test complete",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_skv500_set/screenshots/26-final-screenshot-captured-pricing-test-complete.jpeg"
+    }
+  ]
+}

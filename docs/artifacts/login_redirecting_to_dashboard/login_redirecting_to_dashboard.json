@@ -1,0 +1,51 @@
+{
+  "test_name": "Login and Redirect to Config Dashboard",
+  "test_description": "Verifies that a user can successfully log in and is redirected to the config dashboard.",
+  "test_group": "Dashboard Functionality",
+  "started_at": "2026-05-25 09:54:31 UTC",
+  "test_case_number": null,
+  "duration": "00 hr 00 min 06 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/login_redirecting_to_dashboard/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Login form elements present",
+      "status": "pass",
+      "screenshot": "artifacts/login_redirecting_to_dashboard/screenshots/02-login-form-elements-present.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/login_redirecting_to_dashboard/screenshots/03-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/login_redirecting_to_dashboard/screenshots/04-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful - URL changed",
+      "status": "pass",
+      "screenshot": "artifacts/login_redirecting_to_dashboard/screenshots/05-login-successful-url-changed.jpeg"
+    },
+    {
+      "step": "Redirected to config dashboard: https://st.sutertechnologies.com/superAdmin/config",
+      "status": "pass",
+      "screenshot": "artifacts/login_redirecting_to_dashboard/screenshots/06-redirected-to-config-dashboard-https-st-sutertechnologies-com-superadmin-config.jpeg"
+    },
+    {
+      "step": "Config dashboard loaded - 'General settings' heading found: General settings",
+      "status": "pass",
+      "screenshot": "artifacts/login_redirecting_to_dashboard/screenshots/07-config-dashboard-loaded-general-settings-heading-found-general-settings.jpeg"
+    },
+    {
+      "step": "Final screenshot - Login redirect test complete",
+      "status": "pass",
+      "screenshot": "artifacts/login_redirecting_to_dashboard/screenshots/08-final-screenshot-login-redirect-test-complete.jpeg"
+    }
+  ]
+}

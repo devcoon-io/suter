@@ -1,0 +1,91 @@
+{
+  "test_name": "CRM - Add Comment via Customer Comments Tab (SET)",
+  "test_description": "Verifies adding a comment via the CRM customer Comments tab by logging in, selecting the SET tenant, navigating to CRM Customers, opening the first customer, clicking the Comments tab, filling in a unique subject and body, selecting type Event, setting an event date one week in the future at 09:00, clicking Add, then scrolling down to the comments list widget and confirming the new comment appears with matching subject, message body, and event date values.",
+  "test_group": "CRM",
+  "started_at": "2026-05-25 09:34:41 UTC",
+  "test_case_number": null,
+  "duration": "00 hr 01 min 01 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/05-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Navigated to Customers page",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/06-navigated-to-customers-page.jpeg"
+    },
+    {
+      "step": "Opened first customer: 'Abacus Test Company'",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/07-opened-first-customer-abacus-test-company.jpeg"
+    },
+    {
+      "step": "Clicked Comments tab and form loaded",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/08-clicked-comments-tab-and-form-loaded.jpeg"
+    },
+    {
+      "step": "Generated comment text: Test_25_05_2026_09_35_33",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/09-generated-comment-text-test-25-05-2026-09-35-33.jpeg"
+    },
+    {
+      "step": "Filled Subject field",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/10-filled-subject-field.jpeg"
+    },
+    {
+      "step": "Filled body editor",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/11-filled-body-editor.jpeg"
+    },
+    {
+      "step": "Selected Type = Event",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/12-selected-type-event.jpeg"
+    },
+    {
+      "step": "Filled Event Date: 01.06.2026 09:00",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/13-filled-event-date-01-06-2026-09-00.jpeg"
+    },
+    {
+      "step": "Clicked Add button",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/14-clicked-add-button.jpeg"
+    },
+    {
+      "step": "Comment verified - subject, message and event date match",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/15-comment-verified-subject-message-and-event-date-match.jpeg"
+    },
+    {
+      "step": "Final screenshot - CRM comments tab test complete",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_tab_set/screenshots/16-final-screenshot-crm-comments-tab-test-complete.jpeg"
+    }
+  ]
+}

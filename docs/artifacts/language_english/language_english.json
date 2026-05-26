@@ -1,0 +1,66 @@
+{
+  "test_name": "Language Change Test - English (EN)",
+  "test_description": "Verifies language switching to English by opening the language selector, choosing English, and confirming that UI labels and menu items update to English text.",
+  "test_group": "Dashboard Functionality",
+  "started_at": "2026-05-25 13:33:27 UTC",
+  "test_case_number": "02-04",
+  "duration": "00 hr 00 min 20 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/language_english/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/language_english/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/language_english/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/language_english/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/language_english/screenshots/05-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked account_circle icon",
+      "status": "pass",
+      "screenshot": "artifacts/language_english/screenshots/06-clicked-account-circle-icon.jpeg"
+    },
+    {
+      "step": "Clicked language dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/language_english/screenshots/07-clicked-language-dropdown.jpeg"
+    },
+    {
+      "step": "Selected EN (English) language",
+      "status": "pass",
+      "screenshot": "artifacts/language_english/screenshots/08-selected-en-english-language.jpeg"
+    },
+    {
+      "step": "Clicked Update button",
+      "status": "pass",
+      "screenshot": "artifacts/language_english/screenshots/09-clicked-update-button.jpeg"
+    },
+    {
+      "step": "Verify English menu items - Found: ['Market Place', 'Dashboard', 'Projects', 'Customers', 'Equipment', 'Statistics', 'Admin', 'Remote Maintenance', 'Log out']",
+      "status": "pass",
+      "screenshot": "artifacts/language_english/screenshots/10-verify-english-menu-items-found-market-place-dashboard-projects-customers-equipment-statistics-admin-remote-maintenance-log-out.jpeg"
+    },
+    {
+      "step": "Final screenshot captured - English language test complete",
+      "status": "pass",
+      "screenshot": "artifacts/language_english/screenshots/11-final-screenshot-captured-english-language-test-complete.jpeg"
+    }
+  ]
+}

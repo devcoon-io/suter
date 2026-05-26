@@ -1,0 +1,13 @@
+{
+  "name": "suter-chatbot-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build-knowledge.mjs",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^3.80.0"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "test_name": "Verify Service Engineer Sidebar",
+  "test_description": "Sidebar displays role-appropriate options for Service Engineer (see CSV for full list).",
+  "test_group": "Auth and Login - Service Engineer",
+  "test_case_id": "1.09.002",
+  "started_at": "2026-05-26 07:47:52 UTC",
+  "environment": "https://st.sutertechnologies.com/login",
+  "jira_link": "",
+  "duration": "00 hr 00 min 16 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_service_engineer_sidebar/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Login form elements present",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_service_engineer_sidebar/screenshots/02-login-form-elements-present.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_service_engineer_sidebar/screenshots/03-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_service_engineer_sidebar/screenshots/04-submitted-login-form.jpeg"
+    },
+    {
+      "step": "URL left /login",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_service_engineer_sidebar/screenshots/05-url-left-login.jpeg"
+    },
+    {
+      "step": "Logout icon visible \u2014 user authenticated",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_service_engineer_sidebar/screenshots/06-logout-icon-visible-user-authenticated.jpeg"
+    },
+    {
+      "step": "Tenant selected (if dropdown present)",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_service_engineer_sidebar/screenshots/07-tenant-selected-if-dropdown-present.jpeg"
+    },
+    {
+      "step": "Sidebar rendered",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_service_engineer_sidebar/screenshots/08-sidebar-rendered.jpeg"
+    },
+    {
+      "step": "Service Engineer sidebar shows expected items",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_service_engineer_sidebar/screenshots/09-service-engineer-sidebar-shows-expected-items.jpeg"
+    }
+  ]
+}

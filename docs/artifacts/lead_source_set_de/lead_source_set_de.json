@@ -1,0 +1,111 @@
+{
+  "test_name": "Lead Source Validation DE (SET)",
+  "test_description": "Logs in, switches to German language, selects SET tenant, navigates to project creation, opens the Lead Source dropdown, and verifies all expected German reference options are present. Restores language to EN.",
+  "test_group": "Project Testing",
+  "started_at": "2026-05-26 06:10:45 UTC",
+  "test_case_number": null,
+  "duration": "00 hr 00 min 42 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Set language to DE",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/05-set-language-to-de.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/06-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked Projekte menu",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/07-clicked-projekte-menu.jpeg"
+    },
+    {
+      "step": "Clicked Offerte tab",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/08-clicked-offerte-tab.jpeg"
+    },
+    {
+      "step": "Verified option: Website-Kontaktformular",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/09-verified-option-website-kontaktformular.jpeg"
+    },
+    {
+      "step": "Verified option: Website-Projektplaner",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/10-verified-option-website-projektplaner.jpeg"
+    },
+    {
+      "step": "Verified option: Direkte E-Mail-Anfrage (z. B. Ausschreibungen)",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/11-verified-option-direkte-e-mail-anfrage-z-b-ausschreibungen.jpeg"
+    },
+    {
+      "step": "Verified option: Social Media",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/12-verified-option-social-media.jpeg"
+    },
+    {
+      "step": "Verified option: Internetrecherche",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/13-verified-option-internetrecherche.jpeg"
+    },
+    {
+      "step": "Verified option: Plattform-Leads (loginbasierte Plattformen, z. B. Portale mit Benutzerkonto)",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/14-verified-option-plattform-leads-loginbasierte-plattformen-z-b-portale-mit-benutzerkonto.jpeg"
+    },
+    {
+      "step": "Verified option: Telefonische Anfrage (bestehender oder empfohlener Kunde)",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/15-verified-option-telefonische-anfrage-bestehender-oder-empfohlener-kunde.jpeg"
+    },
+    {
+      "step": "Verified option: Kundenbesuche (proaktiv)",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/16-verified-option-kundenbesuche-proaktiv.jpeg"
+    },
+    {
+      "step": "Verified option: Bestehende Beziehungen",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/17-verified-option-bestehende-beziehungen.jpeg"
+    },
+    {
+      "step": "Verified option: Lieferantenhinweise",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/18-verified-option-lieferantenhinweise.jpeg"
+    },
+    {
+      "step": "Restored language to EN",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/19-restored-language-to-en.jpeg"
+    },
+    {
+      "step": "Final screenshot captured - Project References DE test complete",
+      "status": "pass",
+      "screenshot": "artifacts/lead_source_set_de/screenshots/20-final-screenshot-captured-project-references-de-test-complete.jpeg"
+    }
+  ]
+}

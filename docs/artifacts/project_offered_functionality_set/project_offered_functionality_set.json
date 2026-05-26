@@ -1,0 +1,136 @@
+{
+  "test_name": "Project Offered Functionality Test (SET)",
+  "test_description": "Creates a new Warm Air project and tests all tabs within the project detail view for SET tenant.",
+  "test_group": "Dashboard Functionality",
+  "started_at": "2026-05-25 09:48:23 UTC",
+  "test_case_number": "02-10",
+  "duration": "00 hr 00 min 58 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SET tenant",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/05-selected-set-tenant.jpeg"
+    },
+    {
+      "step": "Clicked Projects menu",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/06-clicked-projects-menu.jpeg"
+    },
+    {
+      "step": "Clicked Proposal tab",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/07-clicked-proposal-tab.jpeg"
+    },
+    {
+      "step": "Selected Warm Air application",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/08-selected-warm-air-application.jpeg"
+    },
+    {
+      "step": "Selected Lead source",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/09-selected-lead-source.jpeg"
+    },
+    {
+      "step": "Filled project form fields",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/10-filled-project-form-fields.jpeg"
+    },
+    {
+      "step": "Clicked Next button (step 1)",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/11-clicked-next-button-step-1.jpeg"
+    },
+    {
+      "step": "Clicked Next button (step 2)",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/12-clicked-next-button-step-2.jpeg"
+    },
+    {
+      "step": "Selected customer",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/13-selected-customer.jpeg"
+    },
+    {
+      "step": "Clicked Create button",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/14-clicked-create-button.jpeg"
+    },
+    {
+      "step": "Project created - Offer number appeared",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/15-project-created-offer-number-appeared.jpeg"
+    },
+    {
+      "step": "Navigated back to Projects",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/16-navigated-back-to-projects.jpeg"
+    },
+    {
+      "step": "Clicked last item in Offered column",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/17-clicked-last-item-in-offered-column.jpeg"
+    },
+    {
+      "step": "Edit button visible",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/18-edit-button-visible.jpeg"
+    },
+    {
+      "step": "Overview tab - Ordered button visible",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/19-overview-tab-ordered-button-visible.jpeg"
+    },
+    {
+      "step": "Time Sheet tab - Date header visible",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/20-time-sheet-tab-date-header-visible.jpeg"
+    },
+    {
+      "step": "Proposal tab - Offer Nr. heading visible",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/21-proposal-tab-offer-nr-heading-visible.jpeg"
+    },
+    {
+      "step": "Activities tab - tab is active",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/22-activities-tab-tab-is-active.jpeg"
+    },
+    {
+      "step": "Comments tab - Add button visible",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/23-comments-tab-add-button-visible.jpeg"
+    },
+    {
+      "step": "OwnCloud tab - Acquisition text visible",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/24-owncloud-tab-acquisition-text-visible.jpeg"
+    },
+    {
+      "step": "Final screenshot captured - Project offered functionality test complete",
+      "status": "pass",
+      "screenshot": "artifacts/project_offered_functionality_set/screenshots/25-final-screenshot-captured-project-offered-functionality-test-complete.jpeg"
+    }
+  ]
+}

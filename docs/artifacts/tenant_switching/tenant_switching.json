@@ -1,0 +1,85 @@
+{
+  "test_name": "Tenant Switching Test",
+  "test_description": "Verifies tenant switching by iterating through all available tenants (SET, SUR, SUD, HAG, HKU, E4R) in the location dropdown, selecting each one, and confirming the dashboard updates to reflect the selected tenant context.",
+  "test_group": "Dashboard Functionality",
+  "started_at": "2026-05-25 09:54:03 UTC",
+  "test_case_number": "02-03",
+  "duration": "00 hr 00 min 28 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/tenant_switching/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/tenant_switching/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/tenant_switching/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/tenant_switching/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Page fully loaded after login",
+      "status": "pass",
+      "screenshot": "artifacts/tenant_switching/screenshots/05-page-fully-loaded-after-login.jpeg"
+    },
+    {
+      "step": "Switched to tenant SET",
+      "status": "pass",
+      "screenshot": "artifacts/tenant_switching/screenshots/06-switched-to-tenant-set.jpeg"
+    },
+    {
+      "step": "Switched to tenant SUR",
+      "status": "pass",
+      "screenshot": "artifacts/tenant_switching/screenshots/07-switched-to-tenant-sur.jpeg"
+    },
+    {
+      "step": "Switched to tenant SUD",
+      "status": "pass",
+      "screenshot": "artifacts/tenant_switching/screenshots/08-switched-to-tenant-sud.jpeg"
+    },
+    {
+      "step": "Switched to tenant HAG",
+      "status": "pass",
+      "screenshot": "artifacts/tenant_switching/screenshots/09-switched-to-tenant-hag.jpeg"
+    },
+    {
+      "step": "Switched to tenant HKU",
+      "status": "pass",
+      "screenshot": "artifacts/tenant_switching/screenshots/10-switched-to-tenant-hku.jpeg"
+    },
+    {
+      "step": "Switched to tenant E4R",
+      "status": "pass",
+      "screenshot": "artifacts/tenant_switching/screenshots/11-switched-to-tenant-e4r.jpeg"
+    },
+    {
+      "step": "Switched to tenant DIV",
+      "status": "pass",
+      "screenshot": "artifacts/tenant_switching/screenshots/12-switched-to-tenant-div.jpeg"
+    },
+    {
+      "step": "Final screenshot captured - Tenant switching test complete",
+      "status": "pass",
+      "screenshot": "artifacts/tenant_switching/screenshots/13-final-screenshot-captured-tenant-switching-test-complete.jpeg"
+    }
+  ],
+  "tenant_results": {
+    "SET": "pass",
+    "SUR": "pass",
+    "SUD": "pass",
+    "HAG": "pass",
+    "HKU": "pass",
+    "E4R": "pass",
+    "DIV": "pass"
+  }
+}

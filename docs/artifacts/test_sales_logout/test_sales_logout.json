@@ -1,0 +1,53 @@
+{
+  "test_name": "Verify Sales Logout",
+  "test_description": "User is logged out and redirected to login page.",
+  "test_group": "Auth and Login - Sales",
+  "test_case_id": "1.08.005",
+  "started_at": "2026-05-26 07:47:39 UTC",
+  "environment": "https://st.sutertechnologies.com/login",
+  "jira_link": "",
+  "duration": "00 hr 00 min 12 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_sales_logout/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Login form elements present",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_sales_logout/screenshots/02-login-form-elements-present.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_sales_logout/screenshots/03-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_sales_logout/screenshots/04-submitted-login-form.jpeg"
+    },
+    {
+      "step": "URL left /login",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_sales_logout/screenshots/05-url-left-login.jpeg"
+    },
+    {
+      "step": "Logout icon visible \u2014 user authenticated",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_sales_logout/screenshots/06-logout-icon-visible-user-authenticated.jpeg"
+    },
+    {
+      "step": "Clicked logout",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_sales_logout/screenshots/07-clicked-logout.jpeg"
+    },
+    {
+      "step": "Redirected back to /login",
+      "status": "pass",
+      "screenshot": "/Volumes/My Shared Files/Code/Work/suter/docs/artifacts/test_sales_logout/screenshots/08-redirected-back-to-login.jpeg"
+    }
+  ]
+}

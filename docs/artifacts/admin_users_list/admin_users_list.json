@@ -1,0 +1,72 @@
+{
+  "test_name": "Admin Users List",
+  "test_description": "Verifies that a user can successfully log in, navigate to Admin Users page, and see a list of admin users.",
+  "test_group": "Dashboard Functionality",
+  "started_at": "2026-05-25 09:54:38 UTC",
+  "test_case_number": null,
+  "duration": "00 hr 00 min 09 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/admin_users_list/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Login form elements present",
+      "status": "pass",
+      "screenshot": "artifacts/admin_users_list/screenshots/02-login-form-elements-present.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/admin_users_list/screenshots/03-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/admin_users_list/screenshots/04-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful - URL changed",
+      "status": "pass",
+      "screenshot": "artifacts/admin_users_list/screenshots/05-login-successful-url-changed.jpeg"
+    },
+    {
+      "step": "On config dashboard: https://st.sutertechnologies.com/superAdmin/config",
+      "status": "pass",
+      "screenshot": "artifacts/admin_users_list/screenshots/06-on-config-dashboard-https-st-sutertechnologies-com-superadmin-config.jpeg"
+    },
+    {
+      "step": "Config dashboard loaded - 'General settings' heading found: General settings",
+      "status": "pass",
+      "screenshot": "artifacts/admin_users_list/screenshots/07-config-dashboard-loaded-general-settings-heading-found-general-settings.jpeg"
+    },
+    {
+      "step": "Clicked Admin Users button",
+      "status": "pass",
+      "screenshot": "artifacts/admin_users_list/screenshots/08-clicked-admin-users-button.jpeg"
+    },
+    {
+      "step": "Admin Users table loaded",
+      "status": "pass",
+      "screenshot": "artifacts/admin_users_list/screenshots/09-admin-users-table-loaded.jpeg"
+    },
+    {
+      "step": "Admin users listed successfully - Found 10 users",
+      "status": "pass",
+      "details": "Sample users: reto.kaeser+setsuper@gmail.com, reto.kaeser+setadmin@gmail.com, m.kallen@sutergruppe.ch",
+      "screenshot": "artifacts/admin_users_list/screenshots/10-admin-users-listed-successfully-found-10-users.jpeg"
+    },
+    {
+      "step": "Table structure verified - columns present with role: Super Admin",
+      "status": "pass",
+      "screenshot": "artifacts/admin_users_list/screenshots/11-table-structure-verified-columns-present-with-role-super-admin.jpeg"
+    },
+    {
+      "step": "Final screenshot - Admin Users list test complete",
+      "status": "pass",
+      "screenshot": "artifacts/admin_users_list/screenshots/12-final-screenshot-admin-users-list-test-complete.jpeg"
+    }
+  ]
+}

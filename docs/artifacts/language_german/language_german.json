@@ -1,0 +1,66 @@
+{
+  "test_name": "Language Change Test - German (DE)",
+  "test_description": "Verifies language switching to German by opening the language selector, choosing German, and confirming that UI labels and menu items update to German text.",
+  "test_group": "Dashboard Functionality",
+  "started_at": "2026-05-26 05:56:12 UTC",
+  "test_case_number": "02-06",
+  "duration": "00 hr 00 min 20 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/language_german/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/language_german/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/language_german/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/language_german/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/language_german/screenshots/05-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked account_circle icon",
+      "status": "pass",
+      "screenshot": "artifacts/language_german/screenshots/06-clicked-account-circle-icon.jpeg"
+    },
+    {
+      "step": "Clicked language dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/language_german/screenshots/07-clicked-language-dropdown.jpeg"
+    },
+    {
+      "step": "Selected DE (German) language",
+      "status": "pass",
+      "screenshot": "artifacts/language_german/screenshots/08-selected-de-german-language.jpeg"
+    },
+    {
+      "step": "Clicked Update button",
+      "status": "pass",
+      "screenshot": "artifacts/language_german/screenshots/09-clicked-update-button.jpeg"
+    },
+    {
+      "step": "Verify German menu items - Found: ['Marktplatz', 'Dashboard', 'Projekte', 'Kunden', 'Equipment', 'Statistik', 'Admin', 'Fernwartung', 'Logout']",
+      "status": "pass",
+      "screenshot": "artifacts/language_german/screenshots/10-verify-german-menu-items-found-marktplatz-dashboard-projekte-kunden-equipment-statistik-admin-fernwartung-logout.jpeg"
+    },
+    {
+      "step": "Final screenshot captured - German language test complete",
+      "status": "pass",
+      "screenshot": "artifacts/language_german/screenshots/11-final-screenshot-captured-german-language-test-complete.jpeg"
+    }
+  ]
+}

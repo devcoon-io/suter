@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+worker/src/knowledge.generated.js
+.dev.vars
+*.log

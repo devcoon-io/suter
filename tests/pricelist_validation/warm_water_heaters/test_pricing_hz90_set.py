@@ -1,0 +1,700 @@
+"""
+Test case: Pricing Test for HZ 90 kW (Warm Water Heaters)
+Creates a project in SET with Sales application and Test template,
+then adds HZ 90 kW items to verify pricing at different rental period boundaries.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+sys.dont_write_bytecode = True
+import time
+from datetime import datetime, UTC
+from pathlib import Path
+
+# Add project root to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
+
+from utils.test_case_id import get_test_case_id
+
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+from playwright.sync_api import sync_playwright
+from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from utils.helpers import get_timestamp, convert_video_to_mp4
+
+# Test configuration
+test_name = "Pricing Test - HZ 90 kW (SET)"
+test_description = "Validates HZ 90 kW warm water heater rental pricing on SET tenant by creating a Sales project with Test template, adding HZ 90 kW equipment, then iterating through rental period boundary days and comparing the displayed CHF/day rate against expected values from the pricing data file to ensure each pricing tier transition is correct."
+test_group = "Pricelist Validation"
+test_slug = "pricing_hz90_set"
+ARTIFACT_DIR = Path("docs") / "artifacts" / test_slug
+SCREENSHOT_DIR = ARTIFACT_DIR / "screenshots"
+RESULTS_PATH = ARTIFACT_DIR / f"{test_slug}.json"
+
+# Load pricing data from consolidated file
+PRICING_DATA_PATH = Path(__file__).parent.parent / "validation" / "pricing_data.json"
+DEVICE_KEY = "HZ90"
+
+
+def slugify(value: str) -> str:
+    """Create a filesystem-friendly slug from the step name."""
+    value = value.lower()
+    value = re.sub(r"[^a-z0-9]+", "-", value).strip("-")
+    return value or "step"
+
+
+def record_step(results, name, status, page=None, details=None):
+    entry = {"step": name, "status": status}
+    if details:
+        entry["details"] = details
+    if page:
+        screenshot_name = f"{len(results) + 1:02d}-{slugify(name)}.jpeg"
+        screenshot_path = SCREENSHOT_DIR / screenshot_name
+        page.screenshot(path=str(screenshot_path), full_page=False, type="jpeg", quality=50)
+        entry["screenshot"] = str(screenshot_path)
+    results.append(entry)
+
+
+def retry_step(func, max_attempts=3, wait_seconds=10):
+    """Retry a step function up to max_attempts times with wait_seconds between attempts."""
+    last_error = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return func()
+        except Exception as exc:  # noqa: BLE001
+            last_error = exc
+            if attempt < max_attempts:
+                time.sleep(wait_seconds)
+            continue
+    raise last_error
+
+
+def load_pricing_data():
+    """Load HZ90 pricing data from consolidated JSON file."""
+    with open(PRICING_DATA_PATH) as f:
+        all_data = json.load(f)
+    return all_data["devices"][DEVICE_KEY]
+
+
+def run_pricing_test(headless=True, record_video=False, keep_video=False):
+    # Remove existing artifact directory if it exists
+    if ARTIFACT_DIR.exists():
+        import shutil
+        shutil.rmtree(ARTIFACT_DIR)
+    
+    ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+    SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Track test start time
+    test_start_time = datetime.now(UTC)
+    test_metadata = {
+        "test_name": test_name,
+        "test_description": test_description,
+        "test_group": test_group,
+        "started_at": test_start_time.strftime("%Y-%m-%d %H:%M:%S UTC"),
+    "test_case_number": get_test_case_id(__file__)
+    }
+    video_filename = None
+
+    # Load pricing data
+    pricing_data = load_pricing_data()
+
+    results = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=headless, args=["--start-maximized"])
+        
+        # Configure video recording if enabled and not in headless mode
+        context_options = {"no_viewport": True}
+        if record_video and not headless:
+            video_dir = ARTIFACT_DIR / "videos"
+            video_dir.mkdir(parents=True, exist_ok=True)
+            context_options["record_video_dir"] = str(video_dir)
+            context_options["record_video_size"] = {"width": 1280, "height": 720}
+        
+        context = browser.new_context(**context_options)
+        page = context.new_page()
+
+        zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')
+        if zoom_level:
+            def apply_zoom():
+                try:
+                    page.evaluate(f"document.body.style.zoom = '{zoom_level}'")
+                except Exception:
+                    pass
+            page.on("load", lambda: apply_zoom())
+
+        try:
+            page.goto(LOGIN_URL, wait_until="domcontentloaded", timeout=10000)
+            record_step(results, "Login page loaded", "pass", page)
+        except PlaywrightTimeoutError as exc:
+            record_step(results, "Login page loaded", "fail", page, f"Timeout loading login page: {exc}")
+            test_metadata["duration"] = "00 hr 00 min 00 sec"
+            write_results(results, test_metadata)
+            raise
+
+        try:
+            email_input = page.locator('input[formcontrolname="username"]').first
+            email_input.wait_for(state="visible", timeout=5000)
+            email_input.fill(EMAIL)
+            
+            password_input = page.locator('input[formcontrolname="password"]').first
+            password_input.fill(PASSWORD)
+            record_step(results, "Filled credentials", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Filled credentials", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        try:
+            login_button = page.locator('button[type="submit"]:has-text("login")').first
+            login_button.click()
+            page.wait_for_timeout(1000)
+            record_step(results, "Submitted login form", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Submitted login form", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        try:
+            page.wait_for_url(lambda url: "login" not in url.lower(), timeout=10000)
+            record_step(results, "Login successful", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Login successful", "fail", page, f"URL after submit: {page.url}, error: {exc}")
+            write_results(results, test_metadata)
+            raise
+
+        def select_set_dropdown():
+            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
+            page.locator(f"xpath={dropdown_xpath}").click()
+            page.wait_for_timeout(1000)
+            set_option = page.locator('mat-option:has-text("SET")').first
+            set_option.click()
+            page.wait_for_timeout(1000)
+        
+        try:
+            retry_step(select_set_dropdown)
+            record_step(results, "Selected SET from dropdown", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Selected SET from dropdown", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        def click_projects_menu():
+            projects_menu = page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first
+            projects_menu.click()
+            page.wait_for_timeout(1000)
+        
+        try:
+            retry_step(click_projects_menu)
+            record_step(results, "Clicked Projects menu", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Clicked Projects menu", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        def click_proposal_tab():
+            proposal_tab = page.locator('ul.nav.navbar-nav li a:has-text("Proposal")').first
+            proposal_tab.click()
+            page.wait_for_timeout(2000)
+        
+        try:
+            retry_step(click_proposal_tab)
+            record_step(results, "Clicked Proposal tab", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Clicked Proposal tab", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        def select_application():
+            app_dropdown = page.locator('mat-select[formcontrolname="costUnitAbacus"]').first
+            app_dropdown.click()
+            page.wait_for_timeout(1500)
+            app_option = page.locator('mat-option:has-text("Sales")').first
+            app_option.wait_for(state="visible", timeout=5000)
+            app_option.click()
+            page.wait_for_timeout(1000)
+        
+        try:
+            retry_step(select_application)
+            record_step(results, "Selected Sales from application dropdown", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Selected Sales from application dropdown", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        def select_lead_source():
+            lead_source_dropdown = page.locator('mat-select[formcontrolname="leadSource"]').first
+            lead_source_dropdown.click()
+            page.wait_for_timeout(1500)
+            
+            lead_source_option = page.locator('mat-option').first
+            lead_source_option.wait_for(state="visible", timeout=5000)
+            lead_source_option.click()
+            page.wait_for_timeout(1000)
+        
+        try:
+            retry_step(select_lead_source)
+            record_step(results, "Selected Lead source", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Selected Lead source", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        def select_test_template():
+            template_dropdown = page.locator('mat-select[formcontrolname="mainTemplate"]').first
+            template_dropdown.click()
+            page.wait_for_timeout(1500)
+            test_option = page.locator('mat-option:has-text("Test")').first
+            test_option.wait_for(state="visible", timeout=5000)
+            test_option.click()
+            page.wait_for_timeout(1000)
+        
+        try:
+            retry_step(select_test_template)
+            record_step(results, "Selected Test from template dropdown", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Selected Test from template dropdown", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        def fill_project_form():
+            zip_input = page.locator('input[formcontrolname="postcode"]').first
+            zip_input.fill("5242")
+            page.wait_for_timeout(500)
+            
+            town_input = page.locator('input[formcontrolname="town"]').first
+            town_input.fill("Birr")
+            page.wait_for_timeout(500)
+            
+            timestamp = datetime.now(UTC).strftime("%d_%m_%Y_%H_%M_%S")
+            project_name = f"Testing_HZ90_{timestamp}"
+            name_input = page.locator('input[formcontrolname="subName"]').first
+            name_input.fill(project_name)
+            page.wait_for_timeout(500)
+            
+            street_input = page.locator('input[formcontrolname="street"]').first
+            street_input.fill("Street")
+            page.wait_for_timeout(500)
+            
+            page.wait_for_timeout(1000)
+            
+            try:
+                google_route_ok = page.locator('button:has-text("ok")').first
+                if google_route_ok.is_visible(timeout=2000):
+                    google_route_ok.click()
+                    page.wait_for_timeout(1000)
+            except Exception:
+                pass
+            
+            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+            page.wait_for_timeout(1000)
+        
+        try:
+            retry_step(fill_project_form)
+            record_step(results, "Filled project form fields", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Filled project form fields", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        def click_next_button():
+            next_button = page.locator('button[mat-flat-button]:has-text("next")').first
+            next_button.wait_for(state="visible", timeout=10000)
+            next_button.click()
+            page.wait_for_timeout(2000)
+            
+            try:
+                ok_button = page.locator('button:has-text("Ok")').first
+                if ok_button.is_visible(timeout=3000):
+                    ok_button.click()
+                    page.wait_for_timeout(1000)
+            except Exception:
+                pass
+        
+        try:
+            retry_step(click_next_button)
+            record_step(results, "Clicked Next button (step 1)", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Clicked Next button (step 1)", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        def click_add_circle_button():
+            page.wait_for_timeout(3000)
+            page.evaluate("window.scrollTo(0, 400)")
+            page.wait_for_timeout(1000)
+            
+            add_circle_selectors = [
+                'mat-icon:text("add_circle")',
+                'mat-icon:has-text("add_circle")',
+                'mat-icon.cursor-pointer:has-text("add_circle")',
+                'mat-icon[mattooltipposition="above"]:has-text("add_circle")',
+                'mat-icon.mat-tooltip-trigger:has-text("add_circle")',
+            ]
+            
+            for selector in add_circle_selectors:
+                try:
+                    add_button = page.locator(selector).first
+                    add_button.wait_for(state="visible", timeout=5000)
+                    add_button.scroll_into_view_if_needed()
+                    page.wait_for_timeout(500)
+                    add_button.click()
+                    page.wait_for_timeout(2000)
+                    return
+                except Exception:
+                    continue
+            
+            clicked = page.evaluate('''
+                const icons = document.querySelectorAll('mat-icon');
+                for (const icon of icons) {
+                    if (icon.textContent.trim() === 'add_circle') {
+                        icon.click();
+                        return true;
+                    }
+                }
+                return false;
+            ''')
+            if not clicked:
+                raise RuntimeError("Could not find or click add_circle button")
+            page.wait_for_timeout(2000)
+        
+        try:
+            retry_step(click_add_circle_button)
+            record_step(results, "Clicked add_circle button to add items", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Clicked add_circle button to add items", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        def select_category():
+            page.wait_for_timeout(1000)
+            category_dropdown = page.locator('mat-select[formcontrolname="class"]').first
+            category_dropdown.wait_for(state="visible", timeout=5000)
+            category_dropdown.click()
+            page.wait_for_timeout(1000)
+            
+            warm_water_option = page.locator('mat-option:has-text("Warm water heaters")').first
+            warm_water_option.wait_for(state="visible", timeout=5000)
+            warm_water_option.click()
+            page.wait_for_timeout(1000)
+        
+        try:
+            retry_step(select_category)
+            record_step(results, "Selected Category: Warm water heaters", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Selected Category: Warm water heaters", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        def select_group():
+            group_dropdown = page.locator('mat-select[formcontrolname="group"]').first
+            group_dropdown.wait_for(state="visible", timeout=5000)
+            group_dropdown.click()
+            page.wait_for_timeout(1000)
+            
+            hz90_option = page.locator('mat-option:has-text("HZ 90")').first
+            hz90_option.wait_for(state="visible", timeout=5000)
+            hz90_option.click()
+            page.wait_for_timeout(1000)
+        
+        try:
+            retry_step(select_group)
+            record_step(results, "Selected Group: HZ 90", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Selected Group: HZ 90", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        def select_price_class():
+            page.wait_for_timeout(2000)
+            
+            try:
+                overlay = page.locator('.cdk-overlay-backdrop')
+                overlay.wait_for(state="hidden", timeout=3000)
+            except Exception:
+                pass
+            
+            dialog = page.locator('mat-dialog-container').first
+            dialog.evaluate('el => el.scrollTop = el.scrollHeight')
+            page.wait_for_timeout(500)
+            
+            price_class_form_field = page.locator('mat-form-field:has(mat-label:text("Price Class"))').first
+            price_class_form_field.scroll_into_view_if_needed()
+            page.wait_for_timeout(500)
+            
+            price_class_dropdown = price_class_form_field.locator('mat-select').first
+            price_class_dropdown.wait_for(state="visible", timeout=5000)
+            price_class_dropdown.click(force=True)
+            page.wait_for_timeout(1000)
+            
+            # Select "HZ 90 kW" option (not trailer)
+            hz90_option = page.locator('mat-option').filter(has_text="HZ 90 kW").filter(has_not_text="trailer").first
+            hz90_option.wait_for(state="visible", timeout=5000)
+            hz90_option.click()
+            page.wait_for_timeout(1000)
+        
+        try:
+            retry_step(select_price_class)
+            record_step(results, "Selected Price Class: HZ 90 kW", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Selected Price Class: HZ 90 kW", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        def click_ok_button():
+            ok_button = page.locator('button:has-text("ok")').first
+            ok_button.wait_for(state="visible", timeout=5000)
+            ok_button.click()
+            page.wait_for_timeout(2000)
+        
+        try:
+            retry_step(click_ok_button)
+            record_step(results, "Clicked Ok button to add item", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Clicked Ok button to add item", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        def get_expected_price(days):
+            price_tiers = pricing_data["price_classes"][0]["price_tiers"]
+            for tier in price_tiers:
+                from_day = tier["from_day"]
+                to_day = tier["to_day"]
+                if to_day is None:
+                    if days >= from_day:
+                        return tier["price"]
+                elif from_day <= days <= to_day:
+                    return tier["price"]
+            return None
+
+        def get_all_boundary_days():
+            all_days = set()
+            price_tiers = pricing_data["price_classes"][0]["price_tiers"]
+            for tier in price_tiers:
+                for day in tier["boundary_tests"]:
+                    all_days.add(day)
+            return sorted(all_days)
+
+        def test_price_for_days(days):
+            inputs = page.locator('input[type="text"][pattern]').all()
+            if len(inputs) >= 2:
+                days_input = inputs[1]
+            else:
+                days_input = page.locator('input[type="text"][pattern]').last
+            
+            days_input.wait_for(state="visible", timeout=5000)
+            days_input.click(click_count=3)
+            page.wait_for_timeout(200)
+            days_input.fill(str(days))
+            days_input.press("Tab")
+            page.wait_for_timeout(2000)
+            
+            item_row = page.locator('tr:has(input[pattern]), mat-row:has(input)').first
+            price_cells = item_row.locator('td, mat-cell').all()
+            price_text = None
+            
+            for cell in price_cells:
+                text = cell.text_content()
+                if text and text.strip():
+                    stripped = text.strip()
+                    try:
+                        val = float(stripped.replace(",", "."))
+                        if 30 <= val <= 200:
+                            price_text = stripped
+                            break
+                    except ValueError:
+                        continue
+            
+            if price_text is None:
+                price_text = page.locator('text=/^\\d{2,3}\\.\\d{2}$/').first.text_content(timeout=3000)
+            
+            actual_price = float(price_text.strip().replace(",", "."))
+            expected_price = get_expected_price(days)
+            
+            return actual_price, expected_price
+
+        boundary_days = get_all_boundary_days()
+        
+        for days in boundary_days:
+            try:
+                actual_price, expected_price = test_price_for_days(days)
+                
+                if abs(actual_price - expected_price) < 0.01:
+                    record_step(results, f"Price test: {days} days = {actual_price} CHF (expected {expected_price})", "pass", page)
+                else:
+                    record_step(results, f"Price test: {days} days = {actual_price} CHF (expected {expected_price})", "fail", page, 
+                               f"Price mismatch: got {actual_price}, expected {expected_price}")
+            except Exception as exc:  # noqa: BLE001
+                record_step(results, f"Price test: {days} days", "fail", page, str(exc))
+
+        try:
+            page.screenshot(path=str(SCREENSHOT_DIR / "final-pricing-test-complete.jpeg"), full_page=False, type="jpeg", quality=50)
+            record_step(results, "Final screenshot captured - Pricing test complete", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Final screenshot captured", "fail", page, str(exc))
+        finally:
+            if record_video and not headless:
+                page.close()
+                video_path = page.video.path()
+                video_filename = Path(video_path).name
+                video_path = convert_video_to_mp4(video_path)
+                video_filename = Path(video_path).name
+                print(f"Video saved to: {video_path}")
+            
+            browser.close()
+            
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            if video_filename:
+                test_metadata["video_file"] = video_filename
+            
+            write_results(results, test_metadata)
+
+            if video_filename and not keep_video:
+                all_passed = all(step.get("status") == "pass" for step in results)
+                if all_passed:
+                    video_path = ARTIFACT_DIR / "videos" / video_filename
+                    if video_path.exists():
+                        os.remove(video_path)
+                        print(f"Test passed - video deleted: {video_filename}")
+                        if "video_file" in test_metadata:
+                            del test_metadata["video_file"]
+                        write_results(results, test_metadata)
+            
+            context.close()
+
+
+def write_results(results, test_metadata=None):
+    all_passed = all(step.get("status") == "pass" for step in results)
+    output = {
+        "overall_status": "pass" if all_passed else "fail",
+        "steps": results
+    }
+    
+    if test_metadata:
+        output = {**test_metadata, **output}
+    
+    with open(RESULTS_PATH, "w") as f:
+        json.dump(output, f, indent=2)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Run Playwright pricing test with optional headless mode")
+    parser.add_argument(
+        "--headless",
+        action="store_true",
+        default=False,
+        help="Run browser in headless mode (default: visible browser)"
+    )
+    parser.add_argument(
+        "--record-video",
+        action="store_true",
+        default=False,
+        help="Record video (only works in non-headless mode)"
+    )
+    parser.add_argument(
+        "--keep-video",
+        action="store_true",
+        default=False,
+        help="Keep video files even when test passes (only applies when --record-video is used)"
+    )
+    args = parser.parse_args()
+    
+    run_pricing_test(headless=args.headless, record_video=args.record_video, keep_video=args.keep_video)

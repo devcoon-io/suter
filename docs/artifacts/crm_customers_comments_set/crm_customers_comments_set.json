@@ -1,0 +1,126 @@
+{
+  "test_name": "CRM - Comment in Project appears in CRM Customers (SET)",
+  "test_description": "Verifies that a comment added to a project appears in the CRM customer view by logging in, selecting the SET tenant, navigating to CRM Customers, opening the first customer, expanding all projects, clicking the first Active project, navigating to its Comments tab, filling in a uniquely-named subject, selecting type Event, entering body text, clicking Add, then navigating back to the CRM Customers page, re-opening the same customer, scrolling to the Comments / Meeting Notes section, and confirming the new comment's subject and message text match the values entered.",
+  "test_group": "CRM",
+  "started_at": "2026-05-25 09:31:04 UTC",
+  "test_case_number": "11-07",
+  "duration": "00 hr 03 min 37 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/05-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Navigated to Customers page",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/06-navigated-to-customers-page.jpeg"
+    },
+    {
+      "step": "Opened first customer: 'Abacus Test Company'",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/07-opened-first-customer-abacus-test-company.jpeg"
+    },
+    {
+      "step": "Customer page loaded (General tab visible)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/08-customer-page-loaded-general-tab-visible.jpeg"
+    },
+    {
+      "step": "Scrolled to Projects section",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/09-scrolled-to-projects-section.jpeg"
+    },
+    {
+      "step": "Clicked Show All Projects",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/10-clicked-show-all-projects.jpeg"
+    },
+    {
+      "step": "Opened first Active project: WL 5242 Lupfig, Test_13_05_2026_11_18_23 (undefined), Industriestrasse 33",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/11-opened-first-active-project-wl-5242-lupfig-test-13-05-2026-11-18-23-undefined-industriestrasse-33.jpeg"
+    },
+    {
+      "step": "Navigated to Comments section",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/12-navigated-to-comments-section.jpeg"
+    },
+    {
+      "step": "Generated comment text: TEST_20260525_093256",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/13-generated-comment-text-test-20260525-093256.jpeg"
+    },
+    {
+      "step": "Filled Subject field",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/14-filled-subject-field.jpeg"
+    },
+    {
+      "step": "Selected Type = Event",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/15-selected-type-event.jpeg"
+    },
+    {
+      "step": "Filled body editor",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/16-filled-body-editor.jpeg"
+    },
+    {
+      "step": "Clicked Add button",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/17-clicked-add-button.jpeg"
+    },
+    {
+      "step": "Navigated back to Customers page",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/18-navigated-back-to-customers-page.jpeg"
+    },
+    {
+      "step": "Re-opened first customer: 'Abacus Test Company'",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/19-re-opened-first-customer-abacus-test-company.jpeg"
+    },
+    {
+      "step": "Customer page reloaded (General tab visible)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/20-customer-page-reloaded-general-tab-visible.jpeg"
+    },
+    {
+      "step": "Scrolled to Comments / Meeting Notes section",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/21-scrolled-to-comments-meeting-notes-section.jpeg"
+    },
+    {
+      "step": "Comment verified - subject and message match 'TEST_20260525_093256'",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/22-comment-verified-subject-and-message-match-test-20260525-093256.jpeg"
+    },
+    {
+      "step": "Final screenshot - CRM comment test complete",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_comments_set/screenshots/23-final-screenshot-crm-comment-test-complete.jpeg"
+    }
+  ]
+}

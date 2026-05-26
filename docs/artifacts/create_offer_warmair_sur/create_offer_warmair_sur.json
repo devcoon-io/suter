@@ -1,0 +1,91 @@
+{
+  "test_name": "Create Proposal Cycle - Warm Air (SUR)",
+  "test_description": "Logs in, selects SUR tenant, and creates a new Warm Air project offer by completing the multi-step proposal form with equipment selection, address details, and customer assignment",
+  "test_group": "Create Project (Warm Air)",
+  "started_at": "2026-05-25 09:30:27 UTC",
+  "test_case_number": "01-04-02",
+  "duration": "00 hr 00 min 36 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SUR from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/05-selected-sur-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked Projects menu",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/06-clicked-projects-menu.jpeg"
+    },
+    {
+      "step": "Clicked Proposal tab",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/07-clicked-proposal-tab.jpeg"
+    },
+    {
+      "step": "Selected Warm Air from application dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/08-selected-warm-air-from-application-dropdown.jpeg"
+    },
+    {
+      "step": "Selected Lead source",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/09-selected-lead-source.jpeg"
+    },
+    {
+      "step": "Filled project form fields",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/10-filled-project-form-fields.jpeg"
+    },
+    {
+      "step": "Clicked Next button (step 1)",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/11-clicked-next-button-step-1.jpeg"
+    },
+    {
+      "step": "Scrolled and clicked Next button (step 2)",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/12-scrolled-and-clicked-next-button-step-2.jpeg"
+    },
+    {
+      "step": "Selected customer from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/13-selected-customer-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked Create button",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/14-clicked-create-button.jpeg"
+    },
+    {
+      "step": "Offer number appeared",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/15-offer-number-appeared.jpeg"
+    },
+    {
+      "step": "Final screenshot captured",
+      "status": "pass",
+      "screenshot": "artifacts/create_offer_warmair_sur/screenshots/16-final-screenshot-captured.jpeg"
+    }
+  ]
+}

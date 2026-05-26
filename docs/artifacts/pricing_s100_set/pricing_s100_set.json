@@ -1,0 +1,366 @@
+{
+  "test_name": "Pricing Test - S 100 (SET)",
+  "test_description": "Validates S 100 warm air heater rental pricing on SET tenant by creating a Sales project with Test template, adding S 100 equipment with 4 price classes, then for each class iterating through rental period boundary days and comparing the displayed CHF/day rate against expected values from the pricing data file to ensure tier transitions are correct.",
+  "test_group": "Pricelist Validation",
+  "started_at": "2026-05-25 11:27:28 UTC",
+  "test_case_number": "09-02-03",
+  "duration": "00 hr 04 min 41 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/05-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked Projects menu",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/06-clicked-projects-menu.jpeg"
+    },
+    {
+      "step": "Clicked Proposal tab",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/07-clicked-proposal-tab.jpeg"
+    },
+    {
+      "step": "Selected Sales from application dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/08-selected-sales-from-application-dropdown.jpeg"
+    },
+    {
+      "step": "Selected Lead source",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/09-selected-lead-source.jpeg"
+    },
+    {
+      "step": "Selected Test from template dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/10-selected-test-from-template-dropdown.jpeg"
+    },
+    {
+      "step": "Filled project form fields",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/11-filled-project-form-fields.jpeg"
+    },
+    {
+      "step": "Clicked Next button (step 1)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/12-clicked-next-button-step-1.jpeg"
+    },
+    {
+      "step": "Clicked add_circle for S 100 - Summer",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/13-clicked-add-circle-for-s-100-summer.jpeg"
+    },
+    {
+      "step": "Selected Category: Warm air heaters",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/14-selected-category-warm-air-heaters.jpeg"
+    },
+    {
+      "step": "Selected Group: S 100",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/15-selected-group-s-100.jpeg"
+    },
+    {
+      "step": "Selected Price Class: S 100 - Summer",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/16-selected-price-class-s-100-summer.jpeg"
+    },
+    {
+      "step": "Clicked Ok to add S 100 - Summer",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/17-clicked-ok-to-add-s-100-summer.jpeg"
+    },
+    {
+      "step": "S 100 - Summer: 1 days = 44.0 CHF (expected 44.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/18-s-100-summer-1-days-44-0-chf-expected-44-0.jpeg"
+    },
+    {
+      "step": "S 100 - Summer: 10 days = 44.0 CHF (expected 44.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/19-s-100-summer-10-days-44-0-chf-expected-44-0.jpeg"
+    },
+    {
+      "step": "S 100 - Summer: 11 days = 44.0 CHF (expected 44.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/20-s-100-summer-11-days-44-0-chf-expected-44-0.jpeg"
+    },
+    {
+      "step": "S 100 - Summer: 30 days = 44.0 CHF (expected 44.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/21-s-100-summer-30-days-44-0-chf-expected-44-0.jpeg"
+    },
+    {
+      "step": "S 100 - Summer: 31 days = 42.0 CHF (expected 42.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/22-s-100-summer-31-days-42-0-chf-expected-42-0.jpeg"
+    },
+    {
+      "step": "S 100 - Summer: 90 days = 42.0 CHF (expected 42.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/23-s-100-summer-90-days-42-0-chf-expected-42-0.jpeg"
+    },
+    {
+      "step": "S 100 - Summer: 91 days = 40.0 CHF (expected 40.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/24-s-100-summer-91-days-40-0-chf-expected-40-0.jpeg"
+    },
+    {
+      "step": "S 100 - Summer: 180 days = 40.0 CHF (expected 40.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/25-s-100-summer-180-days-40-0-chf-expected-40-0.jpeg"
+    },
+    {
+      "step": "Clicked add_circle for S 100 - Winter",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/26-clicked-add-circle-for-s-100-winter.jpeg"
+    },
+    {
+      "step": "Selected Category: Warm air heaters",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/27-selected-category-warm-air-heaters.jpeg"
+    },
+    {
+      "step": "Selected Group: S 100",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/28-selected-group-s-100.jpeg"
+    },
+    {
+      "step": "Selected Price Class: S 100 - Winter",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/29-selected-price-class-s-100-winter.jpeg"
+    },
+    {
+      "step": "Clicked Ok to add S 100 - Winter",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/30-clicked-ok-to-add-s-100-winter.jpeg"
+    },
+    {
+      "step": "S 100 - Winter: 1 days = 55.0 CHF (expected 55.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/31-s-100-winter-1-days-55-0-chf-expected-55-0.jpeg"
+    },
+    {
+      "step": "S 100 - Winter: 10 days = 55.0 CHF (expected 55.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/32-s-100-winter-10-days-55-0-chf-expected-55-0.jpeg"
+    },
+    {
+      "step": "S 100 - Winter: 11 days = 50.0 CHF (expected 50.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/33-s-100-winter-11-days-50-0-chf-expected-50-0.jpeg"
+    },
+    {
+      "step": "S 100 - Winter: 30 days = 50.0 CHF (expected 50.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/34-s-100-winter-30-days-50-0-chf-expected-50-0.jpeg"
+    },
+    {
+      "step": "S 100 - Winter: 31 days = 48.0 CHF (expected 48.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/35-s-100-winter-31-days-48-0-chf-expected-48-0.jpeg"
+    },
+    {
+      "step": "S 100 - Winter: 90 days = 48.0 CHF (expected 48.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/36-s-100-winter-90-days-48-0-chf-expected-48-0.jpeg"
+    },
+    {
+      "step": "S 100 - Winter: 91 days = 46.0 CHF (expected 46.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/37-s-100-winter-91-days-46-0-chf-expected-46-0.jpeg"
+    },
+    {
+      "step": "S 100 - Winter: 180 days = 46.0 CHF (expected 46.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/38-s-100-winter-180-days-46-0-chf-expected-46-0.jpeg"
+    },
+    {
+      "step": "S 100 - Winter: 181 days = 40.0 CHF (expected 40.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/39-s-100-winter-181-days-40-0-chf-expected-40-0.jpeg"
+    },
+    {
+      "step": "S 100 - Winter: 360 days = 40.0 CHF (expected 40.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/40-s-100-winter-360-days-40-0-chf-expected-40-0.jpeg"
+    },
+    {
+      "step": "S 100 - Winter: 361 days = 38.0 CHF (expected 38.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/41-s-100-winter-361-days-38-0-chf-expected-38-0.jpeg"
+    },
+    {
+      "step": "S 100 - Winter: 365 days = 38.0 CHF (expected 38.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/42-s-100-winter-365-days-38-0-chf-expected-38-0.jpeg"
+    },
+    {
+      "step": "Clicked add_circle for Event S 100 - Summer",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/43-clicked-add-circle-for-event-s-100-summer.jpeg"
+    },
+    {
+      "step": "Selected Category: Warm air heaters",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/44-selected-category-warm-air-heaters.jpeg"
+    },
+    {
+      "step": "Selected Group: S 100",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/45-selected-group-s-100.jpeg"
+    },
+    {
+      "step": "Selected Price Class: Event S 100 - Summer",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/46-selected-price-class-event-s-100-summer.jpeg"
+    },
+    {
+      "step": "Clicked Ok to add Event S 100 - Summer",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/47-clicked-ok-to-add-event-s-100-summer.jpeg"
+    },
+    {
+      "step": "Event S 100 - Summer: 1 days = 140.0 CHF (expected 140.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/48-event-s-100-summer-1-days-140-0-chf-expected-140-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Summer: 10 days = 140.0 CHF (expected 140.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/49-event-s-100-summer-10-days-140-0-chf-expected-140-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Summer: 11 days = 44.0 CHF (expected 44.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/50-event-s-100-summer-11-days-44-0-chf-expected-44-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Summer: 30 days = 44.0 CHF (expected 44.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/51-event-s-100-summer-30-days-44-0-chf-expected-44-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Summer: 31 days = 42.0 CHF (expected 42.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/52-event-s-100-summer-31-days-42-0-chf-expected-42-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Summer: 90 days = 42.0 CHF (expected 42.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/53-event-s-100-summer-90-days-42-0-chf-expected-42-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Summer: 91 days = 40.0 CHF (expected 40.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/54-event-s-100-summer-91-days-40-0-chf-expected-40-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Summer: 180 days = 40.0 CHF (expected 40.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/55-event-s-100-summer-180-days-40-0-chf-expected-40-0.jpeg"
+    },
+    {
+      "step": "Clicked add_circle for Event S 100 - Winter",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/56-clicked-add-circle-for-event-s-100-winter.jpeg"
+    },
+    {
+      "step": "Selected Category: Warm air heaters",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/57-selected-category-warm-air-heaters.jpeg"
+    },
+    {
+      "step": "Selected Group: S 100",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/58-selected-group-s-100.jpeg"
+    },
+    {
+      "step": "Selected Price Class: Event S 100 - Winter",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/59-selected-price-class-event-s-100-winter.jpeg"
+    },
+    {
+      "step": "Clicked Ok to add Event S 100 - Winter",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/60-clicked-ok-to-add-event-s-100-winter.jpeg"
+    },
+    {
+      "step": "Event S 100 - Winter: 1 days = 150.0 CHF (expected 150.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/61-event-s-100-winter-1-days-150-0-chf-expected-150-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Winter: 10 days = 150.0 CHF (expected 150.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/62-event-s-100-winter-10-days-150-0-chf-expected-150-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Winter: 11 days = 50.0 CHF (expected 50.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/63-event-s-100-winter-11-days-50-0-chf-expected-50-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Winter: 30 days = 50.0 CHF (expected 50.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/64-event-s-100-winter-30-days-50-0-chf-expected-50-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Winter: 31 days = 48.0 CHF (expected 48.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/65-event-s-100-winter-31-days-48-0-chf-expected-48-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Winter: 90 days = 48.0 CHF (expected 48.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/66-event-s-100-winter-90-days-48-0-chf-expected-48-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Winter: 91 days = 46.0 CHF (expected 46.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/67-event-s-100-winter-91-days-46-0-chf-expected-46-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Winter: 180 days = 46.0 CHF (expected 46.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/68-event-s-100-winter-180-days-46-0-chf-expected-46-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Winter: 181 days = 40.0 CHF (expected 40.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/69-event-s-100-winter-181-days-40-0-chf-expected-40-0.jpeg"
+    },
+    {
+      "step": "Event S 100 - Winter: 360 days = 40.0 CHF (expected 40.0)",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/70-event-s-100-winter-360-days-40-0-chf-expected-40-0.jpeg"
+    },
+    {
+      "step": "Final screenshot captured - S 100 Pricing test complete",
+      "status": "pass",
+      "screenshot": "artifacts/pricing_s100_set/screenshots/71-final-screenshot-captured-s-100-pricing-test-complete.jpeg"
+    }
+  ]
+}

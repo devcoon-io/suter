@@ -1,0 +1,86 @@
+{
+  "test_name": "Create Potential Project - Hot Water (SET)",
+  "test_description": "Logs in, navigates to Potential Projects on SET tenant, and creates a new Hot Water potential project by filling out the project form with address and equipment details",
+  "test_group": "Potential Project",
+  "started_at": "2026-05-25 10:12:47 UTC",
+  "test_case_number": "07-02",
+  "duration": "00 hr 00 min 37 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/05-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Navigated to Create Opportunity page",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/06-navigated-to-create-opportunity-page.jpeg"
+    },
+    {
+      "step": "Selected Hot Water from application dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/07-selected-hot-water-from-application-dropdown.jpeg"
+    },
+    {
+      "step": "Selected Lead source",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/08-selected-lead-source.jpeg"
+    },
+    {
+      "step": "Filled project form fields",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/09-filled-project-form-fields.jpeg"
+    },
+    {
+      "step": "Selected Project Contact from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/10-selected-project-contact-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked Save button",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/11-clicked-save-button.jpeg"
+    },
+    {
+      "step": "Clicked Save button successfully",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/12-clicked-save-button-successfully.jpeg"
+    },
+    {
+      "step": "Navigated to Potential Project list",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/13-navigated-to-potential-project-list.jpeg"
+    },
+    {
+      "step": "Verified project 'SET_Potential_Project_25_05_10_12_47' appears in Potential Project list",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/14-verified-project-set-potential-project-25-05-10-12-47-appears-in-potential-project-list.jpeg"
+    },
+    {
+      "step": "Final screenshot captured",
+      "status": "pass",
+      "screenshot": "artifacts/potential_project_hotwat_set/screenshots/15-final-screenshot-captured.jpeg"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "test_name": "Orders Lifecycle Test",
+  "test_description": "Logs in, navigates to SET tenant > Projects > Orders, creates a new order with silo/tank selection and delivery date, confirms the order, marks it as delivered with a delivery date and tonnage, and verifies the check_circle icon appears on the completed order",
+  "test_group": "Orders",
+  "started_at": "2026-05-26 02:46:29 UTC",
+  "test_case_number": "06-01",
+  "overall_status": "fail",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Page fully loaded after login",
+      "status": "pass",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/05-page-fully-loaded-after-login.jpeg"
+    },
+    {
+      "step": "Selected SET tenant",
+      "status": "pass",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/06-selected-set-tenant.jpeg"
+    },
+    {
+      "step": "Clicked Projects menu",
+      "status": "pass",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/07-clicked-projects-menu.jpeg"
+    },
+    {
+      "step": "Clicked Silo/Tank Refilling submenu",
+      "status": "pass",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/08-clicked-silo-tank-refilling-submenu.jpeg"
+    },
+    {
+      "step": "Clicked Add button",
+      "status": "pass",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/09-clicked-add-button.jpeg"
+    },
+    {
+      "step": "Selected Silo/Tank option",
+      "status": "pass",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/10-selected-silo-tank-option.jpeg"
+    },
+    {
+      "step": "Entered planned delivery date: 02.06.2026",
+      "status": "pass",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/11-entered-planned-delivery-date-02-06-2026.jpeg"
+    },
+    {
+      "step": "Entered amount of tons: 1",
+      "status": "pass",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/12-entered-amount-of-tons-1.jpeg"
+    },
+    {
+      "step": "Clicked Create button",
+      "status": "pass",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/13-clicked-create-button.jpeg"
+    },
+    {
+      "step": "Clicked on top order: S106-8-15.04.22-135215",
+      "status": "pass",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/14-clicked-on-top-order-s106-8-15-04-22-135215.jpeg"
+    },
+    {
+      "step": "Clicked Confirm button",
+      "status": "fail",
+      "details": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"button:has-text(\\\"confirm\\\")\").first\n    - locator resolved to <button color=\"primary\" disabled=\"true\" mat-flat-button=\"\" _ngcontent-yog-c480=\"\" class=\"mat-focus-indicator ml-20 mat-flat-button mat-button-base mat-primary mat-button-disabled ng-star-inserted\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n    - waiting 20ms\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n      - waiting 100ms\n    57 \u00d7 waiting for element to be visible, enabled and stable\n       - element is not enabled\n     - retrying click action\n       - waiting 500ms\n",
+      "screenshot": "artifacts/orders_lifecycle/screenshots/15-clicked-confirm-button.jpeg"
+    }
+  ]
+}

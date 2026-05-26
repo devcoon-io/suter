@@ -1,0 +1,628 @@
+{
+  "devices": {
+    "G200": {
+      "product": "G200",
+      "category": "Warm air heaters",
+      "group": "G 200",
+      "price_classes": [
+        {
+          "name": "G 200 - Winter",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 185.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 84.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 81.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 79.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 73.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": 71.00, "boundary_tests": [361, 365]}
+          ]
+        }
+      ]
+    },
+    "S50": {
+      "product": "S 50",
+      "category": "Warm air heaters",
+      "group": "S 50",
+      "price_classes": [
+        {
+          "name": "S 50 - Summer",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 37.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 37.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 36.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 35.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": null, "boundary_tests": []},
+            {"from_day": 361, "to_day": null, "price": null, "boundary_tests": []}
+          ]
+        },
+        {
+          "name": "S 50 - Winter",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 45.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 40.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 36.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 32.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 30.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": 28.00, "boundary_tests": [361, 365]}
+          ]
+        },
+        {
+          "name": "Event S 50 - Summer",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 130.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 37.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 36.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 35.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": null, "boundary_tests": []},
+            {"from_day": 361, "to_day": null, "price": null, "boundary_tests": []}
+          ]
+        },
+        {
+          "name": "Event S 50 - Winter",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 140.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 40.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 36.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 32.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 30.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": null, "boundary_tests": []}
+          ]
+        }
+      ]
+    },
+    "S100": {
+      "product": "S 100",
+      "category": "Warm air heaters",
+      "group": "S 100",
+      "price_classes": [
+        {
+          "name": "S 100 - Summer",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 44.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 44.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 42.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 40.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": null, "boundary_tests": []},
+            {"from_day": 361, "to_day": null, "price": null, "boundary_tests": []}
+          ]
+        },
+        {
+          "name": "S 100 - Winter",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 55.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 50.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 48.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 46.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 40.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": 38.00, "boundary_tests": [361, 365]}
+          ]
+        },
+        {
+          "name": "Event S 100 - Summer",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 140.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 44.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 42.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 40.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": null, "boundary_tests": []},
+            {"from_day": 361, "to_day": null, "price": null, "boundary_tests": []}
+          ]
+        },
+        {
+          "name": "Event S 100 - Winter",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 150.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 50.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 48.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 46.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 40.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": null, "boundary_tests": []}
+          ]
+        }
+      ]
+    },
+    "HZ105": {
+      "product": "HZ 105 / Hybrid (GEN3)",
+      "category": "Warm air heaters",
+      "group": "HZ 105 / Hybrid (GEN3)",
+      "price_classes": [
+        {
+          "name": "Gen 3 / 105 kW / WA",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 150.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 118.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 87.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 84.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 80.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": 63.00, "boundary_tests": [361, 365]}
+          ]
+        }
+      ]
+    },
+    "HZ60": {
+      "product": "HZ 60 kW",
+      "category": "Warm water heaters",
+      "group": "HZ 60",
+      "price_classes": [
+        {
+          "name": "HZ 60 kW",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 90.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 74.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 57.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 53.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 49.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": 45.00, "boundary_tests": [361, 365]}
+          ]
+        }
+      ]
+    },
+    "HZ90": {
+      "product": "HZ 90 kW",
+      "category": "Warm water heaters",
+      "group": "HZ 90",
+      "price_classes": [
+        {
+          "name": "HZ 90 kW",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 120.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 101.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 89.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 82.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 70.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": 58.00, "boundary_tests": [361, 365]}
+          ]
+        }
+      ]
+    },
+    "HZ90_TRAILER": {
+      "product": "HZ 90 kW, trailer",
+      "category": "Warm water heaters",
+      "group": "HZ 90",
+      "price_classes": [
+        {
+          "name": "HZ 90 kW, trailer",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 120.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 101.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 89.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 82.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 70.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": 58.00, "boundary_tests": [361, 365]}
+          ]
+        }
+      ]
+    },
+    "HZ105_HYBRID_WW": {
+      "product": "HZ 105 / Hybrid (GEN3)",
+      "category": "Warm water heaters",
+      "group": "HZ105 / Hybrid (GEN3)",
+      "price_classes": [
+        {
+          "name": "HZ 105 / Hybrid (GEN3)",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 150.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 118.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 87.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 84.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 80.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": 63.00, "boundary_tests": [361, 365]}
+          ]
+        }
+      ]
+    },
+    "HZ140": {
+      "product": "HZ 140 kW",
+      "category": "Warm water heaters",
+      "group": "HZ 140",
+      "price_classes": [
+        {
+          "name": "HZ 140 kW",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 180.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 151.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 122.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 115.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 107.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": 94.00, "boundary_tests": [361, 365]}
+          ]
+        }
+      ]
+    },
+    "HZ210": {
+      "product": "HZ 210 kW",
+      "category": "Warm water heaters",
+      "group": "HZ 210",
+      "price_classes": [
+        {
+          "name": "HZ 210 kW",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 200.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 178.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 165.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 157.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 135.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": 125.00, "boundary_tests": [361, 365]}
+          ]
+        }
+      ]
+    },
+    "HZ280": {
+      "product": "HZ 280 kW",
+      "category": "Warm water heaters",
+      "group": "HZ 280",
+      "price_classes": [
+        {
+          "name": "HZ 280 kW",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 240.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 215.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 191.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 179.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 162.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": 143.00, "boundary_tests": [361, 365]}
+          ]
+        }
+      ]
+    },
+    "HZ450": {
+      "product": "HZ 450 kW",
+      "category": "Warm water heaters",
+      "group": "HZ 450",
+      "price_classes": [
+        {
+          "name": "HZ 450 kW",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 360.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 319.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 298.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 281.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 243.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": 232.00, "boundary_tests": [361, 365]}
+          ]
+        }
+      ]
+    },
+    "HZ480": {
+      "product": "HZ 480 kW",
+      "category": "Warm water heaters",
+      "group": "HZ 480",
+      "price_classes": [
+        {
+          "name": "HZ 480 kW",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 10, "price": 360.00, "boundary_tests": [1, 10]},
+            {"from_day": 11, "to_day": 30, "price": 319.00, "boundary_tests": [11, 30]},
+            {"from_day": 31, "to_day": 90, "price": 298.00, "boundary_tests": [31, 90]},
+            {"from_day": 91, "to_day": 180, "price": 281.00, "boundary_tests": [91, 180]},
+            {"from_day": 181, "to_day": 360, "price": 243.00, "boundary_tests": [181, 360]},
+            {"from_day": 361, "to_day": null, "price": 232.00, "boundary_tests": [361, 365]}
+          ]
+        }
+      ]
+    },
+    "AD10": {
+      "product": "Adsorption dryer 1.0",
+      "category": "Dehumidification",
+      "group": "AD 1.0",
+      "price_classes": [
+        {
+          "name": "Adsorption dryer 1.0",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 28.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 26.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 23.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 20.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 17.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 14.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "AD15": {
+      "product": "Adsorption dryer 1.5",
+      "category": "Dehumidification",
+      "group": "AD 1.5",
+      "price_classes": [
+        {
+          "name": "Adsorption dryer 1.5",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 38.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 36.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 33.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 30.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 27.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 24.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "AD22": {
+      "product": "Adsorption dryer 2.2",
+      "category": "Dehumidification",
+      "group": "AD 2.2",
+      "price_classes": [
+        {
+          "name": "Adsorption dryer 2.2",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 57.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 54.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 51.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 48.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 45.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 42.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "AD55": {
+      "product": "Adsorption dryer 5.5",
+      "category": "Dehumidification",
+      "group": "AD 5.5",
+      "price_classes": [
+        {
+          "name": "Adsorption dryer 5.5",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 95.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 90.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 85.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 80.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 75.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 70.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "EN280": {
+      "product": "Dehumidifier 280",
+      "category": "Dehumidification",
+      "group": "EN 280",
+      "price_classes": [
+        {
+          "name": "Dehumidifier 280",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 15.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 13.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 11.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 9.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 7.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 5.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "EN400": {
+      "product": "Dehumidifier 400",
+      "category": "Dehumidification",
+      "group": "EN 400",
+      "price_classes": [
+        {
+          "name": "Dehumidifier 400",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 18.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 16.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 14.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 12.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 10.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 8.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "EN900": {
+      "product": "Dehumidifier 900",
+      "category": "Dehumidification",
+      "group": "EN 900",
+      "price_classes": [
+        {
+          "name": "Dehumidifier 900",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 39.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 36.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 32.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 30.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 28.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 26.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "HW420": {
+      "product": "Heating wall 420",
+      "category": "Dehumidification",
+      "group": "HW 420",
+      "price_classes": [
+        {
+          "name": "Heating wall 420",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 18.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 16.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 14.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 12.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 10.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 8.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "HW600": {
+      "product": "Heating wall 600",
+      "category": "Dehumidification",
+      "group": "HW 600",
+      "price_classes": [
+        {
+          "name": "Heating wall 600",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 20.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 18.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 16.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 14.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 12.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 10.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "HW800": {
+      "product": "Heating wall 800",
+      "category": "Dehumidification",
+      "group": "HW 800",
+      "price_classes": [
+        {
+          "name": "Heating wall 800",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 24.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 22.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 20.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 18.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 17.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 16.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "SKV500": {
+      "product": "Side channel blower 500",
+      "category": "Dehumidification",
+      "group": "SKV 500",
+      "price_classes": [
+        {
+          "name": "Side channel blower 500",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 30.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 28.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 26.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 25.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 22.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 20.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "SKV800": {
+      "product": "Side channel blower 800",
+      "category": "Dehumidification",
+      "group": "SKV 800",
+      "price_classes": [
+        {
+          "name": "Side channel blower 800",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 33.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 30.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 27.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 24.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 21.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 18.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "SKV1100": {
+      "product": "Side channel blower 1100",
+      "category": "Dehumidification",
+      "group": "SKV 1100",
+      "price_classes": [
+        {
+          "name": "Side channel blower 1100",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 35.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 32.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 29.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 27.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 24.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 21.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "SKV2200": {
+      "product": "Side channel blower 2200",
+      "category": "Dehumidification",
+      "group": "SKV 2200",
+      "price_classes": [
+        {
+          "name": "Side channel blower 2200",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 65.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 61.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 58.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 55.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 52.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 49.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "V40": {
+      "product": "Ventilator 40",
+      "category": "Dehumidification",
+      "group": "V 40",
+      "price_classes": [
+        {
+          "name": "Ventilator 40",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 14.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 12.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 10.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 9.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 8.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 7.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "V100": {
+      "product": "Ventilator 100",
+      "category": "Dehumidification",
+      "group": "V 100",
+      "price_classes": [
+        {
+          "name": "Ventilator 100",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 15.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 13.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 11.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 10.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 9.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 8.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "V300": {
+      "product": "Ventilator 300",
+      "category": "Dehumidification",
+      "group": "V 300",
+      "price_classes": [
+        {
+          "name": "Ventilator 300",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 27.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 25.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 23.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 21.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 20.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 19.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    },
+    "V500": {
+      "product": "Ventilator 500",
+      "category": "Dehumidification",
+      "group": "V 500",
+      "price_classes": [
+        {
+          "name": "Ventilator 500",
+          "price_tiers": [
+            {"from_day": 1, "to_day": 15, "price": 33.00, "boundary_tests": [1, 15]},
+            {"from_day": 16, "to_day": 30, "price": 31.00, "boundary_tests": [16, 30]},
+            {"from_day": 31, "to_day": 45, "price": 29.00, "boundary_tests": [31, 45]},
+            {"from_day": 46, "to_day": 60, "price": 27.00, "boundary_tests": [46, 60]},
+            {"from_day": 61, "to_day": 75, "price": 25.00, "boundary_tests": [61, 75]},
+            {"from_day": 76, "to_day": null, "price": 23.00, "boundary_tests": [76, 80]}
+          ]
+        }
+      ]
+    }
+  }
+}

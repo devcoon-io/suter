@@ -1,0 +1,161 @@
+{
+  "test_name": "Project Lifecycle - Assign Physical Device (SUR)",
+  "test_description": "Logs in, selects SUR tenant, creates a Warm Air project with S 150 equipment, moves it to Ordered, then opens the Devices tab and assigns a physical device to the S 150 slot via drag and drop",
+  "test_group": "Project Lifecycle",
+  "started_at": "2026-05-25 12:07:52 UTC",
+  "test_case_number": "08-12",
+  "duration": "00 hr 02 min 02 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected SUR from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/05-selected-sur-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked Projects menu",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/06-clicked-projects-menu.jpeg"
+    },
+    {
+      "step": "Clicked Proposal tab",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/07-clicked-proposal-tab.jpeg"
+    },
+    {
+      "step": "Selected Warm Air from application dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/08-selected-warm-air-from-application-dropdown.jpeg"
+    },
+    {
+      "step": "Selected Lead source",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/09-selected-lead-source.jpeg"
+    },
+    {
+      "step": "Assigned equipment S 150",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/10-assigned-equipment-s-150.jpeg"
+    },
+    {
+      "step": "Filled project form fields",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/11-filled-project-form-fields.jpeg"
+    },
+    {
+      "step": "Clicked Next button (step 1)",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/12-clicked-next-button-step-1.jpeg"
+    },
+    {
+      "step": "Scrolled and clicked Next button (step 2)",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/13-scrolled-and-clicked-next-button-step-2.jpeg"
+    },
+    {
+      "step": "Selected customer from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/14-selected-customer-from-dropdown.jpeg"
+    },
+    {
+      "step": "Clicked Create button",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/15-clicked-create-button.jpeg"
+    },
+    {
+      "step": "Offer number appeared - Project created",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/16-offer-number-appeared-project-created.jpeg"
+    },
+    {
+      "step": "Clicked Overview tab",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/17-clicked-overview-tab.jpeg"
+    },
+    {
+      "step": "Clicked Edit button",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/18-clicked-edit-button.jpeg"
+    },
+    {
+      "step": "Selected Invoice Issuer",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/19-selected-invoice-issuer.jpeg"
+    },
+    {
+      "step": "Clicked Save button",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/20-clicked-save-button.jpeg"
+    },
+    {
+      "step": "Clicked Ordered button",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/21-clicked-ordered-button.jpeg"
+    },
+    {
+      "step": "Clicked all checkboxes and confirmed Ordered",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/22-clicked-all-checkboxes-and-confirmed-ordered.jpeg"
+    },
+    {
+      "step": "Found and clicked on Ordered project",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/23-found-and-clicked-on-ordered-project.jpeg"
+    },
+    {
+      "step": "Clicked Edit button on Ordered project",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/24-clicked-edit-button-on-ordered-project.jpeg"
+    },
+    {
+      "step": "Clicked Devices tab",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/25-clicked-devices-tab.jpeg"
+    },
+    {
+      "step": "Dragged first device to project",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/26-dragged-first-device-to-project.jpeg"
+    },
+    {
+      "step": "Selected S 150 and dragged device",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/27-selected-s-150-and-dragged-device.jpeg"
+    },
+    {
+      "step": "Clicked Save after device assignment",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/28-clicked-save-after-device-assignment.jpeg"
+    },
+    {
+      "step": "Clicked Overview tab - Final state",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/29-clicked-overview-tab-final-state.jpeg"
+    },
+    {
+      "step": "Final screenshot captured - Physical devices assigned",
+      "status": "pass",
+      "screenshot": "artifacts/project_lifecycle_assign_physical_device_sur/screenshots/30-final-screenshot-captured-physical-devices-assigned.jpeg"
+    }
+  ]
+}

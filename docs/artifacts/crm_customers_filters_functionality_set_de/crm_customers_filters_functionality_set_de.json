@@ -1,0 +1,371 @@
+{
+  "test_name": "CRM Customers - Filter Functionality DE (SET)",
+  "test_description": "Logs in, switches to German language, navigates to CRM > Kunden on SET tenant, applies each filter dropdown one by one, and validates that the customer count changes after each filter is applied, then restores the default state",
+  "test_group": "CRM",
+  "started_at": "2026-05-26 06:01:06 UTC",
+  "test_case_number": "11-05",
+  "duration": "00 hr 04 min 23 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Set language to DE",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/05-set-language-to-de.jpeg"
+    },
+    {
+      "step": "Selected SET from dropdown",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/06-selected-set-from-dropdown.jpeg"
+    },
+    {
+      "step": "Navigated to Kunden page",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/07-navigated-to-kunden-page.jpeg"
+    },
+    {
+      "step": "Initial customer count: 65",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/08-initial-customer-count-65.jpeg"
+    },
+    {
+      "step": "Status - 'Inaktiv' changes count (65 \u2192 3)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/09-status-inaktiv-changes-count-65-3.jpeg"
+    },
+    {
+      "step": "Status - 'Inaktiv' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/10-status-inaktiv-restored-to-default.jpeg"
+    },
+    {
+      "step": "Vertriebsregion - '11' changes count (65 \u2192 19)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/11-vertriebsregion-11-changes-count-65-19.jpeg"
+    },
+    {
+      "step": "Vertriebsregion - '11' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/12-vertriebsregion-11-restored-to-default.jpeg"
+    },
+    {
+      "step": "Vertriebsregion - '12' changes count (65 \u2192 7)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/13-vertriebsregion-12-changes-count-65-7.jpeg"
+    },
+    {
+      "step": "Vertriebsregion - '12' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/14-vertriebsregion-12-restored-to-default.jpeg"
+    },
+    {
+      "step": "Vertriebsregion - '13' changes count (65 \u2192 8)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/15-vertriebsregion-13-changes-count-65-8.jpeg"
+    },
+    {
+      "step": "Vertriebsregion - '13' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/16-vertriebsregion-13-restored-to-default.jpeg"
+    },
+    {
+      "step": "Vertriebsregion - '14' changes count (65 \u2192 8)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/17-vertriebsregion-14-changes-count-65-8.jpeg"
+    },
+    {
+      "step": "Vertriebsregion - '14' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/18-vertriebsregion-14-restored-to-default.jpeg"
+    },
+    {
+      "step": "Vertriebsregion - '15' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/19-vertriebsregion-15-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Vertriebsregion - '15' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/20-vertriebsregion-15-restored-to-default.jpeg"
+    },
+    {
+      "step": "Vertriebsregion - '16' changes count (65 \u2192 7)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/21-vertriebsregion-16-changes-count-65-7.jpeg"
+    },
+    {
+      "step": "Vertriebsregion - '16' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/22-vertriebsregion-16-restored-to-default.jpeg"
+    },
+    {
+      "step": "Vertriebsregion - '20' changes count (65 \u2192 4)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/23-vertriebsregion-20-changes-count-65-4.jpeg"
+    },
+    {
+      "step": "Vertriebsregion - '20' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/24-vertriebsregion-20-restored-to-default.jpeg"
+    },
+    {
+      "step": "Blacklist - 'Ja' changes count (65 \u2192 0)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/25-blacklist-ja-changes-count-65-0.jpeg"
+    },
+    {
+      "step": "Blacklist - 'Ja' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/26-blacklist-ja-restored-to-default.jpeg"
+    },
+    {
+      "step": "Projekt verf\u00fcgbar - 'Potenziell' changes count (65 \u2192 0)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/27-projekt-verf-gbar-potenziell-changes-count-65-0.jpeg"
+    },
+    {
+      "step": "Projekt verf\u00fcgbar - 'Potenziell' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/28-projekt-verf-gbar-potenziell-restored-to-default.jpeg"
+    },
+    {
+      "step": "Projekt verf\u00fcgbar - 'Offeriert' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/29-projekt-verf-gbar-offeriert-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Projekt verf\u00fcgbar - 'Offeriert' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/30-projekt-verf-gbar-offeriert-restored-to-default.jpeg"
+    },
+    {
+      "step": "Projekt verf\u00fcgbar - 'Aktiv' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/31-projekt-verf-gbar-aktiv-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Projekt verf\u00fcgbar - 'Aktiv' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/32-projekt-verf-gbar-aktiv-restored-to-default.jpeg"
+    },
+    {
+      "step": "Projekt verf\u00fcgbar - 'Rechnungsstellung' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/33-projekt-verf-gbar-rechnungsstellung-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Projekt verf\u00fcgbar - 'Rechnungsstellung' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/34-projekt-verf-gbar-rechnungsstellung-restored-to-default.jpeg"
+    },
+    {
+      "step": "Account-Manager - 'Kein Key Account' changes count (65 \u2192 58)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/35-account-manager-kein-key-account-changes-count-65-58.jpeg"
+    },
+    {
+      "step": "Account-Manager - 'Kein Key Account' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/36-account-manager-kein-key-account-restored-to-default.jpeg"
+    },
+    {
+      "step": "Typ - 'Kein Wert' changes count (65 \u2192 3)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/37-typ-kein-wert-changes-count-65-3.jpeg"
+    },
+    {
+      "step": "Typ - 'Kein Wert' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/38-typ-kein-wert-restored-to-default.jpeg"
+    },
+    {
+      "step": "Typ - 'Bauunternehmen' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/39-typ-bauunternehmen-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Typ - 'Bauunternehmen' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/40-typ-bauunternehmen-restored-to-default.jpeg"
+    },
+    {
+      "step": "Typ - 'Architekt / Planer' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/41-typ-architekt-planer-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Typ - 'Architekt / Planer' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/42-typ-architekt-planer-restored-to-default.jpeg"
+    },
+    {
+      "step": "Typ - 'Baugenossenschaft' changes count (65 \u2192 0)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/43-typ-baugenossenschaft-changes-count-65-0.jpeg"
+    },
+    {
+      "step": "Typ - 'Baugenossenschaft' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/44-typ-baugenossenschaft-restored-to-default.jpeg"
+    },
+    {
+      "step": "Typ - 'Haustechnik / Heizung' changes count (65 \u2192 2)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/45-typ-haustechnik-heizung-changes-count-65-2.jpeg"
+    },
+    {
+      "step": "Typ - 'Haustechnik / Heizung' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/46-typ-haustechnik-heizung-restored-to-default.jpeg"
+    },
+    {
+      "step": "Typ - 'Energieversorgung' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/47-typ-energieversorgung-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Typ - 'Energieversorgung' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/48-typ-energieversorgung-restored-to-default.jpeg"
+    },
+    {
+      "step": "Typ - 'Immobilienbewirtschaftung' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/49-typ-immobilienbewirtschaftung-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Typ - 'Immobilienbewirtschaftung' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/50-typ-immobilienbewirtschaftung-restored-to-default.jpeg"
+    },
+    {
+      "step": "Typ - '\u00d6ffentliche Hand' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/51-typ-ffentliche-hand-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Typ - '\u00d6ffentliche Hand' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/52-typ-ffentliche-hand-restored-to-default.jpeg"
+    },
+    {
+      "step": "Typ - 'Entsorgung / Recycling' changes count (65 \u2192 1)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/53-typ-entsorgung-recycling-changes-count-65-1.jpeg"
+    },
+    {
+      "step": "Typ - 'Entsorgung / Recycling' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/54-typ-entsorgung-recycling-restored-to-default.jpeg"
+    },
+    {
+      "step": "Typ - 'Agrarwirtschaft' changes count (65 \u2192 0)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/55-typ-agrarwirtschaft-changes-count-65-0.jpeg"
+    },
+    {
+      "step": "Typ - 'Agrarwirtschaft' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/56-typ-agrarwirtschaft-restored-to-default.jpeg"
+    },
+    {
+      "step": "Typ - 'Industrie (sonstige)' changes count (65 \u2192 0)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/57-typ-industrie-sonstige-changes-count-65-0.jpeg"
+    },
+    {
+      "step": "Typ - 'Industrie (sonstige)' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/58-typ-industrie-sonstige-restored-to-default.jpeg"
+    },
+    {
+      "step": "Typ - 'Veranstalter / Event' changes count (65 \u2192 0)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/59-typ-veranstalter-event-changes-count-65-0.jpeg"
+    },
+    {
+      "step": "Typ - 'Veranstalter / Event' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/60-typ-veranstalter-event-restored-to-default.jpeg"
+    },
+    {
+      "step": "Typ - 'Eigent\u00fcmer' changes count (65 \u2192 0)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/61-typ-eigent-mer-changes-count-65-0.jpeg"
+    },
+    {
+      "step": "Typ - 'Eigent\u00fcmer' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/62-typ-eigent-mer-restored-to-default.jpeg"
+    },
+    {
+      "step": "Rabatt - 'Rabatt verf\u00fcgbar' changes count (65 \u2192 19)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/63-rabatt-rabatt-verf-gbar-changes-count-65-19.jpeg"
+    },
+    {
+      "step": "Rabatt - 'Rabatt verf\u00fcgbar' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/64-rabatt-rabatt-verf-gbar-restored-to-default.jpeg"
+    },
+    {
+      "step": "Rabatt - 'Rabatt nicht verf\u00fcgbar' changes count (65 \u2192 46)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/65-rabatt-rabatt-nicht-verf-gbar-changes-count-65-46.jpeg"
+    },
+    {
+      "step": "Rabatt - 'Rabatt nicht verf\u00fcgbar' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/66-rabatt-rabatt-nicht-verf-gbar-restored-to-default.jpeg"
+    },
+    {
+      "step": "Kunde - 'Kunde ist Privatperson' changes count (65 \u2192 24)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/67-kunde-kunde-ist-privatperson-changes-count-65-24.jpeg"
+    },
+    {
+      "step": "Kunde - 'Kunde ist Privatperson' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/68-kunde-kunde-ist-privatperson-restored-to-default.jpeg"
+    },
+    {
+      "step": "Kunde - 'Unternehmen' changes count (65 \u2192 41)",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/69-kunde-unternehmen-changes-count-65-41.jpeg"
+    },
+    {
+      "step": "Kunde - 'Unternehmen' restored to default",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/70-kunde-unternehmen-restored-to-default.jpeg"
+    },
+    {
+      "step": "Restored language to EN",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/71-restored-language-to-en.jpeg"
+    },
+    {
+      "step": "Final screenshot - DE filter functionality test complete",
+      "status": "pass",
+      "screenshot": "artifacts/crm_customers_filters_functionality_set_de/screenshots/72-final-screenshot-de-filter-functionality-test-complete.jpeg"
+    }
+  ]
+}

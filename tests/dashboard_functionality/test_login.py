@@ -1,0 +1,276 @@
+"""
+Test case: Login Test
+Verifies that a user can successfully log in to the application.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+sys.dont_write_bytecode = True
+from datetime import datetime, UTC
+from pathlib import Path
+
+# Add project root to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+
+from utils.test_case_id import get_test_case_id
+
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+from playwright.sync_api import sync_playwright
+from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from utils.helpers import convert_video_to_mp4
+
+# Test configuration
+test_name = "Login Test"
+test_description = "Verifies user login by entering credentials on the login page, submitting the form, and confirming the browser redirects away from the login URL to the authenticated dashboard."
+test_group = "Dashboard Functionality"
+test_slug = "login"
+ARTIFACT_DIR = Path("docs") / "artifacts" / test_slug
+SCREENSHOT_DIR = ARTIFACT_DIR / "screenshots"
+RESULTS_PATH = ARTIFACT_DIR / f"{test_slug}.json"
+
+
+def slugify(value: str) -> str:
+    """Create a filesystem-friendly slug from the step name."""
+    value = value.lower()
+    value = re.sub(r"[^a-z0-9]+", "-", value).strip("-")
+    return value or "step"
+
+
+def record_step(results, name, status, page=None, details=None):
+    entry = {"step": name, "status": status}
+    if details:
+        entry["details"] = details
+    if page:
+        screenshot_name = f"{len(results) + 1:02d}-{slugify(name)}.jpeg"
+        screenshot_path = SCREENSHOT_DIR / screenshot_name
+        page.screenshot(path=str(screenshot_path), full_page=False, type="jpeg", quality=50)
+        entry["screenshot"] = str(screenshot_path)
+    results.append(entry)
+
+
+def run_login_test(headless=True, record_video=False, keep_video=False):
+    # Remove existing artifact directory if it exists
+    if ARTIFACT_DIR.exists():
+        import shutil
+        shutil.rmtree(ARTIFACT_DIR)
+    
+    ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+    SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Track test start time
+    test_start_time = datetime.now(UTC)
+    test_metadata = {
+        "test_name": test_name,
+        "test_description": test_description,
+        "test_group": test_group,
+        "started_at": test_start_time.strftime("%Y-%m-%d %H:%M:%S UTC"),
+    "test_case_number": get_test_case_id(__file__)
+    }
+    video_filename = None
+
+    results = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=headless, args=["--start-maximized"])
+        
+        # Configure video recording if enabled and not in headless mode
+        context_options = {"no_viewport": True}
+        if record_video and not headless:
+            video_dir = ARTIFACT_DIR / "videos"
+            video_dir.mkdir(parents=True, exist_ok=True)
+            context_options["record_video_dir"] = str(video_dir)
+            context_options["record_video_size"] = {"width": 1280, "height": 720}
+        
+        context = browser.new_context(**context_options)
+        page = context.new_page()
+
+        zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')
+        if zoom_level:
+            def apply_zoom():
+                try:
+                    page.evaluate(f"document.body.style.zoom = '{zoom_level}'")
+                except Exception:
+                    pass
+            page.on("load", lambda: apply_zoom())
+
+        try:
+            page.goto(LOGIN_URL, wait_until="domcontentloaded", timeout=10000)
+            record_step(results, "Login page loaded", "pass", page)
+        except PlaywrightTimeoutError as exc:
+            record_step(results, "Login page loaded", "fail", page, f"Timeout loading login page: {exc}")
+            test_metadata["duration"] = "00 hr 00 min 00 sec"
+            write_results(results, test_metadata)
+            raise
+
+        try:
+            # Verify login form elements are present
+            email_input = page.locator('input[formcontrolname="username"]').first
+            email_input.wait_for(state="visible", timeout=5000)
+            
+            password_input = page.locator('input[formcontrolname="password"]').first
+            password_input.wait_for(state="visible", timeout=5000)
+            
+            login_button = page.locator('button[type="submit"]:has-text("login")').first
+            login_button.wait_for(state="visible", timeout=5000)
+            
+            record_step(results, "Login form elements present", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Login form elements present", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        try:
+            # Fill credentials
+            email_input = page.locator('input[formcontrolname="username"]').first
+            email_input.fill(EMAIL)
+            
+            password_input = page.locator('input[formcontrolname="password"]').first
+            password_input.fill(PASSWORD)
+            record_step(results, "Filled credentials", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Filled credentials", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        try:
+            # Click login button
+            login_button = page.locator('button[type="submit"]:has-text("login")').first
+            login_button.click()
+            page.wait_for_timeout(1000)
+            record_step(results, "Submitted login form", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Submitted login form", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        try:
+            # Verify login successful by checking URL changed
+            page.wait_for_url(lambda url: "login" not in url.lower(), timeout=10000)
+            record_step(results, "Login successful - URL changed", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Login successful - URL changed", "fail", page, f"URL after submit: {page.url}, error: {exc}")
+            write_results(results, test_metadata)
+            raise
+
+        try:
+            # Verify user is logged in by checking for logout button
+            logout_button = page.locator('mat-icon[svgicon="logout"]').first
+            logout_button.wait_for(state="visible", timeout=10000)
+            record_step(results, "Logout button visible - user logged in", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Logout button visible - user logged in", "fail", page, str(exc))
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            write_results(results, test_metadata)
+            raise
+
+        try:
+            # Take final screenshot
+            page.screenshot(path=str(SCREENSHOT_DIR / "final-login-test-complete.jpeg"), full_page=False, type="jpeg", quality=50)
+            record_step(results, "Final screenshot captured - Login test complete", "pass", page)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, "Final screenshot captured", "fail", page, str(exc))
+        finally:
+            # Save video if recording
+            if record_video and not headless:
+                page.close()
+                video_path = page.video.path()
+                video_filename = Path(video_path).name
+                video_path = convert_video_to_mp4(video_path)
+                video_filename = Path(video_path).name
+                print(f"Video saved to: {video_path}")
+            
+            browser.close()
+            
+            # Calculate test duration
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            seconds = int(duration_seconds % 60)
+            
+            test_metadata["duration"] = f"{hours:02d} hr {minutes:02d} min {seconds:02d} sec"
+            if video_filename:
+                test_metadata["video_file"] = video_filename
+            
+            write_results(results, test_metadata)
+
+            # Delete video if test passed and keep_video is False
+            if video_filename and not keep_video:
+                all_passed = all(step.get("status") == "pass" for step in results)
+                if all_passed:
+                    video_path = ARTIFACT_DIR / "videos" / video_filename
+                    if video_path.exists():
+                        os.remove(video_path)
+                        print(f"Test passed - video deleted: {video_filename}")
+                        # Remove video_file from metadata if it was added
+                        if "video_file" in test_metadata:
+                            del test_metadata["video_file"]
+                        # Rewrite results without video_file
+                        write_results(results, test_metadata)
+            
+            context.close()
+
+
+def write_results(results, test_metadata=None):
+    # Determine overall status
+    all_passed = all(step.get("status") == "pass" for step in results)
+    output = {
+        "overall_status": "pass" if all_passed else "fail",
+        "steps": results
+    }
+    
+    # Add test metadata if provided
+    if test_metadata:
+        output = {**test_metadata, **output}
+    
+    with open(RESULTS_PATH, "w") as f:
+        json.dump(output, f, indent=2)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Run Playwright login test with optional headless mode")
+    parser.add_argument(
+        "--headless",
+        action="store_true",
+        default=False,
+        help="Run browser in headless mode (default: visible browser)"
+    )
+    parser.add_argument(
+        "--record-video",
+        action="store_true",
+        default=False,
+        help="Record video (only works in non-headless mode)"
+    )
+    parser.add_argument(
+        "--keep-video",
+        action="store_true",
+        default=False,
+        help="Keep video files even when test passes (only applies when --record-video is used)"
+    )
+    args = parser.parse_args()
+    run_login_test(headless=args.headless, record_video=args.record_video, keep_video=args.keep_video)

@@ -1,0 +1,46 @@
+{
+  "test_name": "Login Test",
+  "test_description": "Verifies user login by entering credentials on the login page, submitting the form, and confirming the browser redirects away from the login URL to the authenticated dashboard.",
+  "test_group": "Dashboard Functionality",
+  "started_at": "2026-05-25 09:38:59 UTC",
+  "test_case_number": "02-01",
+  "duration": "00 hr 00 min 04 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "artifacts/login/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Login form elements present",
+      "status": "pass",
+      "screenshot": "artifacts/login/screenshots/02-login-form-elements-present.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "artifacts/login/screenshots/03-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "artifacts/login/screenshots/04-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful - URL changed",
+      "status": "pass",
+      "screenshot": "artifacts/login/screenshots/05-login-successful-url-changed.jpeg"
+    },
+    {
+      "step": "Logout button visible - user logged in",
+      "status": "pass",
+      "screenshot": "artifacts/login/screenshots/06-logout-button-visible-user-logged-in.jpeg"
+    },
+    {
+      "step": "Final screenshot captured - Login test complete",
+      "status": "pass",
+      "screenshot": "artifacts/login/screenshots/07-final-screenshot-captured-login-test-complete.jpeg"
+    }
+  ]
+}
