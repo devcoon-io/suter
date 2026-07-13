@@ -83,12 +83,21 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Footer shows: Email support@sutergruppe.ch, Phone +41 44 743 51 50, Platform sutergruppe.atlassian.net, Available Mon-Fri 08:00 - 17:00.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        # Expected: the sidebar footer shows the support contact block.
+        try:
+            for needle in (
+                "support@sutergruppe.ch",
+                "+41 44 743 51 50",
+                "sutergruppe.atlassian.net",
+                "Mon-Fri 08:00 - 17:00",
+            ):
+                page.get_by_text(needle, exact=False).first.wait_for(
+                    state="visible", timeout=8000
+                )
+            s.step("Footer shows support contact information", "pass")
+        except Exception as exc:
+            s.fail_step("Footer shows support contact information", exc, page=page)
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

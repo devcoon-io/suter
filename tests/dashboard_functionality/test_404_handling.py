@@ -78,6 +78,8 @@ def run_404_handling_test(headless=True, record_video=False, keep_video=False):
             context_options["record_video_size"] = {"width": 1280, "height": 720}
         
         context = browser.new_context(**context_options)
+        from utils.overlay_helper import install_overlay_neutralizer
+        install_overlay_neutralizer(context)
         page = context.new_page()
 
         zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')

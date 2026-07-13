@@ -26,7 +26,7 @@ from utils.auth_helper import (
 )
 from utils.helpers import TestSession, parse_test_args
 
-ROLE = "super_user"
+ROLE = "mechanic"
 test_name = "Verify Cross-Role Access Denied"
 test_description = "Access is denied or user is redirected"
 test_group = "Auth and Login - Session & Security"
@@ -83,12 +83,18 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Access is denied or user is redirected. No admin functions are visible.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        # Expected: a low-privilege role (mechanic) cannot reach admin routes.
+        try:
+            base = LOGIN_URL.rsplit("/", 1)[0] if "/" in LOGIN_URL else LOGIN_URL
+            page.goto(base + "/superAdmin/config", wait_until="domcontentloaded", timeout=15000)
+            page.wait_for_timeout(2500)
+            url = page.url.lower()
+            reached_admin = "superadmin" in url or "/admin" in url
+            assert not reached_admin, f"Mechanic reached an admin route (url={page.url})"
+            s.step(f"Mechanic denied admin access (redirected to {page.url})", "pass", page=page)
+        except Exception as exc:
+            s.fail_step("Cross-role access denied", exc, page=page)
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

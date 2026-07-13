@@ -45,12 +45,21 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Login page loaded", exc)
             return
 
-        # TODO: implement assertion(s) for this test.
-        # Expected: User is redirected to the login page.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        # Expected: navigating directly to /dashboard without a session
+        # redirects the user back to the login page.
+        try:
+            base_url = LOGIN_URL.rsplit("/login", 1)[0]
+            page.goto(f"{base_url}/dashboard", wait_until="domcontentloaded", timeout=15000)
+            # Give the Angular guard a moment to bounce the route.
+            page.wait_for_url(lambda url: "login" in url.lower(), timeout=10000)
+            s.step("Redirected to login when accessing /dashboard unauthenticated", "pass")
+        except Exception as exc:
+            s.fail_step(
+                "Redirected to login when accessing /dashboard unauthenticated",
+                Exception(f"URL after direct /dashboard navigation: {page.url}. {exc}"),
+                page=page,
+            )
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

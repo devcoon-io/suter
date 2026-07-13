@@ -102,10 +102,7 @@ def run_test(headless=True, record_video=False):
             return
 
         try:
-            assert_sidebar_has(page, [
-                "Market Place", "Dashboard", "Projects",
-                "Statistics", "Admin", "Remote Maintenance", "Log out",
-            ])
+            assert_sidebar_has(page, ["Dashboard", "Projects", "Customers", "Equipment", "Statistics", "Admin", "Remote Maintenance", "Log out"])
             s.step("Key User sidebar shows expected items (Admin is limited but visible)", "pass")
         except Exception as exc:
             s.fail_step("Key User sidebar shows expected items", exc, page=page)

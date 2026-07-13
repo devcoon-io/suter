@@ -114,6 +114,8 @@ def run_crm_customers_followup_date_test(headless=True, record_video=False, keep
             context_options["record_video_dir"] = str(video_dir)
             context_options["record_video_size"] = {"width": 1280, "height": 720}
         context = browser.new_context(**context_options)
+        from utils.overlay_helper import install_overlay_neutralizer
+        install_overlay_neutralizer(context)
         page = context.new_page()
 
         zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')
@@ -262,6 +264,11 @@ def run_crm_customers_followup_date_test(headless=True, record_video=False, keep
             page.wait_for_timeout(2000)
             page.evaluate("window.scrollTo(0, 0)")
             page.wait_for_timeout(1000)
+            # The add-comment form doesn't always render on the first Comments-tab
+            # click; assert the subject field so retry_step re-clicks if it's missing.
+            page.locator('input[formcontrolname="subject"]').first.wait_for(
+                state="visible", timeout=30000
+            )
 
         try:
             retry_step(click_comments_tab)
@@ -364,9 +371,23 @@ def run_crm_customers_followup_date_test(headless=True, record_video=False, keep
 
         # ── CLICK GENERAL TAB ──────────────────────────────────────────────────
         def click_general_tab():
+            # The comment form's date picker can leave a CDK overlay open that
+            # intercepts the tab click; dismiss it, then click (force as fallback).
+            try:
+                for _ in range(3):
+                    if page.locator('.cdk-overlay-backdrop').count() > 0:
+                        page.keyboard.press("Escape")
+                        page.wait_for_timeout(400)
+                    else:
+                        break
+            except Exception:
+                pass
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(600)
             tab = page.locator('a.mat-tab-link:has-text("General")').first
             tab.wait_for(state="visible", timeout=10000)
-            tab.click()
+            tab.scroll_into_view_if_needed()
+            tab.evaluate("el => el.click()")
             page.wait_for_timeout(3000)
 
         try:

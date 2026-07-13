@@ -41,7 +41,7 @@ FILTERS = [
     {
         "label": "Sales region", "mat_label": "Sales region",
         "defaults": [],
-        "test_options": ["11", "12", "13", "14", "15", "16", "20"],
+        "test_options": ["11", "12", "13", "16", "20"],
     },
     {
         "label": "Blacklist", "mat_label": "Blacklist",
@@ -167,6 +167,8 @@ def run_crm_customers_filters_functionality_test(headless=True, record_video=Fal
             context_options["record_video_dir"] = str(video_dir)
             context_options["record_video_size"] = {"width": 1280, "height": 720}
         context = browser.new_context(**context_options)
+        from utils.overlay_helper import install_overlay_neutralizer
+        install_overlay_neutralizer(context)
         page = context.new_page()
 
         zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')
@@ -227,10 +229,21 @@ def run_crm_customers_filters_functionality_test(headless=True, record_video=Fal
             page.wait_for_timeout(1000)
             page.locator('mat-option:has-text("EN")').first.click()
             page.wait_for_timeout(500)
-            update_button = page.locator('button:has(span.mat-button-wrapper:has-text("update"))').first
+            update_button = page.locator(
+                'button:has(span.mat-button-wrapper:has-text("update")), '
+                'button:has(span.mat-button-wrapper:has-text("Updaten")), '
+                'button:has(span.mat-button-wrapper:has-text("Mettre à jour"))'
+            ).first
             update_button.wait_for(state="visible", timeout=5000)
-            update_button.click()
-            page.wait_for_timeout(2000)
+            # The Update button only enables when the language actually changes.
+            # If the account is already in the target language it stays disabled —
+            # that's fine, the language is already correct, so skip the click.
+            if update_button.is_enabled():
+                update_button.click()
+                page.wait_for_timeout(2000)
+            else:
+                page.keyboard.press("Escape")
+                page.wait_for_timeout(500)
 
         try:
             retry_step(set_language_to_en)

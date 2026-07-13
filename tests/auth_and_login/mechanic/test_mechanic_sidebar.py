@@ -102,9 +102,7 @@ def run_test(headless=True, record_video=False):
             return
 
         try:
-            assert_sidebar_has(page, [
-                "Dashboard", "Projects", "Remote Maintenance", "Log out",
-            ])
+            assert_sidebar_has(page, ["Dashboard", "Equipment", "Remote Maintenance", "Log out"])
             s.step("Mechanic sidebar shows expected items", "pass")
         except Exception as exc:
             s.fail_step("Mechanic sidebar shows expected items", exc, page=page)

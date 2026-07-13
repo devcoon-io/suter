@@ -123,6 +123,8 @@ def run_project_offering_test(headless=True, record_video=False, keep_video=Fals
             context_options["record_video_dir"] = str(video_dir)
             context_options["record_video_size"] = {"width": 1280, "height": 720}
         context = browser.new_context(**context_options)
+        from utils.overlay_helper import install_overlay_neutralizer
+        install_overlay_neutralizer(context)
         page = context.new_page()
 
         zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')
@@ -227,7 +229,21 @@ def run_project_offering_test(headless=True, record_video=False, keep_video=Fals
         # ── SELECT TEMPLATE (mainTemplate) — pick top option ──────────────────
         def select_template():
             nonlocal selected_template
+            # Heating applications collapse the proposal sidenav holding the template
+            # dropdown; expand it (and dismiss any overlay) before interacting.
+            try:
+                if page.locator('.cdk-overlay-backdrop').count() > 0:
+                    page.keyboard.press("Escape"); page.wait_for_timeout(500)
+            except Exception:
+                pass
+            try:
+                toggle = page.locator('button:has(mat-icon:text-is("keyboard_arrow_right"))').first
+                if toggle.is_visible(timeout=1500):
+                    toggle.click(); page.wait_for_timeout(1000)
+            except Exception:
+                pass
             tmpl_dropdown = page.locator('mat-select[formcontrolname="mainTemplate"]').first
+            tmpl_dropdown.wait_for(state="visible", timeout=10000)
             tmpl_dropdown.click()
             page.wait_for_timeout(1500)
             option = page.locator('mat-option').first

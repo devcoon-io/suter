@@ -83,12 +83,18 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Profile / user details panel is displayed.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        # Expected: clicking the profile icon opens the account / profile panel.
+        try:
+            page.locator('a.nav-link-icon mat-icon:has-text("account_circle")').first.click()
+            page.wait_for_timeout(1000)
+            # The account panel exposes the preferred-language selector.
+            page.locator('mat-select[formcontrolname="preferredLanguage"]').first.wait_for(
+                state="visible", timeout=8000
+            )
+            s.step("Profile / account panel displayed", "pass")
+        except Exception as exc:
+            s.fail_step("Profile / account panel displayed", exc, page=page)
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

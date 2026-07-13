@@ -88,6 +88,8 @@ def run_statistics_test(headless=True, record_video=False, keep_video=False):
             context_options["record_video_size"] = {"width": 1280, "height": 720}
         
         context = browser.new_context(**context_options)
+        from utils.overlay_helper import install_overlay_neutralizer
+        install_overlay_neutralizer(context)
         page = context.new_page()
 
         zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')
@@ -173,7 +175,8 @@ def run_statistics_test(headless=True, record_video=False, keep_video=False):
             "Dehumidification": {"quantity": 0, "total": 0.0},
             "Warm Air": {"quantity": 0, "total": 0.0},
             "Hot Water": {"quantity": 0, "total": 0.0},
-            "Sales": {"quantity": 0, "total": 0.0}
+            "Sales": {"quantity": 0, "total": 0.0},
+            "Cooling": {"quantity": 0, "total": 0.0}
         }
 
         try:

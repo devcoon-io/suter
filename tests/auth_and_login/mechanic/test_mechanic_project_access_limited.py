@@ -25,6 +25,7 @@ from utils.auth_helper import (
     goto_login,
 )
 from utils.helpers import TestSession, parse_test_args
+from utils.sidebar_helper import wait_for_sidebar, assert_sidebar_has, assert_sidebar_missing, click_sidebar_item, is_sidebar_item_active
 
 ROLE = "mechanic"
 test_name = "Verify Mechanic Project Access Limited"
@@ -83,12 +84,14 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Mechanic only sees projects assigned to them with task-level visibility.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        try:
+            wait_for_sidebar(page)
+            assert_sidebar_has(page, ["Dashboard", "Equipment"])
+            assert_sidebar_missing(page, ["Projects", "Statistics", "Admin"])
+            s.step("Mechanic role: Projects access correctly limited (Dashboard + Equipment only)", "pass", page=page)
+        except Exception as exc:
+            s.fail_step("Mechanic Projects access limited", exc, page=page)
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

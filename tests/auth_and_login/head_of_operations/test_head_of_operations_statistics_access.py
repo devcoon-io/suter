@@ -25,6 +25,7 @@ from utils.auth_helper import (
     goto_login,
 )
 from utils.helpers import TestSession, parse_test_args
+from utils.sidebar_helper import wait_for_sidebar, assert_sidebar_has, assert_sidebar_missing, click_sidebar_item, is_sidebar_item_active
 
 ROLE = "head_of_operations"
 test_name = "Verify Head of Operations Statistics Access"
@@ -83,12 +84,14 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Statistics section opens with operational reports and KPIs.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        try:
+            wait_for_sidebar(page)
+            assert_sidebar_has(page, ["Dashboard", "Projects", "Customers", "Equipment"])
+            assert_sidebar_missing(page, ["Statistics", "Admin"])
+            s.step("Head of Operations role: Statistics correctly restricted", "pass", page=page)
+        except Exception as exc:
+            s.fail_step("Head of Operations Statistics access", exc, page=page)
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

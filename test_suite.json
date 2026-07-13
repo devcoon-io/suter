@@ -2,7 +2,7 @@
   "description": "Test suite configuration - add test paths to run them with run_suite.py",
   "suites": {
     "all": {
-      "description": "All tests across all folders",
+      "description": "All tests across all folders (every test_*.py on disk)",
       "tests": [
         "tests/dashboard_functionality/test_ongoing_projects_set.py",
         "tests/dashboard_functionality/test_ongoing_projects_sur.py",
@@ -180,7 +180,105 @@
         "tests/crm/test_crm_customers_filters_functionality_set_fr.py",
         "tests/project_testing/test_lead_source_set.py",
         "tests/project_testing/test_lead_source_set_de.py",
-        "tests/project_testing/test_lead_source_set_fr.py"
+        "tests/project_testing/test_lead_source_set_fr.py",
+        "tests/quotation_language/test_quotation_language_multilingual_set.py",
+        "tests/quotation_language/test_quotation_autosave_set.py",
+        "tests/quotation_language/test_quotation_document_language_set.py",
+        "tests/quotation_language/test_quotation_document_language_sur.py",
+        "tests/quotation_language/test_quotation_document_language_sud.py",
+        "tests/quotation_language/test_quotation_document_language_hag.py",
+        "tests/quotation_language/test_quotation_document_language_e4r.py",
+        "tests/invoicing/test_energy_reinvoice_audit.py",
+        "tests/invoicing/test_energy_reinvoice_repro_set.py",
+        "tests/invoicing/test_energy_billing_per_system_days_set.py",
+        "tests/invoicing/test_invoicing_preparation_feature_set.py",
+        "tests/auth_and_login/accounting/test_accounting_login.py",
+        "tests/auth_and_login/accounting/test_accounting_logout.py",
+        "tests/auth_and_login/accounting/test_accounting_sidebar.py",
+        "tests/auth_and_login/accounting/test_accounting_statistics_financial_view.py",
+        "tests/auth_and_login/accounting/test_accounting_tenant_access.py",
+        "tests/auth_and_login/administrator/test_administrator_login.py",
+        "tests/auth_and_login/administrator/test_administrator_logout.py",
+        "tests/auth_and_login/administrator/test_administrator_sidebar.py",
+        "tests/auth_and_login/administrator/test_administrator_tenant_access.py",
+        "tests/auth_and_login/customer/test_customer_login.py",
+        "tests/auth_and_login/customer/test_customer_logout.py",
+        "tests/auth_and_login/customer/test_customer_project_visibility.py",
+        "tests/auth_and_login/customer/test_customer_sidebar.py",
+        "tests/auth_and_login/customer/test_customer_tenant_access.py",
+        "tests/auth_and_login/head_of_operations/test_head_of_operations_login.py",
+        "tests/auth_and_login/head_of_operations/test_head_of_operations_logout.py",
+        "tests/auth_and_login/head_of_operations/test_head_of_operations_sidebar.py",
+        "tests/auth_and_login/head_of_operations/test_head_of_operations_statistics_access.py",
+        "tests/auth_and_login/head_of_operations/test_head_of_operations_tenant_access.py",
+        "tests/auth_and_login/head_of_sales/test_head_of_sales_login.py",
+        "tests/auth_and_login/head_of_sales/test_head_of_sales_logout.py",
+        "tests/auth_and_login/head_of_sales/test_head_of_sales_sidebar.py",
+        "tests/auth_and_login/head_of_sales/test_head_of_sales_statistics_sales_view.py",
+        "tests/auth_and_login/head_of_sales/test_head_of_sales_tenant_access.py",
+        "tests/auth_and_login/key_user/test_key_user_limited_admin_access.py",
+        "tests/auth_and_login/key_user/test_key_user_login.py",
+        "tests/auth_and_login/key_user/test_key_user_logout.py",
+        "tests/auth_and_login/key_user/test_key_user_sidebar.py",
+        "tests/auth_and_login/key_user/test_key_user_tenant_access.py",
+        "tests/auth_and_login/login_page/test_email_case_insensitive.py",
+        "tests/auth_and_login/login_page/test_email_format_validation.py",
+        "tests/auth_and_login/login_page/test_empty_email_validation.py",
+        "tests/auth_and_login/login_page/test_empty_password_validation.py",
+        "tests/auth_and_login/login_page/test_forgot_password_link.py",
+        "tests/auth_and_login/login_page/test_invalid_credentials_error.py",
+        "tests/auth_and_login/login_page/test_login_page_loads.py",
+        "tests/auth_and_login/login_page/test_password_case_sensitivity.py",
+        "tests/auth_and_login/login_page/test_password_field_masked.py",
+        "tests/auth_and_login/login_page/test_required_fields_validation.py",
+        "tests/auth_and_login/login_page/test_stage_banner_displayed.py",
+        "tests/auth_and_login/mechanic/test_mechanic_login.py",
+        "tests/auth_and_login/mechanic/test_mechanic_logout.py",
+        "tests/auth_and_login/mechanic/test_mechanic_project_access_limited.py",
+        "tests/auth_and_login/mechanic/test_mechanic_sidebar.py",
+        "tests/auth_and_login/mechanic/test_mechanic_tenant_access.py",
+        "tests/auth_and_login/project_lead/test_project_lead_login.py",
+        "tests/auth_and_login/project_lead/test_project_lead_logout.py",
+        "tests/auth_and_login/project_lead/test_project_lead_projects_access.py",
+        "tests/auth_and_login/project_lead/test_project_lead_sidebar.py",
+        "tests/auth_and_login/project_lead/test_project_lead_tenant_access.py",
+        "tests/auth_and_login/sales/test_sales_login.py",
+        "tests/auth_and_login/sales/test_sales_logout.py",
+        "tests/auth_and_login/sales/test_sales_projects_access.py",
+        "tests/auth_and_login/sales/test_sales_sidebar.py",
+        "tests/auth_and_login/sales/test_sales_tenant_access.py",
+        "tests/auth_and_login/service_engineer/test_service_engineer_login.py",
+        "tests/auth_and_login/service_engineer/test_service_engineer_logout.py",
+        "tests/auth_and_login/service_engineer/test_service_engineer_remote_maintenance_access.py",
+        "tests/auth_and_login/service_engineer/test_service_engineer_sidebar.py",
+        "tests/auth_and_login/service_engineer/test_service_engineer_tenant_access.py",
+        "tests/auth_and_login/session_security/test_concurrent_login_same_user.py",
+        "tests/auth_and_login/session_security/test_cross_role_access_denied.py",
+        "tests/auth_and_login/session_security/test_direct_dashboard_url_without_login.py",
+        "tests/auth_and_login/session_security/test_logout_clears_session.py",
+        "tests/auth_and_login/session_security/test_logout_from_all_tabs.py",
+        "tests/auth_and_login/session_security/test_session_timeout.py",
+        "tests/auth_and_login/session_security/test_session_token_storage.py",
+        "tests/auth_and_login/session_security/test_tenant_isolation.py",
+        "tests/auth_and_login/super_user/test_super_user_admin_full_access.py",
+        "tests/auth_and_login/super_user/test_super_user_all_tenants_access.py",
+        "tests/auth_and_login/super_user/test_super_user_default_tenant.py",
+        "tests/auth_and_login/super_user/test_super_user_login.py",
+        "tests/auth_and_login/super_user/test_super_user_logout.py",
+        "tests/auth_and_login/super_user/test_super_user_sidebar.py",
+        "tests/auth_and_login/super_user/test_super_user_switch_tenant.py",
+        "tests/auth_and_login/supplier_user/test_supplier_user_login.py",
+        "tests/auth_and_login/supplier_user/test_supplier_user_logout.py",
+        "tests/auth_and_login/supplier_user/test_supplier_user_market_place_access.py",
+        "tests/auth_and_login/supplier_user/test_supplier_user_sidebar.py",
+        "tests/auth_and_login/supplier_user/test_supplier_user_tenant_access.py",
+        "tests/auth_and_login/ui_navigation/test_default_page_after_login.py",
+        "tests/auth_and_login/ui_navigation/test_footer_information_displayed.py",
+        "tests/auth_and_login/ui_navigation/test_profile_icon_click.py",
+        "tests/auth_and_login/ui_navigation/test_remote_maintenance_button_visible.py",
+        "tests/auth_and_login/ui_navigation/test_selected_menu_highlighted.py",
+        "tests/auth_and_login/ui_navigation/test_tenant_dropdown_closes_on_outside_click.py",
+        "tests/orders/test_orders_lifecycle.py"
       ]
     },
     "all_role_logins": {
@@ -262,8 +360,6 @@
         "tests/auth_and_login/administrator/test_administrator_login.py",
         "tests/auth_and_login/administrator/test_administrator_sidebar.py",
         "tests/auth_and_login/administrator/test_administrator_tenant_access.py",
-        "tests/auth_and_login/administrator/test_administrator_admin_section_access.py",
-        "tests/auth_and_login/administrator/test_administrator_no_super_user_functions.py",
         "tests/auth_and_login/administrator/test_administrator_logout.py",
         "tests/auth_and_login/key_user/test_key_user_login.py",
         "tests/auth_and_login/key_user/test_key_user_sidebar.py",
@@ -538,6 +634,10 @@
         "tests/create_project/warm_air/test_create_offer_warmair_sur.py"
       ]
     },
+    "cooling": {
+      "description": "All Cooling product-category tests (create_project + potential_project, 11 total)",
+      "tests": []
+    },
     "crm": {
       "description": "All CRM tests (comments, filters, export, follow-up)",
       "tests": [
@@ -597,10 +697,7 @@
     },
     "equipment_connectivity": {
       "description": "Equipment connectivity tests - checks if devices are communicating with dashboard",
-      "tests": [
-        "tests/equipment_connectivity/test_equipment_g200_connectivity.py",
-        "tests/equipment_connectivity/test_equipment_s150_connectivity.py"
-      ]
+      "tests": []
     },
     "invoicing": {
       "description": "All invoicing tests",
@@ -610,7 +707,11 @@
         "tests/invoicing/test_invoice_timesheet_set.py",
         "tests/invoicing/test_invoice_lifecycle_set.py",
         "tests/invoicing/test_invoice_status_set.py",
-        "tests/invoicing/test_final_energy_confirmation_set.py"
+        "tests/invoicing/test_final_energy_confirmation_set.py",
+        "tests/invoicing/test_energy_reinvoice_audit.py",
+        "tests/invoicing/test_energy_reinvoice_repro_set.py",
+        "tests/invoicing/test_energy_billing_per_system_days_set.py",
+        "tests/invoicing/test_invoicing_preparation_feature_set.py"
       ]
     },
     "language": {
@@ -1027,6 +1128,93 @@
       "description": "All tests that failed in the last full suite run",
       "tests": [
         "tests/orders/test_orders_lifecycle.py"
+      ]
+    },
+    "admin": {
+      "description": "All Admin module tests (6.xxx)",
+      "tests": []
+    },
+    "admin_accounting": {
+      "description": "Admin accounting tests",
+      "tests": []
+    },
+    "admin_alarm_dls": {
+      "description": "Admin alarm dls tests",
+      "tests": []
+    },
+    "admin_general": {
+      "description": "Admin general tests",
+      "tests": []
+    },
+    "admin_permissions": {
+      "description": "Admin permissions tests",
+      "tests": []
+    },
+    "admin_price_list": {
+      "description": "Admin price list tests",
+      "tests": []
+    },
+    "admin_product_groups": {
+      "description": "Admin product groups tests",
+      "tests": []
+    },
+    "admin_storages": {
+      "description": "Admin storages tests",
+      "tests": []
+    },
+    "admin_system": {
+      "description": "Admin system tests",
+      "tests": []
+    },
+    "admin_users": {
+      "description": "Admin users tests",
+      "tests": []
+    },
+    "new_tenants": {
+      "description": "All 265 newly-added EBR/E4R/HKU tenant tests (migration coverage cloned from SET)",
+      "tests": []
+    },
+    "ebr_all": {
+      "description": "All new EBR tenant tests",
+      "tests": []
+    },
+    "e4r_all": {
+      "description": "All new E4R tenant tests",
+      "tests": []
+    },
+    "hku_all": {
+      "description": "All new HKU tenant tests",
+      "tests": []
+    },
+    "hag_all": {
+      "description": "All HAG tenant tests",
+      "tests": [
+        "tests/create_project/dehumidification/test_create_offer_dehum_hag.py",
+        "tests/create_project/hot_water/test_create_offer_hotwat_hag.py",
+        "tests/create_project/sales/test_create_offer_sales_hag.py",
+        "tests/create_project/warm_air/test_create_offer_warmair_hag.py",
+        "tests/dashboard_functionality/test_ongoing_projects_hag.py",
+        "tests/dashboard_functionality/test_weather_check_hag.py",
+        "tests/marketplace/test_marketplace_transfer_set_to_hag.py",
+        "tests/project_lifecycle/test_project_lifecycle_hag.py",
+        "tests/project_testing/test_project_offering_hotwat_hag.py",
+        "tests/project_testing/test_project_offering_sales_hag.py",
+        "tests/project_testing/test_project_offering_warmair_hag.py",
+        "tests/project_testing/test_project_delivery_warmair_hag.py",
+        "tests/project_testing/test_project_timesheet_warmair_hag.py",
+        "tests/statistics/test_calculate_statistics_quantity_total_hag.py"
+      ]
+    },
+    "quotation_language": {
+      "description": "Multilingual quotation language tests (QA cases, autosave, DE/FR/EN document matrix across 5 tenants)",
+      "tests": [
+        "tests/quotation_language/test_quotation_language_multilingual_set.py",
+        "tests/quotation_language/test_quotation_autosave_set.py",
+        "tests/quotation_language/test_quotation_document_language_set.py",
+        "tests/quotation_language/test_quotation_document_language_sur.py",
+        "tests/quotation_language/test_quotation_document_language_sud.py",
+        "tests/quotation_language/test_quotation_document_language_hag.py",
+        "tests/quotation_language/test_quotation_document_language_e4r.py"
       ]
     }
   }

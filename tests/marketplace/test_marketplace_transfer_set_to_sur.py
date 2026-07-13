@@ -2,7 +2,7 @@
 Test case: Marketplace Transfer Test - SET to SUR
 Verifies that marketplace equipment transfers correctly from SET to SUR tenant.
 Logs in, sets tenant to SET, navigates to Marketplace > Warm air heaters,
-deletes all items for the first product, assigns it to Suter Romandie user, saves,
+deletes all items for the first product, assigns it to Suter Groupe SA (SUR) user, saves,
 then switches to SUR tenant and verifies the item appears there.
 """
 
@@ -89,6 +89,8 @@ def run_marketplace_transfer_test(headless=True, record_video=False, keep_video=
             context_options["record_video_size"] = {"width": 1280, "height": 720}
         
         context = browser.new_context(**context_options)
+        from utils.overlay_helper import install_overlay_neutralizer
+        install_overlay_neutralizer(context)
         page = context.new_page()
 
         zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')
@@ -228,15 +230,14 @@ def run_marketplace_transfer_test(headless=True, record_video=False, keep_video=
             user_dropdown = page.locator('mat-select').filter(has_text="User").first
             user_dropdown.wait_for(state="visible", timeout=5000)
             user_dropdown.click()
-            page.wait_for_timeout(1000)
-            
-            sur_option = page.locator('mat-option:has-text("Suter Romandie")').first
+            page.wait_for_timeout(1200)
+            sur_option = page.locator('mat-option:has-text("Suter Groupe SA")').first
             sur_option.wait_for(state="visible", timeout=3000)
             sur_option.click()
             page.wait_for_timeout(1000)
-            record_step(results, "Selected Suter Romandie from User dropdown", "pass", page)
+            record_step(results, "Selected Suter Groupe SA (SUR) from User dropdown", "pass", page)
         except Exception as exc:
-            record_step(results, "Selected Suter Romandie from User dropdown", "fail", page, str(exc))
+            record_step(results, "Selected Suter Groupe SA (SUR) from User dropdown", "fail", page, str(exc))
             finalize_test(page, browser, context, test_start_time, test_metadata, results, video_filename, record_video, headless, keep_video)
             return
 

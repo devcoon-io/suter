@@ -83,12 +83,22 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Behavior depends on policy: either both sessions allowed OR earlier session is invalidated.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        # Expected: policy allows both sessions OR invalidates the earlier one; either
+        # way a second concurrent login of the same user must authenticate.
+        try:
+            ctx_b = s.browser.new_context()
+            page_b = ctx_b.new_page()
+            goto_login(page_b, LOGIN_URL)
+            fill_credentials(page_b, email, password)
+            click_login(page_b)
+            assert_url_left_login(page_b)
+            page_b.wait_for_timeout(1500)
+            assert "login" not in page_b.url.lower(), "Second concurrent login did not authenticate"
+            s.step(f"Concurrent login of same user succeeded (session B: {page_b.url})", "pass", page=page_b)
+            ctx_b.close()
+        except Exception as exc:
+            s.fail_step("Concurrent login same user", exc, page=page)
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

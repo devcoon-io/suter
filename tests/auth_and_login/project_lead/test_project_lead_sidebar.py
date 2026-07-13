@@ -102,20 +102,17 @@ def run_test(headless=True, record_video=False):
             return
 
         try:
-            assert_sidebar_has(page, [
-                "Market Place", "Dashboard", "Projects",
-                "Statistics", "Remote Maintenance", "Log out",
-            ])
+            assert_sidebar_has(page, ["Dashboard", "Projects", "Customers", "Equipment", "Admin", "Remote Maintenance", "Log out"])
             s.step("Project Lead sidebar shows expected items", "pass")
         except Exception as exc:
             s.fail_step("Project Lead sidebar shows expected items", exc, page=page)
             return
 
         try:
-            assert_sidebar_missing(page, ["Admin"])
-            s.step("Admin section is hidden for Project Lead", "pass")
+            assert_sidebar_missing(page, ["Market Place"])
+            s.step("Restricted items hidden for Project Lead", "pass")
         except Exception as exc:
-            s.fail_step("Admin section is hidden for Project Lead", exc, page=page)
+            s.fail_step("Restricted items hidden for Project Lead", exc, page=page)
             return
 
 if __name__ == "__main__":

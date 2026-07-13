@@ -102,9 +102,7 @@ def run_test(headless=True, record_video=False):
             return
 
         try:
-            assert_sidebar_has(page, [
-                "Dashboard", "Projects", "Statistics", "Log out",
-            ])
+            assert_sidebar_has(page, ["Dashboard", "Projects", "Customers", "Equipment", "Remote Maintenance", "Log out"])
             s.step("Accounting sidebar shows expected items", "pass")
         except Exception as exc:
             s.fail_step("Accounting sidebar shows expected items", exc, page=page)

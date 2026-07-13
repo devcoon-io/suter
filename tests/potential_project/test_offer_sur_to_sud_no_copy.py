@@ -130,6 +130,8 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             context_options["record_video_size"] = {"width": 1280, "height": 720}
 
         context = browser.new_context(**context_options)
+        from utils.overlay_helper import install_overlay_neutralizer
+        install_overlay_neutralizer(context)
         page = context.new_page()
 
         zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')
@@ -246,7 +248,30 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             raise
 
         def select_lead_source():
+            # After the application is chosen the proposal form can land in one
+            # of two awkward states: (a) some products (e.g. Cooling) leave the
+            # application dropdown's transparent CDK overlay open, which
+            # intercepts clicks on leadSource; (b) heating products (Warm Air /
+            # Hot Water) open a building heat-load form that collapses the
+            # proposal sidenav holding leadSource. Dismiss any lingering overlay,
+            # then expand the sidenav if its chevron toggle is present, before
+            # interacting with leadSource.
+            try:
+                if page.locator('.cdk-overlay-backdrop').count() > 0:
+                    page.keyboard.press("Escape")
+                    page.wait_for_timeout(600)
+            except Exception:
+                pass
+            try:
+                toggle = page.locator('button:has(mat-icon:text-is("keyboard_arrow_right"))').first
+                if toggle.is_visible(timeout=1500):
+                    toggle.click()
+                    page.wait_for_timeout(1000)
+            except Exception:
+                pass
+
             lead_source_dropdown = page.locator('mat-select[formcontrolname="leadSource"]').first
+            lead_source_dropdown.wait_for(state="visible", timeout=10000)
             lead_source_dropdown.click()
             page.wait_for_timeout(1500)
             lead_source_option = page.locator('mat-option').first
@@ -500,6 +525,16 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
 
         # ── Step: Select application on proposal form ────────────────────────
         def select_proposal_application():
+            # The no-copy transfer lands on a fresh proposal form whose sidenav
+            # (holding application/leadSource) can be collapsed, rendering the
+            # costUnitAbacus select hidden. Expand the sidenav first.
+            try:
+                toggle = page.locator('button:has(mat-icon:text-is("keyboard_arrow_right"))').first
+                if toggle.is_visible(timeout=1500):
+                    toggle.click()
+                    page.wait_for_timeout(1000)
+            except Exception:
+                pass
             app_dropdown = page.locator('mat-select[formcontrolname="costUnitAbacus"]').first
             app_dropdown.wait_for(state="visible", timeout=10000)
             app_dropdown.click()
@@ -519,6 +554,19 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
 
         # ── Step: Select lead source on proposal form ────────────────────────
         def select_proposal_lead_source():
+            # Heating application (Hot Water) can re-collapse the sidenav; expand it
+            # and dismiss any lingering overlay before touching leadSource.
+            try:
+                if page.locator('.cdk-overlay-backdrop').count() > 0:
+                    page.keyboard.press("Escape"); page.wait_for_timeout(500)
+            except Exception:
+                pass
+            try:
+                toggle = page.locator('button:has(mat-icon:text-is("keyboard_arrow_right"))').first
+                if toggle.is_visible(timeout=1500):
+                    toggle.click(); page.wait_for_timeout(1000)
+            except Exception:
+                pass
             lead_dropdown = page.locator('mat-select[formcontrolname="leadSource"]').first
             lead_dropdown.wait_for(state="visible", timeout=10000)
             lead_dropdown.click()

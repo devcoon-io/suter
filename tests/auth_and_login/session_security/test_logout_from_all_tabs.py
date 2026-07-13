@@ -27,6 +27,7 @@ from utils.auth_helper import (
     goto_login,
 )
 from utils.helpers import TestSession, parse_test_args
+from utils.helpers import logout
 
 ROLE = "super_user"
 test_name = "Verify Logout from All Tabs"
@@ -85,12 +86,30 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Tab 2 also logs out and redirects to login page.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        # Expected: logging out in one tab logs out the shared session in other tabs.
+        try:
+            base = LOGIN_URL.rsplit("/", 1)[0] if "/" in LOGIN_URL else LOGIN_URL
+            tab2 = s.context.new_page()  # same context => shared session
+            tab2.goto(base + "/dashboard", wait_until="domcontentloaded", timeout=15000)
+            tab2.wait_for_timeout(1500)
+            assert "login" not in tab2.url.lower(), "Tab 2 should share the authenticated session"
+            logout(page)  # log out in tab 1 (clears shared token-staging in localStorage)
+            page.wait_for_timeout(1000)
+            # Refresh tab 2 — with the shared session cleared it must redirect to login.
+            tab2.goto(base + "/dashboard", wait_until="domcontentloaded", timeout=15000)
+            try:
+                tab2.wait_for_url(lambda u: "login" in u.lower(), timeout=8000)
+            except Exception:
+                pass
+            tab2.wait_for_timeout(1000)
+            url = tab2.url.lower()
+            out = "login" in url or tab2.locator('input[formcontrolname="username"]').count() > 0
+            assert out, f"Tab 2 not logged out after logout in tab 1 (url={tab2.url})"
+            s.step("Logout in tab 1 also logs out tab 2 (redirects to login)", "pass", page=tab2)
+            tab2.close()
+        except Exception as exc:
+            s.fail_step("Logout from all tabs", exc, page=page)
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

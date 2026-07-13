@@ -96,6 +96,8 @@ def run_language_test(headless=True, record_video=False, keep_video=False):
             context_options["record_video_size"] = {"width": 1280, "height": 720}
         
         context = browser.new_context(**context_options)
+        from utils.overlay_helper import install_overlay_neutralizer
+        install_overlay_neutralizer(context)
         page = context.new_page()
 
         zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')
@@ -244,7 +246,11 @@ def run_language_test(headless=True, record_video=False, keep_video=False):
 
         # Step 9: Click Update button (Updaten in German)
         try:
-            update_button = page.locator('button[mat-raised-button]:has-text("Updaten")').first
+            update_button = page.locator(
+                'button:has(span.mat-button-wrapper:has-text("update")), '
+                'button:has(span.mat-button-wrapper:has-text("Updaten")), '
+                'button:has(span.mat-button-wrapper:has-text("Mettre à jour"))'
+            ).first
             update_button.wait_for(state="visible", timeout=5000)
             update_button.scroll_into_view_if_needed()
             page.wait_for_timeout(500)

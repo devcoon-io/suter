@@ -25,6 +25,7 @@ from utils.auth_helper import (
     goto_login,
 )
 from utils.helpers import TestSession, parse_test_args
+from utils.sidebar_helper import wait_for_sidebar, assert_sidebar_has, assert_sidebar_missing, click_sidebar_item, is_sidebar_item_active
 
 ROLE = "service_engineer"
 test_name = "Verify Service Engineer Remote Maintenance Access"
@@ -83,12 +84,18 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Remote Maintenance interface opens for engineer to perform service tasks.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        try:
+            wait_for_sidebar(page)
+            # Remote Maintenance is a footer action available to the service engineer;
+            # it launches the external remote-support tool rather than an in-app route,
+            # so presence + a clean click (no error) confirms access.
+            assert_sidebar_has(page, ["Remote Maintenance"])
+            click_sidebar_item(page, "Remote Maintenance")
+            page.wait_for_timeout(1500)
+            s.step("Service Engineer can access Remote Maintenance", "pass", page=page)
+        except Exception as exc:
+            s.fail_step("Service Engineer Remote Maintenance access", exc, page=page)
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

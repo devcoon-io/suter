@@ -85,8 +85,9 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Tenant dropdown displays all 7 tenants. Super User can switch between any of them.
+        # Expected: Tenant dropdown displays all 8 tenants (SET, SUR, SUD, HAG,
+        # HKU, E4R, EBR, DIV). EBR was added during the tenant migration, taking
+        # the total from 7 to 8. Super User can switch between any of them.
         try:
             assert tenant_dropdown_visible(page), "Tenant dropdown not visible after login"
             s.step("Tenant dropdown visible in toolbar", "pass")
@@ -96,12 +97,12 @@ def run_test(headless=True, record_video=False):
 
         try:
             options = list_tenant_options(page)
-            assert len(options) == 7, (
-                f"Expected 7 tenants for Super User per CSV; got {len(options)}: {options}"
+            assert len(options) == 8, (
+                f"Expected 8 tenants for Super User (incl. EBR); got {len(options)}: {options}"
             )
-            s.step(f"Super User has access to all 7 tenants: {options}", "pass")
+            s.step(f"Super User has access to all 8 tenants: {options}", "pass")
         except Exception as exc:
-            s.fail_step("Super User has access to all 7 tenants", exc, page=page)
+            s.fail_step("Super User has access to all 8 tenants", exc, page=page)
             return
 
 if __name__ == "__main__":

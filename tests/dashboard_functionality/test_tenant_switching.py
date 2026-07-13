@@ -1,7 +1,7 @@
 """
 Test case: Tenant Switching Test
 Verifies that a user can successfully switch between all available tenants.
-Logs in, then switches to each tenant (SET, SUR, SUD, HAG, HKU, E4R, DIV) one by one.
+Logs in, then switches to each tenant (SET, SUR, SUD, HAG, HKU, E4R, EBR, DIV) one by one.
 """
 
 import argparse
@@ -25,7 +25,7 @@ from utils.helpers import convert_video_to_mp4
 
 # Test configuration
 test_name = "Tenant Switching Test"
-test_description = "Verifies tenant switching by iterating through all available tenants (SET, SUR, SUD, HAG, HKU, E4R) in the location dropdown, selecting each one, and confirming the dashboard updates to reflect the selected tenant context."
+test_description = "Verifies tenant switching by iterating through all available tenants (SET, SUR, SUD, HAG, HKU, E4R, EBR) in the location dropdown, selecting each one, and confirming the dashboard updates to reflect the selected tenant context."
 test_group = "Dashboard Functionality"
 test_slug = "tenant_switching"
 ARTIFACT_DIR = Path("docs") / "artifacts" / test_slug
@@ -33,7 +33,7 @@ SCREENSHOT_DIR = ARTIFACT_DIR / "screenshots"
 RESULTS_PATH = ARTIFACT_DIR / f"{test_slug}.json"
 
 # Tenants to test
-TENANTS = ["SET", "SUR", "SUD", "HAG", "HKU", "E4R", "DIV"]
+TENANTS = ["SET", "SUR", "SUD", "HAG", "HKU", "E4R", "EBR", "DIV"]
 
 
 def slugify(value: str) -> str:
@@ -91,6 +91,8 @@ def run_tenant_switching_test(headless=True, record_video=False, keep_video=Fals
             context_options["record_video_size"] = {"width": 1280, "height": 720}
         
         context = browser.new_context(**context_options)
+        from utils.overlay_helper import install_overlay_neutralizer
+        install_overlay_neutralizer(context)
         page = context.new_page()
 
         zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')

@@ -104,6 +104,8 @@ def run_pricing_test(headless=True, record_video=False, keep_video=False):
             context_options["record_video_size"] = {"width": 1280, "height": 720}
         
         context = browser.new_context(**context_options)
+        from utils.overlay_helper import install_overlay_neutralizer
+        install_overlay_neutralizer(context)
         page = context.new_page()
 
         zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')
@@ -220,14 +222,14 @@ def run_pricing_test(headless=True, record_video=False, keep_video=False):
         def select_test_template():
             page.locator('mat-select[formcontrolname="mainTemplate"]').first.click()
             page.wait_for_timeout(1500)
-            page.locator('mat-option:has-text("Test")').first.click()
+            page.locator('mat-option:has-text("Dehumidifier")').first.click()
             page.wait_for_timeout(1000)
         
         try:
             retry_step(select_test_template)
-            record_step(results, "Selected Test from template dropdown", "pass", page)
+            record_step(results, "Selected Dehumidifier from template dropdown", "pass", page)
         except Exception as exc:
-            record_step(results, "Selected Test from template dropdown", "fail", page, str(exc))
+            record_step(results, "Selected Dehumidifier from template dropdown", "fail", page, str(exc))
             write_results(results, test_metadata)
             raise
 
@@ -312,6 +314,15 @@ def run_pricing_test(headless=True, record_video=False, keep_video=False):
                 raise RuntimeError("Could not find or click add_circle button")
             page.wait_for_timeout(2000)
         
+        # Snapshot the template's pre-loaded item rows BEFORE adding our device, so we
+        # can identify OUR added row afterwards by difference. Device descriptions
+        # render in German (e.g. "Adsorptionstrockner 1.0"), so we cannot reliably
+        # match by the English price-class name.
+        pre_add_row_sigs = set(page.evaluate(
+            r"""() => [...document.querySelectorAll('tr, mat-row')]
+                   .filter(r => r.querySelector('input'))
+                   .map(r => (r.innerText || '').replace(/\s+/g, ' ').trim())"""))
+
         try:
             retry_step(click_add_circle_button)
             record_step(results, "Clicked add_circle button to add items", "pass", page)
@@ -385,53 +396,70 @@ def run_pricing_test(headless=True, record_video=False, keep_video=False):
             write_results(results, test_metadata)
             raise
 
-        # Set days to max tier value to display all price tiers at once
+        # Validate each rental-price tier. Using the real "Dehumidifier" template,
+        # the item renders the single price that applies to the entered rental
+        # duration (not the whole tier table). This device's row has [qty, days, …]
+        # inputs — input index 1 is the rental-days field. For each tier we set the
+        # days to a day inside that tier's range and read the one displayed price for
+        # THIS device's own row (matched by name so the template's pre-loaded items
+        # don't interfere).
         try:
-            inputs = page.locator('input[type="text"][pattern]').all()
-            days_input = inputs[1] if len(inputs) >= 2 else page.locator('input[type="text"][pattern]').last
-            days_input.click(click_count=3)
-            page.wait_for_timeout(200)
-            days_input.fill("76")
-            days_input.press("Tab")
-            page.wait_for_timeout(2000)
-            record_step(results, "Set days to 76 to display all price tiers", "pass", page)
-        except Exception as exc:
-            record_step(results, "Set days to 76", "fail", page, str(exc))
-            write_results(results, test_metadata)
-            raise
+            # Our added row is the input-bearing row that did NOT exist before the add
+            # (and is not a subtotal line, whose text also changes when totals update).
+            def find_added_row():
+                rows = page.locator('tr:has(input), mat-row:has(input)')
+                for i in range(rows.count()):
+                    r = rows.nth(i)
+                    txt = " ".join((r.inner_text() or "").split())
+                    if not txt or txt in pre_add_row_sigs:
+                        continue
+                    if "Subtotal" in txt or "Zwischensumme" in txt or "Object" in txt:
+                        continue
+                    return r
+                return None
 
-        # Read all prices from the price column at once
-        try:
-            item_row = page.locator('tr:has(input[pattern]), mat-row:has(input)').first
-            price_cell = item_row.locator('td.mat-column-price, [class*="column-price"]').first
-            price_elements = price_cell.locator('p.ng-star-inserted').all()
-            
-            ui_prices = []
-            for elem in price_elements:
-                text = elem.text_content()
-                if text and text.strip():
+            device_row = None
+            for _ in range(10):
+                device_row = find_added_row()
+                if device_row is not None:
+                    break
+                page.wait_for_timeout(500)
+            if device_row is None:
+                raise RuntimeError("Could not locate the added device row after add")
+            device_row.scroll_into_view_if_needed()
+            days_input = device_row.locator('input').nth(1)
+
+            def read_device_price():
+                cell = device_row.locator('td.mat-column-price, [class*="column-price"]').first
+                for el in cell.locator('p, span').all():
+                    t = (el.text_content() or "").strip().replace(",", ".")
                     try:
-                        val = float(text.strip().replace(",", "."))
-                        ui_prices.append(val)
+                        return round(float(t), 2)
                     except ValueError:
                         continue
-            
-            ui_prices.reverse()
-            expected_prices = [tier["price"] for tier in pricing_data["price_classes"][0]["price_tiers"]]
-            
+                return None
+
+            tiers = pricing_data["price_classes"][0]["price_tiers"]
             all_match = True
-            for i, (actual, expected) in enumerate(zip(ui_prices, expected_prices)):
-                tier_num = i + 1
-                if abs(actual - expected) < 0.01:
-                    record_step(results, f"Tier {tier_num}: {actual:.2f} CHF/Unit (expected {expected:.2f})", "pass", page)
-                else:
-                    record_step(results, f"Tier {tier_num}: {actual:.2f} CHF/Unit (expected {expected:.2f})", "fail", page, "Mismatch")
-                    all_match = False
-            
-            if len(ui_prices) != len(expected_prices):
-                record_step(results, f"Price tier count mismatch: found {len(ui_prices)}, expected {len(expected_prices)}", "fail", page)
-            elif all_match:
-                record_step(results, f"All {len(expected_prices)} price tiers validated successfully", "pass", page)
+            for i, tier in enumerate(tiers):
+                day = (tier.get("boundary_tests") or [tier["from_day"]])[0]
+                days_input.click(click_count=3)
+                days_input.fill(str(day))
+                days_input.press("Tab")
+                page.wait_for_timeout(1200)
+                actual = read_device_price()
+                expected = round(float(tier["price"]), 2)
+                ok = actual is not None and abs(actual - expected) < 0.01
+                record_step(
+                    results,
+                    f"Tier {i+1} (day {day}): {actual} CHF/Unit (expected {expected:.2f})",
+                    "pass" if ok else "fail", page,
+                    None if ok else f"Mismatch: got {actual}, expected {expected}",
+                )
+                all_match = all_match and ok
+
+            if all_match:
+                record_step(results, f"All {len(tiers)} price tiers validated successfully", "pass", page)
         except Exception as exc:
             record_step(results, "Price tier validation", "fail", page, str(exc))
 

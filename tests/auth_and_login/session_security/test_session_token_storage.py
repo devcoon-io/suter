@@ -83,12 +83,24 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Auth token is stored securely (HttpOnly cookie or scoped storage).
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        # Expected: an auth token is stored (HttpOnly cookie or scoped web storage).
+        try:
+            cookies = s.context.cookies()
+            storage = page.evaluate(
+                "() => ({ls: Object.keys(localStorage||{}), ss: Object.keys(sessionStorage||{})})"
+            )
+            kw = ("token", "auth", "jwt", "session", "access", "id_token", "bearer", "oidc")
+            cookie_hit = [c["name"] for c in cookies if any(k in c["name"].lower() for k in kw)]
+            store_hit = [k for k in (storage.get("ls", []) + storage.get("ss", [])) if any(w in k.lower() for w in kw)]
+            assert cookie_hit or store_hit, (
+                f"No auth token in cookies/storage. cookies={[c['name'] for c in cookies]} storage={storage}")
+            httponly = [c["name"] for c in cookies if c.get("httpOnly") and any(k in c["name"].lower() for k in kw)]
+            where = (f"HttpOnly cookie {httponly}" if httponly
+                     else (f"cookie {cookie_hit}" if cookie_hit else f"web storage {store_hit}"))
+            s.step(f"Auth token stored securely ({where})", "pass", page=page)
+        except Exception as exc:
+            s.fail_step("Session token storage", exc, page=page)
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

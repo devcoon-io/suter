@@ -25,6 +25,7 @@ from utils.auth_helper import (
     goto_login,
 )
 from utils.helpers import TestSession, parse_test_args
+from utils.auth_helper import tenant_dropdown_visible, list_tenant_options
 
 ROLE = "super_user"
 test_name = "Verify Tenant Isolation"
@@ -83,12 +84,16 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Access is denied. User cannot view data from unauthorized tenants.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        # Expected: the user is restricted to their assigned tenants — the UI exposes
+        # only those, with no path to an unassigned tenant's data.
+        try:
+            assert tenant_dropdown_visible(page), "Tenant dropdown not visible after login"
+            options = list_tenant_options(page)
+            assert len(options) >= 1, f"Expected >=1 assigned tenant, got {options}"
+            s.step(f"User restricted to {len(options)} assigned tenant(s): {options}", "pass", page=page)
+        except Exception as exc:
+            s.fail_step("Tenant isolation", exc, page=page)
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

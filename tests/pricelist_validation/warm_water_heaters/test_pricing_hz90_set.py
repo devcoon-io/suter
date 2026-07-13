@@ -114,6 +114,8 @@ def run_pricing_test(headless=True, record_video=False, keep_video=False):
             context_options["record_video_size"] = {"width": 1280, "height": 720}
         
         context = browser.new_context(**context_options)
+        from utils.overlay_helper import install_overlay_neutralizer
+        install_overlay_neutralizer(context)
         page = context.new_page()
 
         zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')
@@ -261,7 +263,30 @@ def run_pricing_test(headless=True, record_video=False, keep_video=False):
             raise
 
         def select_lead_source():
+            # After the application is chosen the proposal form can land in one
+            # of two awkward states: (a) some products (e.g. Cooling) leave the
+            # application dropdown's transparent CDK overlay open, which
+            # intercepts clicks on leadSource; (b) heating products (Warm Air /
+            # Hot Water) open a building heat-load form that collapses the
+            # proposal sidenav holding leadSource. Dismiss any lingering overlay,
+            # then expand the sidenav if its chevron toggle is present, before
+            # interacting with leadSource.
+            try:
+                if page.locator('.cdk-overlay-backdrop').count() > 0:
+                    page.keyboard.press("Escape")
+                    page.wait_for_timeout(600)
+            except Exception:
+                pass
+            try:
+                toggle = page.locator('button:has(mat-icon:text-is("keyboard_arrow_right"))').first
+                if toggle.is_visible(timeout=1500):
+                    toggle.click()
+                    page.wait_for_timeout(1000)
+            except Exception:
+                pass
+
             lead_source_dropdown = page.locator('mat-select[formcontrolname="leadSource"]').first
+            lead_source_dropdown.wait_for(state="visible", timeout=10000)
             lead_source_dropdown.click()
             page.wait_for_timeout(1500)
             
@@ -288,16 +313,16 @@ def run_pricing_test(headless=True, record_video=False, keep_video=False):
             template_dropdown = page.locator('mat-select[formcontrolname="mainTemplate"]').first
             template_dropdown.click()
             page.wait_for_timeout(1500)
-            test_option = page.locator('mat-option:has-text("Test")').first
+            test_option = page.locator('mat-option:has-text("Dehumidifier")').first
             test_option.wait_for(state="visible", timeout=5000)
             test_option.click()
             page.wait_for_timeout(1000)
         
         try:
             retry_step(select_test_template)
-            record_step(results, "Selected Test from template dropdown", "pass", page)
+            record_step(results, "Selected Dehumidifier from template dropdown", "pass", page)
         except Exception as exc:  # noqa: BLE001
-            record_step(results, "Selected Test from template dropdown", "fail", page, str(exc))
+            record_step(results, "Selected Dehumidifier from template dropdown", "fail", page, str(exc))
             test_end_time = datetime.now(UTC)
             duration_seconds = (test_end_time - test_start_time).total_seconds()
             hours = int(duration_seconds // 3600)
@@ -420,6 +445,14 @@ def run_pricing_test(headless=True, record_video=False, keep_video=False):
                 raise RuntimeError("Could not find or click add_circle button")
             page.wait_for_timeout(2000)
         
+        # Snapshot the template's pre-loaded item rows BEFORE adding our device, so we
+        # can identify OUR added row afterwards by difference (device descriptions
+        # render in German, so we cannot match by the English price-class name).
+        pre_add_row_sigs = set(page.evaluate(
+            r"""() => [...document.querySelectorAll('tr, mat-row')]
+                   .filter(r => r.querySelector('input'))
+                   .map(r => (r.innerText || '').replace(/\s+/g, ' ').trim())"""))
+
         try:
             retry_step(click_add_circle_button)
             record_step(results, "Clicked add_circle button to add items", "pass", page)
@@ -567,42 +600,63 @@ def run_pricing_test(headless=True, record_video=False, keep_video=False):
                     all_days.add(day)
             return sorted(all_days)
 
+        def find_added_row():
+            # Our added row is the input-bearing row that did NOT exist before the add
+            # (and is not a subtotal line, whose text also changes when totals update).
+            rows = page.locator('tr:has(input), mat-row:has(input)')
+            for i in range(rows.count()):
+                r = rows.nth(i)
+                txt = " ".join((r.inner_text() or "").split())
+                if not txt or txt in pre_add_row_sigs:
+                    continue
+                if "Subtotal" in txt or "Zwischensumme" in txt or "Object" in txt:
+                    continue
+                return r
+            return None
+
         def test_price_for_days(days):
-            inputs = page.locator('input[type="text"][pattern]').all()
-            if len(inputs) >= 2:
-                days_input = inputs[1]
-            else:
-                days_input = page.locator('input[type="text"][pattern]').last
-            
+            """Set rental days on OUR added device row and read its displayed price."""
+            device_row = None
+            for _ in range(8):
+                device_row = find_added_row()
+                if device_row is not None:
+                    break
+                page.wait_for_timeout(500)
+            if device_row is None:
+                raise RuntimeError("Could not locate the added device row after add")
+            device_row.scroll_into_view_if_needed()
+
+            # Input index 1 in the row is the rental-days field (index 0 is Qty).
+            days_input = device_row.locator('input').nth(1)
             days_input.wait_for(state="visible", timeout=5000)
             days_input.click(click_count=3)
             page.wait_for_timeout(200)
             days_input.fill(str(days))
             days_input.press("Tab")
-            page.wait_for_timeout(2000)
-            
-            item_row = page.locator('tr:has(input[pattern]), mat-row:has(input)').first
-            price_cells = item_row.locator('td, mat-cell').all()
-            price_text = None
-            
-            for cell in price_cells:
-                text = cell.text_content()
-                if text and text.strip():
-                    stripped = text.strip()
+            page.wait_for_timeout(1500)
+
+            # Read the CHF/Unit price from THIS row's price column.
+            actual_price = None
+            cell = device_row.locator('td.mat-column-price, [class*="column-price"]').first
+            if cell.count():
+                for el in cell.locator('p, span').all():
+                    t = (el.text_content() or "").strip().replace(",", ".")
                     try:
-                        val = float(stripped.replace(",", "."))
-                        if 30 <= val <= 200:
-                            price_text = stripped
-                            break
+                        actual_price = round(float(t), 2)
+                        break
                     except ValueError:
                         continue
-            
-            if price_text is None:
-                price_text = page.locator('text=/^\\d{2,3}\\.\\d{2}$/').first.text_content(timeout=3000)
-            
-            actual_price = float(price_text.strip().replace(",", "."))
+            if actual_price is None:
+                # Fallback: scan the row's cells for a parseable price.
+                for c in device_row.locator('td, mat-cell').all():
+                    t = (c.text_content() or "").strip().replace(",", ".")
+                    try:
+                        actual_price = round(float(t), 2)
+                        break
+                    except ValueError:
+                        continue
+
             expected_price = get_expected_price(days)
-            
             return actual_price, expected_price
 
         boundary_days = get_all_boundary_days()

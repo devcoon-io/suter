@@ -12,7 +12,9 @@
     "09": "pricelist_validation",
     "10": "project_testing",
     "11": "crm",
-    "12": "invoicing"
+    "12": "invoicing",
+    "13": "statistics",
+    "14": "quotation_language"
   },
   "test_ids": {
     "auth_and_login": {
@@ -223,6 +225,10 @@
             "test_create_offer_warmair_hag.py": "01-04-04",
             "test_create_offer_warmair_e4r.py": "01-04-05"
           }
+        },
+        "cooling": {
+          "subfolder_id": "05",
+          "tests": {}
         }
       },
       "folder_id": "01"
@@ -271,16 +277,17 @@
     },
     "equipment_connectivity": {
       "id": "04",
-      "tests": {
-        "test_equipment_g200_connectivity.py": "04-01",
-        "test_equipment_s150_connectivity.py": "04-02"
-      },
+      "tests": {},
       "folder_id": "04"
     },
     "invoicing": {
       "id": "12",
       "tests": {
-        "test_invoice_energy_set.py": "12-01"
+        "test_invoice_energy_set.py": "12-01",
+        "test_energy_reinvoice_audit.py": "12-02",
+        "test_energy_reinvoice_repro_set.py": "12-03",
+        "test_energy_billing_per_system_days_set.py": "12-04",
+        "test_invoicing_preparation_feature_set.py": "12-05"
       },
       "folder_id": "12"
     },
@@ -417,6 +424,65 @@
         "test_project_timesheet_warmair_hag.py": "10-08"
       },
       "folder_id": "10"
+    },
+    "admin": {
+      "id": "6",
+      "subfolders": {
+        "general": {
+          "subfolder_id": "001",
+          "tests": {}
+        },
+        "users": {
+          "subfolder_id": "002",
+          "tests": {}
+        },
+        "system": {
+          "subfolder_id": "003",
+          "tests": {}
+        },
+        "accounting": {
+          "subfolder_id": "004",
+          "tests": {}
+        },
+        "product_groups": {
+          "subfolder_id": "005",
+          "tests": {}
+        },
+        "price_list": {
+          "subfolder_id": "006",
+          "tests": {}
+        },
+        "storages": {
+          "subfolder_id": "007",
+          "tests": {}
+        },
+        "alarm_dls": {
+          "subfolder_id": "008",
+          "tests": {}
+        },
+        "permissions": {
+          "subfolder_id": "009",
+          "tests": {}
+        }
+      }
+    },
+    "statistics": {
+      "id": "13",
+      "folder_id": "13",
+      "tests": {}
+    },
+    "quotation_language": {
+      "id": "14",
+      "folder_id": "14",
+      "tests": {
+        "test_quotation_language_multilingual_set.py": "14-01",
+        "test_quotation_autosave_set.py": "14-02",
+        "test_quotation_document_language_set.py": "14-03",
+        "test_quotation_document_language_sur.py": "14-04",
+        "test_quotation_document_language_sud.py": "14-05",
+        "test_quotation_document_language_hag.py": "14-06",
+        "test_quotation_document_language_e4r.py": "14-07"
+      }
     }
   }
 }

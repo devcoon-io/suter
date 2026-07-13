@@ -82,12 +82,19 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: User lands on /dashboard route by default (or their role-specific landing page).
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        # Expected: user lands on the /dashboard route by default after login.
+        try:
+            page.wait_for_timeout(1500)
+            url = page.url.lower()
+            # Default landing is /dashboard for most roles; Super User has a
+            # role-specific landing (/superAdmin/config). Accept either valid landing.
+            assert "login" not in url and any(
+                p in url for p in ("dashboard", "superadmin", "config")
+            ), f"Did not land on a default/role landing page: {page.url}"
+            s.step(f"Landed on default/role landing page: {page.url}", "pass", page=page)
+        except Exception as exc:
+            s.fail_step("Default page after login", exc, page=page)
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

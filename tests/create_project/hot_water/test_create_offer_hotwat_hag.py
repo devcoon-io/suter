@@ -128,6 +128,8 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             context_options["record_video_size"] = {"width": 1280, "height": 720}
         
         context = browser.new_context(**context_options)
+        from utils.overlay_helper import install_overlay_neutralizer
+        install_overlay_neutralizer(context)
         page = context.new_page()
 
         zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')
@@ -294,7 +296,30 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             raise
 
         def select_lead_source():
+            # After the application is chosen the proposal form can land in one
+            # of two awkward states: (a) some products (e.g. Cooling) leave the
+            # application dropdown's transparent CDK overlay open, which
+            # intercepts clicks on leadSource; (b) heating products (Warm Air /
+            # Hot Water) open a building heat-load form that collapses the
+            # proposal sidenav holding leadSource. Dismiss any lingering overlay,
+            # then expand the sidenav if its chevron toggle is present, before
+            # interacting with leadSource.
+            try:
+                if page.locator('.cdk-overlay-backdrop').count() > 0:
+                    page.keyboard.press("Escape")
+                    page.wait_for_timeout(600)
+            except Exception:
+                pass
+            try:
+                toggle = page.locator('button:has(mat-icon:text-is("keyboard_arrow_right"))').first
+                if toggle.is_visible(timeout=1500):
+                    toggle.click()
+                    page.wait_for_timeout(1000)
+            except Exception:
+                pass
+
             lead_source_dropdown = page.locator('mat-select[formcontrolname="leadSource"]').first
+            lead_source_dropdown.wait_for(state="visible", timeout=10000)
             lead_source_dropdown.click()
             page.wait_for_timeout(1500)
             

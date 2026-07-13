@@ -84,12 +84,22 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: User cannot access dashboard. Redirected to login page.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        # Expected: after logout the session is cleared, so navigating to
+        # /dashboard bounces back to the login page.
+        try:
+            page.locator('mat-icon[svgicon="logout"]').first.click()
+            page.wait_for_url(lambda url: "login" in url.lower(), timeout=10000)
+            base_url = LOGIN_URL.rsplit("/login", 1)[0]
+            page.goto(f"{base_url}/dashboard", wait_until="domcontentloaded", timeout=15000)
+            page.wait_for_url(lambda url: "login" in url.lower(), timeout=10000)
+            s.step("Session cleared — /dashboard redirects to login after logout", "pass")
+        except Exception as exc:
+            s.fail_step(
+                "Session cleared — /dashboard redirects to login after logout",
+                Exception(f"URL: {page.url}. {exc}"),
+                page=page,
+            )
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

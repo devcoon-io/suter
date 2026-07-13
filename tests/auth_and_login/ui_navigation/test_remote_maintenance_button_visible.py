@@ -83,12 +83,22 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Remote Maintenance button is visible above Log out.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        # Expected: Remote Maintenance is visible in the sidebar footer, above Log out.
+        try:
+            rm = page.get_by_text("Remote Maintenance", exact=True).first
+            logout = page.get_by_text("Log out", exact=True).first
+            rm.wait_for(state="visible", timeout=8000)
+            logout.wait_for(state="visible", timeout=8000)
+            rm_box = rm.bounding_box()
+            logout_box = logout.bounding_box()
+            assert rm_box and logout_box, "Could not resolve Remote Maintenance / Log out positions"
+            assert rm_box["y"] < logout_box["y"], (
+                f"Remote Maintenance (y={rm_box['y']}) is not above Log out (y={logout_box['y']})"
+            )
+            s.step("Remote Maintenance button visible above Log out", "pass")
+        except Exception as exc:
+            s.fail_step("Remote Maintenance button visible above Log out", exc, page=page)
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

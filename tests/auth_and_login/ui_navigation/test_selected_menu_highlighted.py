@@ -23,8 +23,10 @@ from utils.auth_helper import (
     click_login,
     fill_credentials,
     goto_login,
+    select_tenant_if_needed,
 )
 from utils.helpers import TestSession, parse_test_args
+from utils.sidebar_helper import wait_for_sidebar, click_sidebar_item, is_sidebar_item_active
 
 ROLE = "super_user"
 test_name = "Verify Selected Menu Highlighted"
@@ -83,12 +85,19 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Dashboard menu item is highlighted (orange background) indicating active page.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        # Expected: the selected menu item is highlighted (active) to indicate the
+        # current page. Super User has an empty nav until a tenant is picked.
+        try:
+            select_tenant_if_needed(page, "SET")
+            wait_for_sidebar(page)
+            click_sidebar_item(page, "Projects")
+            page.wait_for_timeout(2000)
+            assert is_sidebar_item_active(page, "Projects"), \
+                "Clicked menu item (Projects) is not highlighted as active"
+            s.step("Selected menu item (Projects) is highlighted active", "pass", page=page)
+        except Exception as exc:
+            s.fail_step("Selected menu highlighted", exc, page=page)
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

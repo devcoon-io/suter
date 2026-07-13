@@ -24,6 +24,8 @@ from utils.auth_helper import (
     click_login,
     fill_credentials,
     goto_login,
+    open_tenant_dropdown,
+    selected_tenant_label,
 )
 from utils.helpers import TestSession, parse_test_args
 
@@ -84,12 +86,26 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Dropdown closes without changing tenant.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        # Expected: opening the tenant dropdown and clicking outside closes it
+        # without changing the selected tenant.
+        try:
+            before = selected_tenant_label(page)
+            open_tenant_dropdown(page)
+            assert page.locator("mat-option").first.is_visible(), "Tenant dropdown did not open"
+            # Click the overlay backdrop (outside the panel) to dismiss it.
+            page.mouse.click(5, 5)
+            page.wait_for_timeout(600)
+            assert page.locator("mat-option").count() == 0, (
+                "Tenant dropdown did not close on outside click"
+            )
+            after = selected_tenant_label(page)
+            assert before == after, f"Selected tenant changed on outside click: '{before}' -> '{after}'"
+            s.step("Tenant dropdown closes on outside click without changing tenant", "pass")
+        except Exception as exc:
+            s.fail_step(
+                "Tenant dropdown closes on outside click without changing tenant", exc, page=page
+            )
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

@@ -242,6 +242,8 @@ Examples:
     
     parser.add_argument(
         "suite",
+        nargs="?",
+        default=None,
         help="Name of the test suite to run (defined in test_suite.json)"
     )
     parser.add_argument(
@@ -301,6 +303,10 @@ Examples:
         print()
         sys.exit(0)
     
+    # Require a suite name when not listing
+    if args.suite is None:
+        parser.error("a suite name is required (or use --list to see available suites)")
+
     # Load test suite
     suite = load_test_suite(args.suite)
     tests = suite.get("tests", [])
@@ -312,6 +318,22 @@ Examples:
     workers = max(1, args.workers)
     # Don't spawn more workers than there are tests — saves on bookkeeping.
     workers = min(workers, len(tests))
+
+    # ── Language-pollution guard ────────────────────────────────────────────
+    # A few tests switch the shared account's persisted preferredLanguage
+    # (test_language_{german,french}, CRM/lead-source *_de/*_fr). If one is
+    # killed before its finally-block resets, every later/concurrent test sees
+    # the wrong language and fails on English selectors (e.g. "Hot Water" vs
+    # "Heisswasser"). So reset to EN up front, keep language-changers OUT of the
+    # parallel batch, and run them serially LAST (resetting EN after each).
+    from utils.language_guard import is_language_changing, reset_language_to_en
+    _project_root = Path(__file__).parent
+    lang_tests = [t for t in tests if is_language_changing(_project_root / t)]
+    normal_tests = [t for t in tests if t not in set(lang_tests)]
+    if lang_tests:
+        print(f"{Colors.OKCYAN}Language guard: {len(lang_tests)} language-changing "
+              f"test(s) will run serially last; resetting account language to EN…{Colors.ENDC}")
+        reset_language_to_en(headless=True)
 
     # Print suite info
     print(f"\n{'='*60}")
@@ -332,14 +354,16 @@ Examples:
             f"Pass --headless to run them invisibly.{Colors.ENDC}"
         )
 
-    # Run tests
+    # Run tests — normal tests first (parallel per --workers), then the
+    # language-changing tests serially and LAST so they can't pollute the batch.
     start_time = datetime.now()
     total = len(tests)
+    batch = normal_tests if lang_tests else tests
 
-    if workers == 1:
+    if workers == 1 or not batch:
         # Serial path — stream child output live, preserving the original UX.
         results = []
-        for idx, test_path in enumerate(tests, start=1):
+        for idx, test_path in enumerate(batch, start=1):
             prefix = f"[{idx}/{total}] "
             outcome = run_test_file(
                 test_path, args.headless, args.record_video, args.zoom, args.retries,
@@ -362,10 +386,10 @@ Examples:
             )
             return test_path, outcome
 
-        with ThreadPoolExecutor(max_workers=workers) as pool:
+        with ThreadPoolExecutor(max_workers=min(workers, len(batch))) as pool:
             futures = [
                 pool.submit(_run, idx, test_path)
-                for idx, test_path in enumerate(tests, start=1)
+                for idx, test_path in enumerate(batch, start=1)
             ]
             for fut in as_completed(futures):
                 test_path, outcome = fut.result()
@@ -379,8 +403,24 @@ Examples:
                 "retried": results_by_path[test_path]["retried"],
                 "output": results_by_path[test_path].get("output"),
             }
-            for test_path in tests
+            for test_path in batch
         ]
+
+    # Language-changing tests: serial, last, and reset the account to EN after
+    # each — so a killed/failed one can't leave the shared account polluted.
+    for offset, test_path in enumerate(lang_tests, start=1):
+        idx = len(batch) + offset
+        outcome = run_test_file(
+            test_path, args.headless, args.record_video, args.zoom, args.retries,
+            capture_output=(workers > 1), progress_prefix=f"[{idx}/{total}] ",
+        )
+        results.append({
+            "test": test_path,
+            "passed": outcome["passed"],
+            "retried": outcome["retried"],
+            "output": outcome.get("output"),
+        })
+        reset_language_to_en(headless=True)
     
     end_time = datetime.now()
     duration = end_time - start_time

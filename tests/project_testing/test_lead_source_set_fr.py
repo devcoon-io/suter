@@ -119,6 +119,8 @@ def run_project_references_fr_test(headless=True, record_video=False, keep_video
             context_options["record_video_size"] = {"width": 1280, "height": 720}
 
         context = browser.new_context(**context_options)
+        from utils.overlay_helper import install_overlay_neutralizer
+        install_overlay_neutralizer(context)
         page = context.new_page()
 
         zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')
@@ -189,7 +191,11 @@ def run_project_references_fr_test(headless=True, record_video=False, keep_video
             fr_option.click()
             page.wait_for_timeout(500)
 
-            update_button = page.locator('button[mat-raised-button][color="primary"]:has-text("Mettre")').first
+            update_button = page.locator(
+                'button:has(span.mat-button-wrapper:has-text("update")), '
+                'button:has(span.mat-button-wrapper:has-text("Updaten")), '
+                'button:has(span.mat-button-wrapper:has-text("Mettre à jour"))'
+            ).first
             update_button.wait_for(state="visible", timeout=5000)
             update_button.click()
             page.wait_for_timeout(2000)
@@ -301,7 +307,11 @@ def run_project_references_fr_test(headless=True, record_video=False, keep_video
                 page.wait_for_timeout(500)
 
                 # Page may be in FR ("Mettre à jour") or EN ("update")
-                update_button = page.locator('button[mat-raised-button][color="primary"]').first
+                update_button = page.locator(
+                'button:has(span.mat-button-wrapper:has-text("update")), '
+                'button:has(span.mat-button-wrapper:has-text("Updaten")), '
+                'button:has(span.mat-button-wrapper:has-text("Mettre à jour"))'
+            ).first
                 update_button.wait_for(state="visible", timeout=5000)
                 update_button.click()
                 page.wait_for_timeout(2000)

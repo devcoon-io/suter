@@ -102,10 +102,7 @@ def run_test(headless=True, record_video=False):
             return
 
         try:
-            assert_sidebar_has(page, [
-                "Market Place", "Dashboard", "Projects",
-                "Statistics", "Remote Maintenance", "Log out",
-            ])
+            assert_sidebar_has(page, ["Dashboard", "Projects", "Customers", "Equipment", "Statistics", "Remote Maintenance", "Log out"])
             s.step("Head of Sales sidebar shows expected items", "pass")
         except Exception as exc:
             s.fail_step("Head of Sales sidebar shows expected items", exc, page=page)

@@ -25,6 +25,7 @@ from utils.auth_helper import (
     goto_login,
 )
 from utils.helpers import TestSession, parse_test_args
+from utils.sidebar_helper import wait_for_sidebar, assert_sidebar_has, assert_sidebar_missing, click_sidebar_item, is_sidebar_item_active
 
 ROLE = "sales"
 test_name = "Verify Sales Projects Access"
@@ -83,12 +84,18 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # TODO: implement assertion(s) specific to this test.
-        # Expected: Sales user sees projects related to their sales activities.
-        s.fail_step(
-            "TODO: implement assertion",
-            Exception("Not yet implemented — see CSV expected result in module docstring."),
-        )
+        try:
+            wait_for_sidebar(page)
+            assert_sidebar_has(page, ["Projects"])
+            before = page.url
+            click_sidebar_item(page, "Projects")
+            page.wait_for_timeout(2500)
+            ok = is_sidebar_item_active(page, "Projects") or "project" in page.url.lower() or page.url != before
+            assert ok, f"Projects did not open (url={page.url})"
+            s.step("Sales can access Projects", "pass", page=page)
+        except Exception as exc:
+            s.fail_step("Sales Projects access", exc, page=page)
+            return
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)
