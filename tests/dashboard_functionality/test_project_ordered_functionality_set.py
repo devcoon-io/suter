@@ -111,7 +111,7 @@ def run_project_ordered_test(headless=True, record_video=False, keep_video=False
         browser = p.chromium.launch(headless=headless, args=["--start-maximized"])
         
         # Configure video recording if enabled and not in headless mode
-        context_options = {"no_viewport": True}
+        context_options = {"viewport": {"width": 1920, "height": 1080}}
         if record_video and not headless:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
@@ -448,8 +448,8 @@ def run_project_ordered_test(headless=True, record_video=False, keep_video=False
 
         # ==================== CLICK ORDERED BUTTON ====================
         try:
-            ordered_button = page.locator('button[mat-raised-button][color="primary"]:has-text("Ordered")').first
-            ordered_button.wait_for(state="visible", timeout=5000)
+            ordered_button = page.get_by_role("button", name="Ordered").first
+            ordered_button.wait_for(state="visible", timeout=15000)
             ordered_button.click()
             page.wait_for_timeout(2000)
             record_step(results, "Clicked Ordered button", "pass", page)
@@ -482,6 +482,7 @@ def run_project_ordered_test(headless=True, record_video=False, keep_video=False
         try:
             page.wait_for_timeout(3000)
             page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+            page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=20000)
             page.wait_for_timeout(3000)
             
             ordered_column = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Ordered"))')
@@ -492,7 +493,7 @@ def run_project_ordered_test(headless=True, record_video=False, keep_video=False
                 all_button.first.click()
                 page.wait_for_timeout(3000)
             
-            ordered_items = ordered_column.locator('div.kanbanBoard-block-wrap-content.ng-star-inserted')
+            ordered_items = ordered_column.locator('div.kanbanBoard-block-wrap-content')
             ordered_items.first.wait_for(state="visible", timeout=15000)
             page.wait_for_timeout(1000)
             
@@ -500,7 +501,8 @@ def run_project_ordered_test(headless=True, record_video=False, keep_video=False
             if count == 0:
                 raise RuntimeError("No items found in Ordered column")
             
-            last_item = ordered_items.nth(count - 1)
+            own_item = ordered_column.locator(f'div.kanbanBoard-block-wrap-content:has-text("{project_name}")')
+            last_item = own_item.first if own_item.count() else ordered_items.nth(count - 1)
             title_link = last_item.locator('b.titleTextFont')
             title_link.scroll_into_view_if_needed()
             page.wait_for_timeout(500)

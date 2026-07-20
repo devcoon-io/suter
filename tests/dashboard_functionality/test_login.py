@@ -76,7 +76,7 @@ def run_login_test(headless=True, record_video=False, keep_video=False):
         browser = p.chromium.launch(headless=headless, args=["--start-maximized"])
         
         # Configure video recording if enabled and not in headless mode
-        context_options = {"no_viewport": True}
+        context_options = {"viewport": {"width": 1920, "height": 1080}}
         if record_video and not headless:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
@@ -114,8 +114,10 @@ def run_login_test(headless=True, record_video=False, keep_video=False):
             password_input = page.locator('input[formcontrolname="password"]').first
             password_input.wait_for(state="visible", timeout=5000)
             
-            login_button = page.locator('button[type="submit"]:has-text("login")').first
-            login_button.wait_for(state="visible", timeout=5000)
+            # The stage login button's visual label is translated/capitalized by
+            # the Angular template, while its submit semantics remain stable.
+            login_button = page.locator('button[type="submit"]').first
+            login_button.wait_for(state="visible", timeout=10000)
             
             record_step(results, "Login form elements present", "pass", page)
         except Exception as exc:  # noqa: BLE001
@@ -150,7 +152,7 @@ def run_login_test(headless=True, record_video=False, keep_video=False):
 
         try:
             # Click login button
-            login_button = page.locator('button[type="submit"]:has-text("login")').first
+            login_button = page.locator('button[type="submit"]').first
             login_button.click()
             page.wait_for_timeout(1000)
             record_step(results, "Submitted login form", "pass", page)

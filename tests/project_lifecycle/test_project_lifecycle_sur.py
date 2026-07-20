@@ -136,7 +136,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
         browser = p.chromium.launch(headless=headless, args=["--start-maximized"])
         
         # Configure video recording if enabled and not in headless mode
-        context_options = {"no_viewport": True}
+        context_options = {"viewport": {"width": 1920, "height": 1080}}
         if record_video and not headless:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
@@ -385,8 +385,8 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
 
         # Click Ordered button (with arrow)
         def click_ordered_button():
-            ordered_button = page.locator('button[mat-raised-button][color="primary"]:has-text("Ordered")').first
-            ordered_button.wait_for(state="visible", timeout=5000)
+            ordered_button = page.get_by_role("button", name="Ordered").first
+            ordered_button.wait_for(state="visible", timeout=15000)
             ordered_button.click()
             page.wait_for_timeout(2000)
         

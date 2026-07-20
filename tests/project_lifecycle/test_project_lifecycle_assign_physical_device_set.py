@@ -102,12 +102,12 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
 
     results = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1600,1000"])
+        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1920,1080"])
         
         # Headless Chromium defaults to an 800x600 window, which cramps the layout
         # and clips right-hand action buttons / dialogs off-screen. Use an explicit
         # wide viewport when headless; keep no_viewport for a real maximized window.
-        context_options = {"viewport": {"width": 1600, "height": 1000}} if headless else {"no_viewport": True}
+        context_options = {"viewport": {"width": 1920, "height": 1080}} if headless else {"no_viewport": True}
         if record_video and not headless:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
@@ -157,7 +157,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             raise
 
         try:
-            login_button = page.locator('button[type="submit"]:has-text("login")').first
+            login_button = page.locator('button[type="submit"]').first
             login_button.click()
             page.wait_for_timeout(1000)
             record_step(results, "Submitted login form", "pass", page)
@@ -762,26 +762,26 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
         def click_all_checkboxes_and_confirm():
             page.wait_for_timeout(1000)
             
-            checkboxes = page.locator('mat-pseudo-checkbox')
-            count = checkboxes.count()
+            dialog = page.locator('mat-dialog-container').filter(
+                has=page.get_by_role('button', name='Ordered')
+            ).last
+            dialog.wait_for(state='visible', timeout=5000)
+            checklist_items = dialog.locator('mat-list-option')
+            count = checklist_items.count()
             for i in range(count):
-                try:
-                    checkbox = checkboxes.nth(i)
-                    if checkbox.is_visible():
-                        # Only click if checkbox is not already checked
-                        checkbox_class = checkbox.get_attribute('class') or ''
-                        if 'mat-pseudo-checkbox-checked' not in checkbox_class:
-                            checkbox.click()
-                            page.wait_for_timeout(300)
-                except Exception:
-                    pass
+                item = checklist_items.nth(i)
+                if item.is_visible() and item.get_attribute('aria-selected') != 'true':
+                    item.click()
+                    page.wait_for_timeout(300)
             
             page.wait_for_timeout(1000)
             
-            confirm_ordered = page.locator('button[mat-flat-button]:has-text("Ordered")').first
+            confirm_ordered = dialog.get_by_role('button', name='Ordered')
             confirm_ordered.wait_for(state="visible", timeout=5000)
+            if not confirm_ordered.is_enabled():
+                raise RuntimeError('Ordered checklist is incomplete; confirmation remains disabled')
             confirm_ordered.click()
-            page.wait_for_timeout(3000)
+            dialog.wait_for(state='detached', timeout=10000)
         
         try:
             retry_step(click_all_checkboxes_and_confirm)
@@ -800,18 +800,20 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
         def find_and_click_ordered_project():
             page.wait_for_timeout(2000)
             
-            try:
-                all_button = page.locator('button:has-text("all")').first
-                if all_button.is_visible(timeout=3000):
-                    all_button.click()
-                    page.wait_for_timeout(2000)
-            except Exception:
-                pass
-            
-            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-            page.wait_for_timeout(1500)
-            
-            project_link = page.locator(f'a:has-text("{project_name_global}")').first
+            projects_menu = page.locator(
+                'li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")'
+            ).first
+            projects_menu.click()
+            page.wait_for_timeout(3000)
+            ordered_column = page.locator(
+                'div.kanbanBoard-block-wrap:has(span.md-title:has-text("Ordered"))'
+            ).first
+            ordered_column.wait_for(state='visible', timeout=10000)
+            all_button = ordered_column.locator('button:has-text("All")').first
+            if all_button.count() and all_button.is_visible():
+                all_button.click()
+                page.wait_for_timeout(2000)
+            project_link = ordered_column.locator(f'a:has-text("{project_name_global}")').first
             project_link.wait_for(state="visible", timeout=15000)
             project_link.click()
             page.wait_for_timeout(3000)

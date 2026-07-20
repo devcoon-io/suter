@@ -99,12 +99,12 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
 
     results = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1600,1000"])
+        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1920,1080"])
 
         # Headless Chromium defaults to an 800x600 window, which cramps the layout and
         # clips right-hand action buttons / dialogs off-screen. Use an explicit wide
         # viewport when headless; keep no_viewport for a real maximized window.
-        context_options = {"viewport": {"width": 1600, "height": 1000}} if headless else {"no_viewport": True}
+        context_options = {"viewport": {"width": 1920, "height": 1080}} if headless else {"no_viewport": True}
         if record_video and not headless:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
@@ -482,8 +482,8 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
             raise
 
         def click_ordered_button():
-            ordered_button = page.locator('button[mat-raised-button][color="primary"]:has-text("Ordered")').first
-            ordered_button.wait_for(state="visible", timeout=10000)
+            ordered_button = page.get_by_role("button", name="Ordered").first
+            ordered_button.wait_for(state="visible", timeout=15000)
             ordered_button.click()
             page.wait_for_timeout(2000)
 

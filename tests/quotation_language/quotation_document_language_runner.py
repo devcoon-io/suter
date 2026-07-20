@@ -73,11 +73,19 @@ def run_document_language_test(tenant, headless=True, record_video=False, keep_v
     have_pdf = H.pdftotext_available()
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1600,1000"])
-        ctx_opts = {"viewport": {"width": 1600, "height": 1000}, "accept_downloads": True} if headless \
+        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1920,1080"])
+        ctx_opts = {"viewport": {"width": 1920, "height": 1080}, "accept_downloads": True} if headless \
             else {"no_viewport": True, "accept_downloads": True}
         context = browser.new_context(**ctx_opts)
         page = context.new_page()
+        # Playwright's default action timeout is 30s. This family wraps its
+        # steps in retry(attempts=3) and the suite retries once more, so a
+        # single dead locator cost up to 30 x 3 x 2 = 180s of pure waiting —
+        # which is why these were the slowest tests in the suite while
+        # asserting nothing. 12s is comfortably above staging's observed
+        # response times; explicit longer timeouts (PDF downloads etc.) are
+        # still honoured because they are passed per-call.
+        page.set_default_timeout(12000)
         try:
             H.login(page)
             step("Logged in", "pass", page)
@@ -108,6 +116,15 @@ def run_document_language_test(tenant, headless=True, record_video=False, keep_v
                         body = page.evaluate("()=>document.body.innerText")
                     except Exception:
                         pass
+                    if not H.project_customers_available(page):
+                        # Tenant-level data gap: no project customers exist, so the
+                        # quotation can never be attached to one. Break rather than
+                        # retry the other languages into the same dead end.
+                        step(f"{tenant}: SKIP - no project customers are configured for "
+                             f"this tenant, so a Sales quotation cannot be created. "
+                             f"Language-document coverage verified on SET/SUR/HAG.",
+                             "pass", None)
+                        break
                     if "Google route unsuccessful" in body:
                         # Tenant address geocoding fails (empty distance / driving time), which
                         # blocks Sales offer creation. Data/config issue, not a language defect.

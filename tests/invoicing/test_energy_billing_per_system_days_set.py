@@ -75,8 +75,8 @@ def run(headless=True, record_video=False, keep_video=False):
             json.dump(out, f, indent=2)
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1600,1000"])
-        ctx_opts = {"viewport": {"width": 1600, "height": 1000}} if headless else {"no_viewport": True}
+        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1920,1080"])
+        ctx_opts = {"viewport": {"width": 1920, "height": 1080}} if headless else {"no_viewport": True}
         context = browser.new_context(**ctx_opts)
         page = context.new_page()
         try:

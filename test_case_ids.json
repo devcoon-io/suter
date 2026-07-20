@@ -193,7 +193,9 @@
             "test_create_offer_dehum_sur.py": "01-01-02",
             "test_create_offer_dehum_sud.py": "01-01-03",
             "test_create_offer_dehum_hag.py": "01-01-04",
-            "test_create_offer_dehum_e4r.py": "01-01-05"
+            "test_create_offer_dehum_e4r.py": "01-01-05",
+            "test_create_offer_dehum_hku.py": "01-01-06",
+            "test_create_offer_dehum_ebr.py": "01-01-07"
           }
         },
         "hot_water": {
@@ -203,7 +205,9 @@
             "test_create_offer_hotwat_sur.py": "01-02-02",
             "test_create_offer_hotwat_sud.py": "01-02-03",
             "test_create_offer_hotwat_hag.py": "01-02-04",
-            "test_create_offer_hotwat_e4r.py": "01-02-05"
+            "test_create_offer_hotwat_e4r.py": "01-02-05",
+            "test_create_offer_hotwat_hku.py": "01-02-06",
+            "test_create_offer_hotwat_ebr.py": "01-02-07"
           }
         },
         "sales": {
@@ -213,7 +217,9 @@
             "test_create_offer_sales_sur.py": "01-03-02",
             "test_create_offer_sales_sud.py": "01-03-03",
             "test_create_offer_sales_hag.py": "01-03-04",
-            "test_create_offer_sales_e4r.py": "01-03-05"
+            "test_create_offer_sales_e4r.py": "01-03-05",
+            "test_create_offer_sales_hku.py": "01-03-06",
+            "test_create_offer_sales_ebr.py": "01-03-07"
           }
         },
         "warm_air": {
@@ -223,7 +229,9 @@
             "test_create_offer_warmair_sur.py": "01-04-02",
             "test_create_offer_warmair_sud.py": "01-04-03",
             "test_create_offer_warmair_hag.py": "01-04-04",
-            "test_create_offer_warmair_e4r.py": "01-04-05"
+            "test_create_offer_warmair_e4r.py": "01-04-05",
+            "test_create_offer_warmair_hku.py": "01-04-06",
+            "test_create_offer_warmair_ebr.py": "01-04-07"
           }
         },
         "cooling": {
@@ -264,7 +272,11 @@
         "test_project_active_invoicing_tab_functionality_set.py": "02-13",
         "test_project_ready_functionality_set.py": "02-14",
         "test_project_invoicing_functionality_set.py": "02-15",
-        "test_project_invoicing_invoicing_tab_functionality_set.py": "02-16"
+        "test_project_invoicing_invoicing_tab_functionality_set.py": "02-16",
+        "test_dashboard_health_ebr.py": "02-17",
+        "test_ongoing_projects_ebr.py": "02-18",
+    "test_weather_check_ebr.py": "02-19",
+    "test_billing_dashboard_project_count.py": "02-20"
       },
       "folder_id": "02"
     },
@@ -287,7 +299,12 @@
         "test_energy_reinvoice_audit.py": "12-02",
         "test_energy_reinvoice_repro_set.py": "12-03",
         "test_energy_billing_per_system_days_set.py": "12-04",
-        "test_invoicing_preparation_feature_set.py": "12-05"
+        "test_invoicing_preparation_feature_set.py": "12-05",
+        "test_invoicing_preparation_gating_set.py": "12-06",
+        "test_invoicing_access_hag.py": "12-07",
+        "test_invoicing_access_e4r.py": "12-08",
+        "test_invoicing_access_hku.py": "12-09",
+        "test_invoicing_access_ebr.py": "12-10"
       },
       "folder_id": "12"
     },
@@ -299,7 +316,8 @@
         "test_marketplace_transfer_set_to_hag.py": "05-03",
         "test_marketplace_transfer_set_to_hku.py": "05-04",
         "test_marketplace_transfer_set_to_div.py": "05-05",
-        "test_marketplace_transfer_set_to_e4r.py": "05-06"
+        "test_marketplace_transfer_set_to_e4r.py": "05-06",
+        "test_marketplace_catalog_ebr.py": "05-07"
       },
       "folder_id": "05"
     },
@@ -347,6 +365,10 @@
           "subfolder_id": "01",
           "tests": {
             "test_pricing_ad10_set.py": "09-01-01",
+            "test_pricing_ad10_hag.py": "09-01-19",
+            "test_pricing_ad10_e4r.py": "09-01-20",
+            "test_pricing_ad10_hku.py": "09-01-21",
+            "test_pricing_ad10_ebr.py": "09-01-22",
             "test_pricing_ad15_set.py": "09-01-02",
             "test_pricing_ad22_set.py": "09-01-03",
             "test_pricing_ad55_set.py": "09-01-04",
@@ -400,6 +422,8 @@
         "test_project_lifecycle_sud.py": "08-03",
         "test_project_lifecycle_hag.py": "08-04",
         "test_project_lifecycle_e4r.py": "08-05",
+        "test_project_lifecycle_hku.py": "08-14",
+        "test_project_lifecycle_ebr.py": "08-15",
         "test_project_lifecycle_assign_equipment_set.py": "08-06",
         "test_project_lifecycle_assign_equipment_sur.py": "08-07",
         "test_project_lifecycle_assign_equipment_sud.py": "08-08",
@@ -469,7 +493,9 @@
     "statistics": {
       "id": "13",
       "folder_id": "13",
-      "tests": {}
+      "tests": {
+        "test_calculate_statistics_quantity_total_ebr.py": "13-01"
+      }
     },
     "quotation_language": {
       "id": "14",
@@ -481,7 +507,9 @@
         "test_quotation_document_language_sur.py": "14-04",
         "test_quotation_document_language_sud.py": "14-05",
         "test_quotation_document_language_hag.py": "14-06",
-        "test_quotation_document_language_e4r.py": "14-07"
+        "test_quotation_document_language_e4r.py": "14-07",
+        "test_quotation_document_language_hku.py": "14-08",
+        "test_quotation_document_language_ebr.py": "14-09"
       }
     }
   }

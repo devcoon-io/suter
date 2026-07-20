@@ -108,13 +108,13 @@ def run_project_invoicing_invoicing_test(headless=True, record_video=False, keep
 
     results = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1600,1000"])
+        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1920,1080"])
         
         # Configure video recording if enabled and not in headless mode
         # Headless Chromium defaults to an 800x600 window, which cramps the layout
         # and clips right-hand action buttons / dialogs off-screen. Use an explicit
         # wide viewport when headless; keep no_viewport for a real maximized window.
-        context_options = {"viewport": {"width": 1600, "height": 1000}} if headless else {"no_viewport": True}
+        context_options = {"viewport": {"width": 1920, "height": 1080}} if headless else {"no_viewport": True}
         if record_video and not headless:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
@@ -451,8 +451,8 @@ def run_project_invoicing_invoicing_test(headless=True, record_video=False, keep
 
         # ==================== CLICK ORDERED BUTTON ====================
         try:
-            ordered_button = page.locator('button[mat-raised-button][color="primary"]:has-text("Ordered")').first
-            ordered_button.wait_for(state="visible", timeout=5000)
+            ordered_button = page.get_by_role("button", name="Ordered").first
+            ordered_button.wait_for(state="visible", timeout=15000)
             ordered_button.click()
             page.wait_for_timeout(2000)
             record_step(results, "Clicked Ordered button", "pass", page)
@@ -485,6 +485,7 @@ def run_project_invoicing_invoicing_test(headless=True, record_video=False, keep
         try:
             page.wait_for_timeout(3000)
             page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+            page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=20000)
             page.wait_for_timeout(3000)
             
             ordered_column = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Ordered"))')
@@ -495,7 +496,7 @@ def run_project_invoicing_invoicing_test(headless=True, record_video=False, keep
                 all_button.first.click()
                 page.wait_for_timeout(3000)
             
-            ordered_items = ordered_column.locator('div.kanbanBoard-block-wrap-content.ng-star-inserted')
+            ordered_items = ordered_column.locator('div.kanbanBoard-block-wrap-content')
             ordered_items.first.wait_for(state="visible", timeout=15000)
             page.wait_for_timeout(1000)
             
@@ -503,7 +504,8 @@ def run_project_invoicing_invoicing_test(headless=True, record_video=False, keep
             if count == 0:
                 raise RuntimeError("No items found in Ordered column")
             
-            last_item = ordered_items.nth(count - 1)
+            own_item = ordered_column.locator(f'div.kanbanBoard-block-wrap-content:has-text("{project_name}")')
+            last_item = own_item.first if own_item.count() else ordered_items.nth(count - 1)
             title_link = last_item.locator('b.titleTextFont')
             title_link.scroll_into_view_if_needed()
             page.wait_for_timeout(500)
@@ -568,7 +570,8 @@ def run_project_invoicing_invoicing_test(headless=True, record_video=False, keep
             if count == 0:
                 raise RuntimeError("No items found in Ready column")
             
-            last_item = ready_items.nth(count - 1)
+            own_item = ready_column.locator(f'div.kanbanBoard-block-wrap-content:has-text("{project_name}")')
+            last_item = own_item.first if own_item.count() else ready_items.nth(count - 1)
             title_link = last_item.locator('b.titleTextFont')
             title_link.scroll_into_view_if_needed()
             page.wait_for_timeout(500)
@@ -647,7 +650,8 @@ def run_project_invoicing_invoicing_test(headless=True, record_video=False, keep
             if count == 0:
                 raise RuntimeError("No items found in Active column")
             
-            last_item = active_items.nth(count - 1)
+            own_item = active_column.locator(f'div.kanbanBoard-block-wrap-content:has-text("{project_name}")')
+            last_item = own_item.first if own_item.count() else active_items.nth(count - 1)
             title_link = last_item.locator('b.titleTextFont')
             title_link.scroll_into_view_if_needed()
             page.wait_for_timeout(500)

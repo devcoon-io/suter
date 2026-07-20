@@ -187,7 +187,7 @@ def run_crm_customers_export_button_test(headless=True, record_video=False, keep
         # ================================================================
         # PART 1 — Primary account: button SHOULD be visible
         # ================================================================
-        context_options = {"no_viewport": True}
+        context_options = {"viewport": {"width": 1920, "height": 1080}}
         if record_video and not headless:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
@@ -227,7 +227,7 @@ def run_crm_customers_export_button_test(headless=True, record_video=False, keep
         # ================================================================
         # PART 2 — Restricted account: button should NOT be visible
         # ================================================================
-        context_options_2 = {"no_viewport": True}
+        context_options_2 = {"viewport": {"width": 1920, "height": 1080}}
         if record_video and not headless:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)

@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from tests.quotation_language.quotation_document_language_runner import run_document_language_test
 
 TENANT = "HAG"
+test_slug = "quotation_document_language_hag"
 
 
 def run(headless=True, record_video=False, keep_video=False):

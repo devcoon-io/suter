@@ -104,18 +104,18 @@ def run(headless=True, record_video=False, keep_video=False, tenants=None):
     audited = 0
     with_periods = 0
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1600,1000"])
-        ctx_opts = {"viewport": {"width": 1600, "height": 1000}} if headless else {"no_viewport": True}
+        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1920,1080"])
+        ctx_opts = {"viewport": {"width": 1920, "height": 1080}} if headless else {"no_viewport": True}
         context = browser.new_context(**ctx_opts)
         page = context.new_page()
 
         def go_projects():
-            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click(force=True, timeout=5000)
             page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=15000)
             page.wait_for_timeout(1200)
             for ab in page.locator('button:has-text("All"), button:has-text("Alle")').all():
                 try:
-                    ab.click(); page.wait_for_timeout(150)
+                    ab.click(force=True, timeout=3000); page.wait_for_timeout(150)
                 except Exception:
                     pass
             page.wait_for_timeout(600)
@@ -157,14 +157,14 @@ def run(headless=True, record_video=False, keep_video=False, tenants=None):
                     try:
                         link = page.locator(f'b.titleTextFont:has-text("{ti[:20]}")').first
                         link.scroll_into_view_if_needed()
-                        link.click()
+                        link.click(force=True, timeout=5000)
                         page.wait_for_timeout(2500)
                         inv = page.locator('a[mat-tab-link]:has-text("Invoicing"), a[mat-tab-link]:has-text("Fakturierung")').first
                         if inv.count():
-                            inv.click(); page.wait_for_timeout(2000)
+                            inv.click(force=True, timeout=5000); page.wait_for_timeout(2000)
                         en = page.locator('span.mat-list-item-content:has-text("Energy"), span.mat-list-item-content:has-text("Energie")').first
                         if en.count():
-                            en.click(); page.wait_for_timeout(2000)
+                            en.click(force=True, timeout=5000); page.wait_for_timeout(2000)
                         body = page.evaluate("()=>document.body.innerText")
                         periods = parse_periods(body)
                         audited += 1

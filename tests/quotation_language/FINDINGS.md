@@ -5,7 +5,23 @@ English), decoupled from the user's profile language, with the language inherite
 documents and progress protected by autosave.
 
 **Environment:** Staging — `https://st.sutertechnologies.com`, tenant **SET**, profile language **EN**.
-**Date:** 2026-07-12
+**Date:** 2026-07-12 · **Re-tested:** 2026-07-15
+
+## Re-test 2026-07-15 — status of the 5 filed bugs
+
+| # | Bug | Status |
+|---|---|---|
+| 1 | No autosave during quotation creation | 🔴 **STILL PRESENT** — 0 save requests while editing; data lost on reload |
+| 2 | Language defaults to Deutsch / no empty option | 🟡 **STILL PRESENT** — now defaults to "German" (localized), still no empty option, required=true |
+| 3 | Language names not localized in the dropdown | ✅ **FIXED** — options now localize (EN profile → **German / French / English**) |
+| 4 | Payment term prints "30 Tage netto" in every language | 🟡 **STILL PRESENT** — EN + FR PDFs show `Payment Term: 30 Tage netto` (label translates, value doesn't) |
+| 5 | EN offer footer untranslated German sentence | ✅ **FIXED** — footer now reads "Subject to availability of devices and installation capacities." |
+
+**Net: 2 fixed (#3, #5), 3 still open (#1, #2, #4).** The #3 localization fix changed the dropdown option
+names, which broke by-text selection — `quotation_lang_helpers.set_offer_language` is now index-based and the
+`multilingual_set` `LANG` map uses the English names. The `document_language` multi-language loop still flakes
+on the 2nd consecutive offer (Application "Sales" dropdown) — a nav flake, not localization; #4/#5 were verified
+with a one-offer-per-session check.
 
 ## Tests delivered
 

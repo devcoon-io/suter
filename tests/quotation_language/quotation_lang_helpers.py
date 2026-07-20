@@ -106,10 +106,13 @@ def open_proposal_sales(page):
     page.wait_for_timeout(2500)
     app = page.locator('mat-select[formcontrolname="costUnitAbacus"]').first
     app.wait_for(state="visible", timeout=8000)
-    app.click(force=True)
-    page.wait_for_timeout(1200)
-    page.locator('div.cdk-overlay-pane mat-option:has-text("Sales")').first.click()
-    page.wait_for_timeout(1500)
+    # Use the hardened helper rather than a single click + immediate option
+    # click. A lone click frequently fails to open the panel (a lingering CDK
+    # backdrop swallows it), and the follow-up click on
+    # 'mat-option:has-text("Sales")' then burned Playwright's 30s default
+    # timeout — multiplied by retry(attempts=3) and the suite-level retry, that
+    # single line was most of this family's 35-minute runtime.
+    open_select_and_pick(page, app, "Sales")
 
 
 def sales_product_available(page):
@@ -126,10 +129,50 @@ def sales_product_available(page):
         return True
 
 
+def project_customers_available(page):
+    """Whether this tenant has any project customer to attach the quotation to.
+
+    EBR has zero customers on staging (SET has 65), so its customer autocomplete
+    opens empty and the quotation can never be completed. Without this check the
+    runner grinds through every language x retry combination to reach the same
+    dead end, which is why EBR was by far the slowest test in the suite.
+    Returns True when it cannot tell, so a probe failure never invents a skip.
+    """
+    try:
+        customer = page.locator('input[aria-label="Project customer"]:visible').first
+        if customer.count() == 0:
+            return True  # not on the customer step yet — nothing to conclude
+        customer.scroll_into_view_if_needed()
+        page.wait_for_timeout(500)
+        customer.click()
+        page.wait_for_timeout(1500)
+        has_options = page.locator('mat-option').count() > 0
+        clear_overlays(page)
+        return has_options
+    except Exception:
+        return True
+
+
 def set_offer_language(page, lang_code):
     ol = page.locator('mat-select[formcontrolname="offerLanguage"]').first
     ol.wait_for(state="visible", timeout=8000)
-    open_select_and_pick(page, ol, LANG_LABEL[lang_code])
+    # The language option NAMES localize to the profile UI language — under an EN profile
+    # they now read German / French / English (not Deutsch / Français / English), so a
+    # by-text pick would break. Select by POSITION instead; the order is stable and matches
+    # LANG_ORDER (German, French, English).
+    clear_overlays(page)
+    ol.scroll_into_view_if_needed()
+    page.wait_for_timeout(300)
+    opts = page.locator('div.cdk-overlay-pane mat-option')
+    for _ in range(4):
+        ol.click(force=True)
+        page.wait_for_timeout(700)
+        if opts.count() > 0:
+            break
+    idx = LANG_ORDER.index(lang_code)
+    opts.nth(idx).wait_for(state="visible", timeout=6000)
+    opts.nth(idx).click()
+    page.wait_for_timeout(1000)
 
 
 def create_sales_offer(page, project_name):

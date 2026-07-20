@@ -113,12 +113,12 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
 
     results = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1600,1000"])
+        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1920,1080"])
 
         # Headless Chromium defaults to an 800x600 window, which cramps the layout and
         # clips right-hand action buttons / dialogs off-screen. Use an explicit wide
         # viewport when headless; keep no_viewport for a real maximized window.
-        context_options = {"viewport": {"width": 1600, "height": 1000}} if headless else {"no_viewport": True}
+        context_options = {"viewport": {"width": 1920, "height": 1080}} if headless else {"no_viewport": True}
         if record_video and not headless:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
@@ -437,21 +437,20 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
         # passing project_active_functionality test.)
         def open_project_from_offered():
             page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
-            page.wait_for_timeout(2500)
+            page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=20000)
+            page.wait_for_timeout(1500)
+            for ab in page.locator('button:has-text("All"), button:has-text("all")').all():
+                try:
+                    ab.click(); page.wait_for_timeout(150)
+                except Exception:
+                    pass
+            page.wait_for_timeout(800)
             offered_column = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Offered"))')
-            all_button = offered_column.locator('button:has-text("All")')
-            if all_button.count() > 0:
-                all_button.first.click()
-                page.wait_for_timeout(2000)
-            # Prefer our specific project; fall back to the last Offered item.
-            mine = offered_column.locator(f'div.kanbanBoard-block-wrap-content:has-text("{project_name_global}")')
-            if mine.count() > 0:
-                target = mine.first
-            else:
-                items = offered_column.locator('div.kanbanBoard-block-wrap-content.ng-star-inserted')
-                items.first.wait_for(state="visible", timeout=10000)
-                target = items.nth(items.count() - 1)
-            title_link = target.locator('b.titleTextFont').first
+            offered_column.wait_for(state="visible", timeout=15000)
+            # Select OUR project BY NAME — no last-item fallback (it opened a pre-existing
+            # project and defeated the whole reproduction).
+            title_link = offered_column.locator(f'b.titleTextFont:has-text("{project_name_global}")').first
+            title_link.wait_for(state="visible", timeout=15000)
             title_link.scroll_into_view_if_needed()
             page.wait_for_timeout(500)
             title_link.click()
@@ -496,8 +495,8 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
             raise
 
         def click_ordered_button():
-            ordered_button = page.locator('button[mat-raised-button][color="primary"]:has-text("Ordered")').first
-            ordered_button.wait_for(state="visible", timeout=10000)
+            ordered_button = page.get_by_role("button", name="Ordered").first
+            ordered_button.wait_for(state="visible", timeout=15000)
             ordered_button.click()
             page.wait_for_timeout(2000)
 
@@ -539,22 +538,21 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
             page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
             # Kanban cards load asynchronously — wait for content to render first.
             page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=20000)
-            page.wait_for_timeout(2000)
+            page.wait_for_timeout(1500)
+            # Reveal every column's cards so OUR project renders in Ordered.
+            for ab in page.locator('button:has-text("All"), button:has-text("all")').all():
+                try:
+                    ab.click(); page.wait_for_timeout(150)
+                except Exception:
+                    pass
+            page.wait_for_timeout(800)
             ordered_column = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Ordered"))')
             ordered_column.wait_for(state="visible", timeout=15000)
-            all_button = ordered_column.locator('button:has-text("All")')
-            if all_button.count() > 0:
-                all_button.first.click()
-                page.wait_for_timeout(2500)
-            # Prefer our specific project; else the last item in the Ordered column.
-            mine = ordered_column.locator(f'div.kanbanBoard-block-wrap-content:has-text("{project_name_global}")')
-            if mine.count() > 0:
-                target = mine.first
-            else:
-                items = ordered_column.locator('div.kanbanBoard-block-wrap-content')
-                items.first.wait_for(state="visible", timeout=15000)
-                target = items.nth(items.count() - 1)
-            link = target.locator('b.titleTextFont').first
+            # Select OUR project BY NAME — no last-item fallback: falling back to the last
+            # Ordered card opened a pre-existing project (its gantt lacked our project row,
+            # so the device drag target was never found). Fail loudly instead.
+            link = ordered_column.locator(f'b.titleTextFont:has-text("{project_name_global}")').first
+            link.wait_for(state="visible", timeout=15000)
             link.scroll_into_view_if_needed()
             page.wait_for_timeout(500)
             link.click()
@@ -765,16 +763,11 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
                 all_button.first.click()
                 page.wait_for_timeout(3000)
 
-            ready_items = ready_column.locator('div.kanbanBoard-block-wrap-content.ng-star-inserted')
-            ready_items.first.wait_for(state="visible", timeout=10000)
-            page.wait_for_timeout(1000)
-
-            count = ready_items.count()
-            if count == 0:
-                raise RuntimeError("No items found in Ready column")
-
-            last_item = ready_items.nth(count - 1)
-            title_link = last_item.locator('b.titleTextFont')
+            # Select OUR project by name — kanban columns are NOT ordered newest-last,
+            # so nth(count-1) grabbed a pre-existing project (would add energy to / invoice
+            # the wrong project and defeat the re-invoice reproduction).
+            title_link = ready_column.locator(f'b.titleTextFont:has-text("{project_name_global}")').first
+            title_link.wait_for(state="visible", timeout=15000)
             title_link.scroll_into_view_if_needed()
             page.wait_for_timeout(500)
             title_link.click()
@@ -840,16 +833,9 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
                 all_button.first.click()
                 page.wait_for_timeout(3000)
 
-            active_items = active_column.locator('div.kanbanBoard-block-wrap-content.ng-star-inserted')
-            active_items.first.wait_for(state="visible", timeout=10000)
-            page.wait_for_timeout(1000)
-
-            count = active_items.count()
-            if count == 0:
-                raise RuntimeError("No items found in Active column")
-
-            last_item = active_items.nth(count - 1)
-            title_link = last_item.locator('b.titleTextFont')
+            # Select OUR project by name (columns are not ordered newest-last).
+            title_link = active_column.locator(f'b.titleTextFont:has-text("{project_name_global}")').first
+            title_link.wait_for(state="visible", timeout=15000)
             title_link.scroll_into_view_if_needed()
             page.wait_for_timeout(500)
             title_link.click()
@@ -866,7 +852,17 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
         # ── Energy Consumption ──────────────────────────────────
         # Helper: today and 2 days ago in DD.MM.YYYY format
         today_str = datetime.now().strftime("%d.%m.%Y")
-        two_days_ago_str = (datetime.now() - timedelta(days=2)).strftime("%d.%m.%Y")
+        # Readings are NOT dated in the dialog (setting per-reading dates broke the
+        # entries — empty energy value, measurement dropdown stuck on "Initial"). Instead
+        # the billable span comes from the Start/End period window below.
+        #
+        # CRITICAL: the accumulate-to-billing step is gated by ØFLh/Day = Δhours ÷ Days
+        # <= 24. The canonical test uses a today-2..today+2 (4-day) window; with a 100 h
+        # delta that is 100/4 = 25 h/day, which trips "The value of ØFLh/Day exceeds 24
+        # hours" and produces NO invoice period. Widen the window so the same 100 h delta
+        # is spread over ~14 days -> 100/14 ~= 7 h/day (< 24), which lets the energy
+        # actually accumulate to billing and create an invoice period to test against.
+        two_days_ago_str = (datetime.now() - timedelta(days=12)).strftime("%d.%m.%Y")
         two_days_after_str = (datetime.now() + timedelta(days=2)).strftime("%d.%m.%Y")
 
         def click_energy_consumption_tab():
@@ -959,7 +955,7 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
 
         # Helper to add an energy consumption entry
         def add_energy_entry(kwh_value, measurement_type=None):
-            """Add a single energy consumption entry."""
+            """Add a single energy consumption entry (mirrors canonical test_invoice_energy_set)."""
             # Select heater from the "Select heater" dropdown. Prefer the named form
             # control; fall back to the first visible mat-select in the open dialog.
             heater_dropdown = page.locator('mat-select[formcontrolname="heater"]:visible').first
@@ -1043,6 +1039,23 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
             write_results(results, test_metadata)
             raise
 
+        # ── Third energy entry: kWh = 101, Final ──────────────
+        # A Final reading CLOSES a billable period. Without it the meter delta is 0 and the
+        # first "accumulate to billing" produces no energy invoice (Total 0.00) — so cycle 1
+        # never creates a period to compare against. The canonical invoice_energy_set flow
+        # bills exactly because it adds Initial + Intermediate + Final.
+        def add_third_energy_entry_final():
+            open_energy_dialog()
+            add_energy_entry(101, "Final")
+
+        try:
+            retry_step(add_third_energy_entry_final)
+            record_step(results, "Added third energy entry (kWh=101, Final)", "pass", page)
+        except Exception as exc:
+            record_step(results, "Added third energy entry (kWh=101, Final)", "fail", page, str(exc))
+            write_results(results, test_metadata)
+            raise
+
         # ── Reproduce: invoice energy, add more energy, invoice again, then assert the
         #    invoiced periods do not overlap (overlap = already-invoiced energy re-billed). ──
         def go_invoicing_energy():
@@ -1080,6 +1093,10 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
             body = page.evaluate("()=>document.body.innerText")
             return parse_periods(body), ("Unexpected server error" in body)
 
+        # Billing is not usable for this regression scenario unless it produces an
+        # invoice period. Staging can fail silently (without rendering the server
+        # error banner), leaving ``p1`` empty; a second cycle would then fail only
+        # because the first billing operation was unavailable.
         billing_broken = False
         p1, p2 = [], []
         # Invoice cycle 1 (energy entries 1 & 2 above = first period)
@@ -1087,22 +1104,25 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
             go_invoicing_energy()
             accumulate_to_billing()
             p1, err1 = read_energy_periods()
-            billing_broken = err1 and not p1
+            billing_broken = not p1
             record_step(results, "Invoice cycle 1 (accumulate energy to billing)", "pass", page, f"periods={p1}, server_error={err1}")
         except Exception as exc:
             record_step(results, "Invoice cycle 1 (accumulate energy to billing)", "fail", page, str(exc))
 
         if billing_broken:
             record_step(results, "Re-invoice check INCONCLUSIVE (billing backend unavailable)", "pass", None,
-                        "The energy 'accumulate to billing' returned 'Unexpected server error' (billingEnergy 500) "
-                        "and produced no invoice records, so two energy invoices cannot be created on staging. The "
-                        "test stands as a regression guard: once billing works it fails if energy is re-invoiced "
-                        "(overlapping invoiced periods).")
+                        "The first energy billing cycle produced no invoice records"
+                        + (" and returned 'Unexpected server error' (billingEnergy 500)" if err1 else "")
+                        + ", so two energy invoices cannot be created on staging. The test stands as a regression "
+                        "guard: once billing works it fails if energy is re-invoiced (overlapping invoiced periods).")
         else:
             # Add MORE energy after the first invoice, then invoice a second time
             try:
                 go_energy_consumption()
                 open_energy_dialog()
+                # A second, higher Final reading after the first invoice. If the app
+                # re-bills already-invoiced energy, the second accumulate produces an
+                # invoice period that overlaps the first (the reported bug).
                 add_energy_entry(250, "Final")
                 record_step(results, "Added more energy after first invoice", "pass", page)
             except Exception as exc:

@@ -109,7 +109,7 @@ def run_upload_below_10mb_test(headless=True, record_video=False, keep_video=Fal
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless, args=["--start-maximized"])
 
-        context_options = {"no_viewport": True}
+        context_options = {"viewport": {"width": 1920, "height": 1080}}
         if record_video and not headless:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)

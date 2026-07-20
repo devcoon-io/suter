@@ -7,12 +7,26 @@ single-step submit, `mat-icon[svgicon="logout"]` post-login marker).
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
 import time
 from datetime import UTC, datetime
 from pathlib import Path
+
+
+def _env_int(name, default):
+    """Read a non-negative int from the environment, ignoring junk values."""
+    try:
+        value = int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
+    return value if value >= 0 else default
+
+
+# Cosmetic settle pause before each step screenshot. See record_step().
+_STEP_SETTLE_MS = _env_int("SUTER_STEP_SETTLE_MS", 250)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -49,20 +63,24 @@ def retry_step(func, max_attempts=3, wait_seconds=10):
 
 
 def launch_browser(playwright, headless: bool):
-    """Launch Chromium with --start-maximized so the OS picks the window size.
+    """Launch Chromium at a full 1920x1080.
 
-    --start-maximized only takes effect in headed mode; in headless Chromium
-    falls back to its default window size.
+    --start-maximized only applies in headed mode; headless Chromium otherwise
+    falls back to an 800x600 window, which cramps the app enough that
+    right-hand action buttons render off-screen and clicks land as hovers.
+    That produced a long tail of failures that looked like selector bugs but
+    were pure layout. --window-size pins the headless window, and
+    build_context_options pins the viewport to match.
     """
     return playwright.chromium.launch(
         headless=headless,
-        args=["--start-maximized"],
+        args=["--start-maximized", "--window-size=1920,1080"],
     )
 
 
 def build_context_options(record_video: bool = False, video_dir=None, browser=None):
     """new_context kwargs that let Playwright use the actual OS window size."""
-    options = {"no_viewport": True}
+    options = {"viewport": {"width": 1920, "height": 1080}}
     if record_video and video_dir is not None:
         options["record_video_dir"] = str(video_dir)
         if browser is not None:
@@ -74,7 +92,7 @@ def build_context_options(record_video: bool = False, video_dir=None, browser=No
 
 def _probe_window_size(browser):
     try:
-        probe_ctx = browser.new_context(no_viewport=True)
+        probe_ctx = browser.new_context(viewport={"width": 1920, "height": 1080})
         try:
             probe_page = probe_ctx.new_page()
             dims = probe_page.evaluate(
@@ -165,10 +183,21 @@ def record_step(results, name, status, page=None, details=None, screenshot_dir=N
             screenshot_path = target_dir / screenshot_name
             # Brief settle pause before capturing — the SUT often finishes
             # navigation / animation / async data fetch a tick after the
-            # logical assertion passes, so a 1s pause keeps screenshots
+            # logical assertion passes, so a short pause keeps screenshots
             # consistent with what a human reviewer would see.
+            #
+            # This is cosmetic: no assertion depends on it. It used to be a
+            # flat 1000ms, which across ~7,800 record_step call sites was over
+            # an hour of pure sleep per full-suite run. We now wait for the
+            # document to settle (usually instant) and cap the extra pause,
+            # tunable via SUTER_STEP_SETTLE_MS — set it back to 1000 if a
+            # screenshot catches a mid-animation frame you care about.
             try:
-                page.wait_for_timeout(1000)
+                page.wait_for_load_state("domcontentloaded", timeout=_STEP_SETTLE_MS)
+            except Exception:
+                pass
+            try:
+                page.wait_for_timeout(_STEP_SETTLE_MS)
             except Exception:
                 pass
             try:

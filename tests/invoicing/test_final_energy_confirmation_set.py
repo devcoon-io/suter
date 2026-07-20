@@ -99,9 +99,9 @@ def run_final_energy_confirmation_test(headless=True, record_video=False, keep_v
 
     results = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless, args=["--start-maximized"])
+        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1920,1080"])
 
-        context_options = {"no_viewport": True}
+        context_options = {"viewport": {"width": 1920, "height": 1080}} if headless else {"no_viewport": True}
         if record_video and not headless:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
@@ -417,7 +417,7 @@ def run_final_energy_confirmation_test(headless=True, record_video=False, keep_v
         def click_overview_tab():
             overview_tab = page.locator('a[mat-tab-link]:has-text("Overview")').first
             overview_tab.wait_for(state="visible", timeout=10000)
-            overview_tab.click()
+            overview_tab.evaluate("element => element.click()")
             page.wait_for_timeout(2000)
 
         try:

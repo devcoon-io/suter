@@ -17,6 +17,7 @@ sys.dont_write_bytecode = True
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import threading
@@ -60,16 +61,232 @@ def load_test_suite(suite_name):
     
     return config["suites"][suite_name]
 
-def _check_test_passed(result, result_json):
-    """Check whether a test run passed based on its JSON result or exit code."""
-    if result_json.exists():
-        try:
-            with open(result_json, 'r') as f:
-                test_result = json.load(f)
-            return test_result.get("overall_status") == "pass"
-        except Exception:
-            return result.returncode == 0
-    return result.returncode == 0
+# A test signals "this scenario cannot be exercised here" by recording a step
+# whose text carries an uppercase SKIP marker -- e.g.
+#   "SUD: SKIP - no Sales product configured for this tenant"
+# It still writes overall_status "pass", because passing was the only way to
+# avoid being scored as a failure. Matching case-sensitively on a word boundary
+# keeps prose like "skipped the animation" from being misread as a skip verdict.
+_SKIP_MARKER = re.compile(r'\bSKIP\b')
+
+PASSED, FAILED, SKIPPED = "passed", "failed", "skipped"
+
+
+def _classify_run(result, result_json):
+    """Score one child invocation as PASSED, FAILED or SKIPPED.
+
+    A report from an earlier invocation must never mask a crash in the current
+    child process, so a non-zero exit is always a failure and a missing report
+    is always a failure -- but note the caller wipes every candidate artifact
+    directory before each attempt, so "missing" here really does mean this
+    invocation wrote nothing.
+    """
+    if result.returncode != 0:
+        return FAILED
+    if not result_json.exists():
+        return FAILED
+    try:
+        with open(result_json, 'r') as f:
+            test_result = json.load(f)
+    except Exception:
+        return FAILED
+
+    status = test_result.get("overall_status")
+    if status == "skip":
+        return SKIPPED
+    if status != "pass":
+        return FAILED
+
+    # Passing report -- but check whether it passed by declining to run.
+    for step in test_result.get("steps", []):
+        if _SKIP_MARKER.search(step.get("step") or ""):
+            return SKIPPED
+    return PASSED
+
+
+# Failure texts that a rerun cannot change: the test reached a definite verdict
+# about missing data or configuration rather than losing a race. Retrying these
+# costs a full second execution to arrive at the identical answer.
+_DETERMINISTIC_FAILURES = (
+    "is configured",          # "No selectable project customer is configured for ..."
+    "not configured",
+    "no sales product",
+    "geocoding failed",
+    "google route unsuccessful",
+)
+
+
+def _deterministic_failure_reason(result_json):
+    """Return a short reason when a rerun provably cannot change the outcome.
+
+    Deliberately conservative: a Playwright *timeout* is NOT treated as
+    deterministic, because a slow staging response really can flip on a second
+    attempt. Only failures where the test itself reached an explicit verdict
+    are excluded from retry. The bulk of the retry waste in the last run came
+    from tests that were genuinely broken -- fixing those, not suppressing
+    their retries, is what removes that cost.
+    """
+    try:
+        with open(result_json, 'r') as f:
+            test_result = json.load(f)
+    except Exception:
+        return None
+
+    for step in test_result.get("steps", []):
+        if step.get("status") != "fail":
+            continue
+        details = (step.get("details") or "").strip()
+        if not details:
+            continue
+        # A Playwright timeout may be transient -- let it retry.
+        if "Timeout" in details and "exceeded" in details:
+            continue
+        lowered = details.lower()
+        for phrase in _DETERMINISTIC_FAILURES:
+            if phrase in lowered:
+                return details.splitlines()[0][:90]
+        # An explicit assertion the test raised about observed state.
+        if details.startswith("Assertion") or "assert" in lowered[:40]:
+            return details.splitlines()[0][:90]
+    return None
+
+
+def _skip_reason(result_json):
+    """The SKIP step text, for reporting why a test declined to run."""
+    try:
+        with open(result_json, 'r') as f:
+            test_result = json.load(f)
+    except Exception:
+        return ""
+    for step in test_result.get("steps", []):
+        text = step.get("step") or ""
+        if _SKIP_MARKER.search(text):
+            return text
+    return test_result.get("skip_reason", "")
+
+
+def _eval_slug_node(node, consts):
+    """Best-effort static evaluation of a ``test_slug`` assignment.
+
+    Handles the two forms that appear in this suite:
+      * a plain literal   -- test_slug = "create_offer_dehum_set"
+      * an f-string built from module-level constants, optionally
+        ``.lower()``/``.upper()``-cased --
+            TENANT = "HAG"
+            test_slug = f"project_offering_hotwat_{TENANT.lower()}"
+
+    Returns the resolved string, or None when the expression depends on
+    anything we can't see without importing the module.
+    """
+    import ast
+
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+
+    if isinstance(node, ast.Name):
+        return consts.get(node.id)
+
+    # TENANT.lower() / TENANT.upper()
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        if node.func.attr in ("lower", "upper") and not node.args:
+            base = _eval_slug_node(node.func.value, consts)
+            if base is not None:
+                return base.lower() if node.func.attr == "lower" else base.upper()
+        return None
+
+    if isinstance(node, ast.JoinedStr):
+        parts = []
+        for piece in node.values:
+            if isinstance(piece, ast.Constant) and isinstance(piece.value, str):
+                parts.append(piece.value)
+            elif isinstance(piece, ast.FormattedValue):
+                resolved = _eval_slug_node(piece.value, consts)
+                if resolved is None:
+                    return None
+                parts.append(resolved)
+            else:
+                return None
+        return "".join(parts)
+
+    return None
+
+
+def _declared_slug(test_file):
+    """Statically resolve the ``test_slug`` a test writes its artifacts under.
+
+    Uses the AST rather than a regex: the previous literal-only regex silently
+    failed on ``test_slug = f"..."`` (13 project_offering tests) and on tests
+    that declare no slug at all because it lives in a shared runner module
+    (3 quotation_document_language tests). Both fell back to the filename stem,
+    which is *not* where those tests write -- so the runner could never find
+    their report and scored 14 passing tests as failures.
+    """
+    import ast
+
+    try:
+        tree = ast.parse(test_file.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError):
+        return None
+
+    consts = {}
+    slug_node = None
+    for stmt in tree.body:
+        if not isinstance(stmt, ast.Assign):
+            continue
+        for target in stmt.targets:
+            if not isinstance(target, ast.Name):
+                continue
+            if target.id == "test_slug":
+                slug_node = stmt.value
+            elif isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str):
+                consts[target.id] = stmt.value.value
+
+    if slug_node is None:
+        return None
+    return _eval_slug_node(slug_node, consts)
+
+
+def _candidate_result_jsons(test_file, artifacts_root):
+    """Every artifact path this test might plausibly write, best guess first.
+
+    The runner checks these in order and uses the first that exists. Ordering
+    matters: a test's *declared* slug always wins over a filename-derived
+    guess, so a stale directory left by an unrelated test can never be
+    mistaken for this run's report.
+    """
+    slugs = []
+
+    declared = _declared_slug(test_file)
+    if declared:
+        slugs.append(declared)
+
+    stem = test_file.stem
+    slugs.append(stem)
+    # Most tests drop the "test_" prefix for their artifact directory; tests
+    # whose slug is computed inside a shared runner module declare nothing
+    # locally, so this is the only way to find them statically.
+    if stem.startswith("test_"):
+        slugs.append(stem[len("test_"):])
+
+    seen = set()
+    out = []
+    for slug in slugs:
+        if slug in seen:
+            continue
+        seen.add(slug)
+        out.append(artifacts_root / slug / f"{slug}.json")
+    return out
+
+
+def _resolve_result_json(test_file, artifacts_root):
+    """Pick the artifact path for this test, preferring one that exists."""
+    candidates = _candidate_result_jsons(test_file, artifacts_root)
+    for path in candidates:
+        if path.exists():
+            return path
+    # Nothing on disk yet (first run, or the child died before writing).
+    # Return the best guess so the caller can report a missing report.
+    return candidates[0]
 
 
 def _run_child(cmd, cwd, env, stream_live):
@@ -140,12 +357,10 @@ def run_test_file(
             print(f"{Colors.FAIL}Test file not found: {test_path}{Colors.ENDC}")
         return {"passed": False, "retried": False, "output": None}
 
-    # Build command — use sys.executable on Windows
-    import platform
-    if platform.system() == "Windows":
-        cmd = [sys.executable, str(test_file)]
-    else:
-        cmd = ["python3", str(test_file)]
+    # Use the interpreter that launched the runner.  Calling a bare
+    # ``python3`` can silently fall back to the macOS system Python (3.9),
+    # while this suite requires the project's Python 3.12 environment.
+    cmd = [sys.executable, str(test_file)]
 
     if headless:
         cmd.append("--headless")
@@ -153,10 +368,13 @@ def run_test_file(
     if record_video:
         cmd.append("--record-video")
 
-    # Resolve artifact paths
-    test_slug = test_file.stem
-    artifact_dir = project_root / "docs" / "artifacts" / test_slug
-    result_json = artifact_dir / f"{test_file.stem}.json"
+    # Resolve artifact paths. A test may write under its declared ``test_slug``
+    # or under a filename-derived directory, so we track every candidate: we
+    # wipe them all before an attempt (no stale report can survive to mask a
+    # crash) and then look for whichever one the child actually wrote.
+    artifacts_root = project_root / "docs" / "artifacts"
+    candidate_jsons = _candidate_result_jsons(test_file, artifacts_root)
+    candidate_dirs = [p.parent for p in candidate_jsons]
 
     # Set environment variable to prevent __pycache__ creation
     import os
@@ -182,32 +400,57 @@ def run_test_file(
                 print(f"{Colors.BOLD}Running: {label}{Colors.ENDC}")
                 print(f"{'='*60}")
 
-        if is_retry and artifact_dir.exists():
-            # Wipe artifacts so the retry starts clean
-            shutil.rmtree(artifact_dir, ignore_errors=True)
+        # Wipe every directory this test might write to, so no report from an
+        # earlier attempt (or an earlier suite run) can be mistaken for this
+        # invocation's result.
+        for candidate_dir in candidate_dirs:
+            if candidate_dir.exists():
+                shutil.rmtree(candidate_dir, ignore_errors=True)
 
         attempt_start = datetime.now()
+        result_json = candidate_jsons[0]
         try:
             result = _run_child(cmd, project_root, env, stream_live=stream_live)
             last_output = result.stdout or ""
-            test_passed = _check_test_passed(result, result_json)
+            # Resolve *after* the run: we now know which candidate the child
+            # actually wrote, rather than having to guess from the filename.
+            result_json = _resolve_result_json(test_file, artifacts_root)
+            status = _classify_run(result, result_json)
         except Exception as e:
             with _PRINT_LOCK:
                 print(f"{Colors.FAIL}✗ {label}: ERROR - {e}{Colors.ENDC}")
-            test_passed = False
+            status = FAILED
             last_output = str(e)
 
-        if test_passed:
-            elapsed = (datetime.now() - attempt_start).total_seconds()
-            with _PRINT_LOCK:
-                if is_retry:
-                    print(f"{Colors.OKGREEN}✓ {label}: PASSED (on retry, {elapsed:.1f}s){Colors.ENDC}")
-                else:
-                    print(f"{Colors.OKGREEN}✓ {label}: PASSED ({elapsed:.1f}s){Colors.ENDC}")
-            return {"passed": True, "retried": is_retry, "output": None}
+        elapsed = (datetime.now() - attempt_start).total_seconds()
 
-        # Failed – if we still have retries left, log and continue
+        if status == PASSED:
+            with _PRINT_LOCK:
+                suffix = "on retry, " if is_retry else ""
+                print(f"{Colors.OKGREEN}✓ {label}: PASSED ({suffix}{elapsed:.1f}s){Colors.ENDC}")
+            return {"status": PASSED, "passed": True, "retried": is_retry, "output": None}
+
+        if status == SKIPPED:
+            # A skip is a deliberate verdict, not a flake -- retrying it just
+            # burns the same time to reach the same conclusion.
+            reason = _skip_reason(result_json)
+            with _PRINT_LOCK:
+                print(f"{Colors.WARNING}⊘ {label}: SKIPPED ({elapsed:.1f}s){Colors.ENDC}")
+                if reason:
+                    print(f"  {Colors.OKCYAN}{reason}{Colors.ENDC}")
+            return {"status": SKIPPED, "passed": True, "retried": is_retry,
+                    "output": None, "reason": reason}
+
+        # Failed – if we still have retries left, decide whether retrying is
+        # worth the time. Last run fired 41 retries and exactly one of them
+        # went green (2.4% yield), because most failures are deterministic.
         if attempt < max_attempts:
+            deterministic = _deterministic_failure_reason(result_json)
+            if deterministic:
+                with _PRINT_LOCK:
+                    print(f"{Colors.FAIL}✗ {label}: FAILED – not retrying "
+                          f"({deterministic}){Colors.ENDC}")
+                break
             with _PRINT_LOCK:
                 print(f"{Colors.WARNING}✗ {label}: FAILED – will retry automatically{Colors.ENDC}")
 
@@ -217,15 +460,20 @@ def run_test_file(
     #   sees why it failed near the per-worker progress line.
     # - In live mode (serial) the transcript already scrolled past; we
     #   return it so main() can re-print it in the end-of-suite summary.
+    # Only say "after retry" when one actually ran -- a deterministic failure
+    # breaks out of the loop on the first attempt.
+    did_retry = attempt > 1
+    qualifier = "after retry, " if did_retry else ""
     with _PRINT_LOCK:
         if capture_output and last_output:
             print(f"\n{'='*60}")
-            print(f"{Colors.FAIL}✗ {label}: FAILED (after retry, {elapsed:.1f}s){Colors.ENDC}")
+            print(f"{Colors.FAIL}✗ {label}: FAILED ({qualifier}{elapsed:.1f}s){Colors.ENDC}")
             print(f"{'='*60}")
             print(last_output, end="" if last_output.endswith("\n") else "\n")
         else:
-            print(f"{Colors.FAIL}✗ {label}: FAILED (after retry, {elapsed:.1f}s){Colors.ENDC}")
-    return {"passed": False, "retried": True, "output": last_output or None}
+            print(f"{Colors.FAIL}✗ {label}: FAILED ({qualifier}{elapsed:.1f}s){Colors.ENDC}")
+    return {"status": FAILED, "passed": False, "retried": did_retry,
+            "output": last_output or None}
 
 def main():
     parser = argparse.ArgumentParser(
@@ -275,9 +523,9 @@ Examples:
     parser.add_argument(
         "--workers",
         type=int,
-        default=4,
+        default=1,
         metavar="N",
-        help="Number of tests to run in parallel (default: 4, use 1 for serial). "
+        help="Number of tests to run in parallel (default: 1, serial). "
              "Each worker spawns its own browser, so headed mode will open N windows."
     )
     parser.add_argument(
@@ -318,6 +566,36 @@ Examples:
     workers = max(1, args.workers)
     # Don't spawn more workers than there are tests — saves on bookkeeping.
     workers = min(workers, len(tests))
+
+    if workers > 1:
+        # MEASURED 2026-07-19 on the full 305-test suite: --workers 4 produced a
+        # parallel efficiency of 0.91x (5.14h of test time in 5.65h of wall
+        # clock) — i.e. NO speedup at all — while breaking 6 tests that pass
+        # serially. Small batches do parallelise (the 7-test dehumidification
+        # suite hit 3.3x), so the ceiling is a shared bottleneck at scale,
+        # most likely staging serialising concurrent sessions.
+        #
+        # The correctness cost is real and reproducible: tests that select a
+        # kanban card positionally (`nth(count - 1)` — "the last card in the
+        # Offered column", ~24 files) pick up a sibling worker's project, and
+        # the two CRM comment tests read each other's comments off the same
+        # customer. Confirmed by re-running all 6 serially: every one passed.
+        #
+        # Until those tests select by their own project name, parallel mode
+        # buys nothing and costs correctness. Left available deliberately —
+        # it is the right tool once the tests are name-scoped.
+        print(
+            f"{Colors.WARNING}Warning: --workers {workers} is NOT currently safe for the "
+            f"full suite.{Colors.ENDC}\n"
+            f"  Measured speedup at 4 workers was 0.91x (no gain), and 6 tests that pass "
+            f"serially failed:\n"
+            f"    crm_customers_comments_set, project_active_functionality_set,\n"
+            f"    project_ready_functionality_set, offer_sur_to_sud_no_copy,\n"
+            f"    project_delivery_warmair_sur, project_offering_sales_set\n"
+            f"  Cause: positional kanban selection (nth(count-1)) and two CRM tests "
+            f"sharing one customer.\n"
+            f"  Use --workers 1 for a trustworthy run."
+        )
 
     # ── Language-pollution guard ────────────────────────────────────────────
     # A few tests switch the shared account's persisted preferredLanguage
@@ -371,8 +649,10 @@ Examples:
             )
             results.append({
                 "test": test_path,
+                "status": outcome.get("status"),
                 "passed": outcome["passed"],
                 "retried": outcome["retried"],
+                "reason": outcome.get("reason"),
                 "output": outcome.get("output"),
             })
     else:
@@ -399,8 +679,10 @@ Examples:
         results = [
             {
                 "test": test_path,
+                "status": results_by_path[test_path].get("status"),
                 "passed": results_by_path[test_path]["passed"],
                 "retried": results_by_path[test_path]["retried"],
+                "reason": results_by_path[test_path].get("reason"),
                 "output": results_by_path[test_path].get("output"),
             }
             for test_path in batch
@@ -416,8 +698,10 @@ Examples:
         )
         results.append({
             "test": test_path,
+            "status": outcome.get("status"),
             "passed": outcome["passed"],
             "retried": outcome["retried"],
+            "reason": outcome.get("reason"),
             "output": outcome.get("output"),
         })
         reset_language_to_en(headless=True)
@@ -425,10 +709,19 @@ Examples:
     end_time = datetime.now()
     duration = end_time - start_time
     
-    passed = sum(1 for r in results if r["passed"])
-    failed = len(results) - passed
+    # Skips are counted separately rather than folded into passes: a test that
+    # declined to run because a tenant lacks the data it needs is a coverage
+    # gap, and hiding it inside the green number makes that gap invisible.
+    def _status_of(r):
+        return r.get("status") or (PASSED if r["passed"] else FAILED)
+
+    skipped = sum(1 for r in results if _status_of(r) == SKIPPED)
+    passed = sum(1 for r in results if _status_of(r) == PASSED)
+    failed = sum(1 for r in results if _status_of(r) == FAILED)
     retried = sum(1 for r in results if r["retried"])
-    failed_names = [Path(r["test"]).name for r in results if not r["passed"]]
+    failed_names = [Path(r["test"]).name for r in results if _status_of(r) == FAILED]
+    skipped_entries = [(Path(r["test"]).name, r.get("reason") or "")
+                       for r in results if _status_of(r) == SKIPPED]
 
     # 1) Print failed-test transcripts FIRST so the suite summary stays the
     #    last thing on screen for big runs.
@@ -449,9 +742,12 @@ Examples:
     print(f"{'='*60}")
     for result in results:
         test_name = Path(result["test"]).name
-        if result["passed"] and result["retried"]:
+        state = _status_of(result)
+        if state == SKIPPED:
+            status = f"{Colors.WARNING}⊘ SKIPPED{Colors.ENDC}"
+        elif state == PASSED and result["retried"]:
             status = f"{Colors.OKGREEN}✓ PASSED (on retry){Colors.ENDC}"
-        elif result["passed"]:
+        elif state == PASSED:
             status = f"{Colors.OKGREEN}✓ PASSED{Colors.ENDC}"
         elif result["retried"]:
             status = f"{Colors.FAIL}✗ FAILED (after retry){Colors.ENDC}"
@@ -466,9 +762,20 @@ Examples:
         for name in failed_names:
             print(f"  {Colors.FAIL}✗{Colors.ENDC} {name}")
 
+    # 3b) Skips, with the reason each test gave — these are coverage gaps, so
+    #     they get their own section rather than being buried in the roster.
+    if skipped_entries:
+        print(f"\n{Colors.BOLD}{Colors.WARNING}Skipped tests ({skipped}):{Colors.ENDC}")
+        for name, reason in skipped_entries:
+            print(f"  {Colors.WARNING}⊘{Colors.ENDC} {name}")
+            if reason:
+                print(f"      {reason}")
+
     print(f"\n{Colors.BOLD}Total:{Colors.ENDC} {len(results)} tests")
     print(f"{Colors.OKGREEN}Passed:{Colors.ENDC} {passed}")
     print(f"{Colors.FAIL}Failed:{Colors.ENDC} {failed}")
+    if skipped:
+        print(f"{Colors.WARNING}Skipped:{Colors.ENDC} {skipped}")
     if retried:
         print(f"{Colors.WARNING}Retried:{Colors.ENDC} {retried}")
     print(f"{Colors.BOLD}Duration:{Colors.ENDC} {duration}")
@@ -476,12 +783,13 @@ Examples:
 
     # 4) Final single-line tally — guaranteed to be the last thing on
     #    screen even when the terminal scrollback is short.
+    skip_note = f", {skipped} skipped" if skipped else ""
     if failed == 0:
-        tally = (f"{Colors.OKGREEN}{Colors.BOLD}RESULT: {passed}/{len(results)} passed "
-                 f"in {duration}{Colors.ENDC}")
+        tally = (f"{Colors.OKGREEN}{Colors.BOLD}RESULT: {passed}/{len(results)} passed"
+                 f"{skip_note} in {duration}{Colors.ENDC}")
     else:
-        tally = (f"{Colors.FAIL}{Colors.BOLD}RESULT: {passed} passed, {failed} failed "
-                 f"({len(results)} total) in {duration}{Colors.ENDC}")
+        tally = (f"{Colors.FAIL}{Colors.BOLD}RESULT: {passed} passed, {failed} failed"
+                 f"{skip_note} ({len(results)} total) in {duration}{Colors.ENDC}")
     print(tally + "\n")
 
     # Write machine-readable summary for CI — strip the bulky output blobs
@@ -493,6 +801,7 @@ Examples:
         "total": len(results),
         "passed": passed,
         "failed": failed,
+        "skipped": skipped,
         "retried": retried,
         "duration": str(duration),
         "tests": [

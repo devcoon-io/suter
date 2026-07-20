@@ -24,6 +24,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import get_timestamp, convert_video_to_mp4
+from tests.invoicing._prep_flow_helpers import commit_preparation_if_present
 
 test_name = "Invoice Timesheet (SET)"
 test_description = "Logs in, selects SET tenant, creates a Warm Air project with one S 150 device, moves it through Ordered (assigns a physical S 150 device via drag and drop) > Ready > Active, then navigates to Time Sheet tab, adds a timesheet entry with project manager, billable status, reason, cost carrier, and price 999.99, signs the timesheet with canvas signatures, sends to customer, confirms the timesheet, navigates to Invoicing tab, verifies Service accumulated is not zero, generates an invoice, and verifies the billing Created Date widget with AbacusId appears"
@@ -101,12 +102,12 @@ def run_invoice_timesheet_test(headless=True, record_video=False, keep_video=Fal
 
     results = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1600,1000"])
+        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1920,1080"])
 
         # Headless Chromium defaults to an 800x600 window, which cramps the layout
         # and clips right-hand action buttons / dialogs off-screen. Use an explicit
         # wide viewport when headless; keep no_viewport for a real maximized window.
-        context_options = {"viewport": {"width": 1600, "height": 1000}} if headless else {"no_viewport": True}
+        context_options = {"viewport": {"width": 1920, "height": 1080}} if headless else {"no_viewport": True}
         if record_video and not headless:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
@@ -679,16 +680,10 @@ def run_invoice_timesheet_test(headless=True, record_video=False, keep_video=Fal
                 all_button.first.click()
                 page.wait_for_timeout(3000)
 
-            ready_items = ready_column.locator('div.kanbanBoard-block-wrap-content.ng-star-inserted')
-            ready_items.first.wait_for(state="visible", timeout=10000)
-            page.wait_for_timeout(1000)
-
-            count = ready_items.count()
-            if count == 0:
-                raise RuntimeError("No items found in Ready column")
-
-            last_item = ready_items.nth(count - 1)
-            title_link = last_item.locator('b.titleTextFont')
+            # Select OUR project by name — kanban columns are NOT ordered newest-last,
+            # so nth(count-1) grabbed a pre-existing project and invoiced the wrong one.
+            title_link = ready_column.locator(f'b.titleTextFont:has-text("{project_name_global}")').first
+            title_link.wait_for(state="visible", timeout=15000)
             title_link.scroll_into_view_if_needed()
             page.wait_for_timeout(500)
             title_link.click()
@@ -753,16 +748,9 @@ def run_invoice_timesheet_test(headless=True, record_video=False, keep_video=Fal
                 all_button.first.click()
                 page.wait_for_timeout(3000)
 
-            active_items = active_column.locator('div.kanbanBoard-block-wrap-content.ng-star-inserted')
-            active_items.first.wait_for(state="visible", timeout=10000)
-            page.wait_for_timeout(1000)
-
-            count = active_items.count()
-            if count == 0:
-                raise RuntimeError("No items found in Active column")
-
-            last_item = active_items.nth(count - 1)
-            title_link = last_item.locator('b.titleTextFont')
+            # Select OUR project by name (columns are not ordered newest-last).
+            title_link = active_column.locator(f'b.titleTextFont:has-text("{project_name_global}")').first
+            title_link.wait_for(state="visible", timeout=15000)
             title_link.scroll_into_view_if_needed()
             page.wait_for_timeout(500)
             title_link.click()
@@ -830,12 +818,14 @@ def run_invoice_timesheet_test(headless=True, record_video=False, keep_video=Fal
             write_results(results, test_metadata)
             raise
 
-        # Select Billable from the billable dropdown (currently shows "Not Billable")
+        # Ensure the entry is billable. The "Billable Actions" dropdown now defaults to
+        # "Billable" on some projects, so only switch it when it currently shows
+        # "Not Billable" (the old hard-required selector timed out on the new default).
         def select_billable():
-            # Find the dropdown that currently shows "Not Billable" and change it to "Billable"
-            billable_dropdown = page.locator('mat-select:has(span:has-text("Not Billable"))').first
-            billable_dropdown.wait_for(state="visible", timeout=5000)
-            billable_dropdown.click()
+            billable_dropdown = page.locator('mat-select:has(span:has-text("Not Billable"))')
+            if billable_dropdown.count() == 0:
+                return  # already Billable by default
+            billable_dropdown.first.click()
             page.wait_for_timeout(1000)
             billable_option = page.locator('mat-option:has-text("Billable")').first
             billable_option.wait_for(state="visible", timeout=5000)
@@ -1172,6 +1162,11 @@ def run_invoice_timesheet_test(headless=True, record_video=False, keep_video=Fal
         # (unavailable on staging); click best-effort so the flow reaches the invoice
         # widget when it IS available, without failing the run when it isn't.
         def click_invoice_button():
+            # Billing is fixed, so the invoice button is gated behind the 1st-invoice
+            # "Preparation" step. Commit preparation first (no-op if not applicable) to
+            # release the gate; otherwise the invoice click below would hit a disabled
+            # button and silently no-op.
+            commit_preparation_if_present(page)
             try:
                 invoice_button = page.locator('button[mat-raised-button][color="primary"]:has-text("invoice")').first
                 invoice_button.wait_for(state="visible", timeout=5000)

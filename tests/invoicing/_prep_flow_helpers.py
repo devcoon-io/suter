@@ -1,0 +1,547 @@
+"""Reusable A-to-B project flow for the Invoicing Preparation test.
+
+`build_active_project_with_timesheet(page, step)` creates a fresh Warm-Air S 150
+project, drives it Ordered -> Ready -> Active (assigning a physical S 150 device via
+drag-and-drop), then adds a billable Time Sheet entry and signs + confirms it — leaving
+the project at its 1st-invoice state with accumulated Service. Returns the project name.
+
+The selectors here are copied from the proven `test_invoice_timesheet_set.py` flow. The
+caller passes a `step(name, status, page=None, details=None)` callback used to record
+milestone progress (and screenshots).
+"""
+
+import time
+from datetime import datetime, UTC
+
+
+def retry_step(func, max_attempts=3, wait_seconds=6):
+    last_error = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return func()
+        except Exception as exc:  # noqa: BLE001
+            last_error = exc
+            if attempt < max_attempts:
+                time.sleep(wait_seconds)
+            continue
+    raise last_error
+
+
+def commit_preparation_if_present(page):
+    """On the Invoicing → Billing view, release the 1st-invoice Preparation gate.
+
+    Since the billing backend was fixed, the `invoice` button is DISABLED on a project's
+    first invoice until "Preparation" is committed. This helper clicks Preparation (if it
+    is present and enabled) and confirms the "Are you sure?" warning, unlocking `invoice`.
+
+    It is a safe no-op when Preparation is absent (e.g. not a 1st invoice / not an
+    Akonto-or-final status), so existing invoicing tests can call it unconditionally
+    before their invoice click. Returns True only if a preparation was actually committed.
+    """
+    prep = page.locator(
+        'button:has-text("Preparation"), button:has-text("Vorbereitung"), button:has-text("Préparation")'
+    ).first
+    try:
+        if prep.count() and prep.is_visible() and prep.is_enabled():
+            prep.scroll_into_view_if_needed()
+            page.wait_for_timeout(300)
+            prep.click()
+            page.wait_for_timeout(1500)
+            ok = page.locator('button:has-text("Ok"), button:has-text("ok"), button:has-text("Yes")').first
+            ok.wait_for(state="visible", timeout=5000)
+            ok.click()
+            page.wait_for_timeout(3000)
+            return True
+    except Exception:  # noqa: BLE001
+        pass
+    return False
+
+
+def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", work_hours=None,
+                                        application="Warm Air", assign_device=True):
+    """Create + drive a project to Active with a signed, confirmed billable timesheet.
+
+    ``work_hours`` (optional): a ``(from, till)`` tuple like ``("08:00", "12:00")``. When set,
+    the timesheet entry logs real working hours (fromTime/toTime) so the entry carries a non-zero
+    Work time — used by the Services-invoicing "working hours" test. Default None keeps the
+    original price-only entry (existing callers unaffected).
+
+    ``application``: the create-form Application (costUnitAbacus) — "Warm Air" (WL), "Dehumidification"
+    (EN), "Hot Water" (HW), "Cooling", etc. Default "Warm Air".
+    ``assign_device``: when True (default, Warm-Air S 150 flow) assign a physical device at create +
+    via drag-drop on the Devices tab. Set False for products whose create form has no S 150
+    sub-template (e.g. Dehumidification) — the device steps are skipped and billing comes from the
+    timesheet. NOTE: whether a given product reaches Active without a device is product-specific and
+    must be validated on a live daytime run (the nightly Offered->Ordered cron blocks it otherwise).
+
+    Returns the generated project name. Raises on hard failure (the caller records it).
+    """
+    # ── Navigate to Projects > Proposal ────────────────────────────
+    def click_projects_menu():
+        page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+        page.wait_for_timeout(1000)
+    retry_step(click_projects_menu)
+
+    def click_proposal_tab():
+        page.locator('ul.nav.navbar-nav li a:has-text("Proposal")').first.click()
+        page.wait_for_timeout(2000)
+    retry_step(click_proposal_tab)
+
+    # ── Create project with S 150 ─────────────────────────────────
+    def select_application():
+        page.locator('mat-select[formcontrolname="costUnitAbacus"]').first.click()
+        page.wait_for_timeout(1500)
+        opt = page.locator(f'mat-option:has-text("{application}")').first
+        opt.wait_for(state="visible", timeout=5000)
+        opt.click()
+        page.wait_for_timeout(1000)
+    retry_step(select_application)
+
+    def select_lead_source():
+        # Dismiss a lingering CDK overlay / expand the collapsed proposal sidenav
+        # (heating products collapse it) before interacting with leadSource.
+        try:
+            if page.locator('.cdk-overlay-backdrop').count() > 0:
+                page.keyboard.press("Escape"); page.wait_for_timeout(600)
+        except Exception:
+            pass
+        try:
+            toggle = page.locator('button:has(mat-icon:text-is("keyboard_arrow_right"))').first
+            if toggle.is_visible(timeout=1500):
+                toggle.click(); page.wait_for_timeout(1000)
+        except Exception:
+            pass
+        ls = page.locator('mat-select[formcontrolname="leadSource"]').first
+        ls.wait_for(state="visible", timeout=10000)
+        ls.click(); page.wait_for_timeout(1500)
+        opt = page.locator('mat-option').first
+        opt.wait_for(state="visible", timeout=5000)
+        opt.click(); page.wait_for_timeout(1000)
+    retry_step(select_lead_source)
+
+    def assign_equipment_s150():
+        page.evaluate("window.scrollTo(0, 0)"); page.wait_for_timeout(1000)
+        name_input = page.locator('input[formcontrolname="name"][type="text"]').first
+        name_input.wait_for(state="visible", timeout=5000)
+        name_input.fill("S 150"); page.wait_for_timeout(500)
+        sub = page.locator('mat-select[formcontrolname="subTemplate"]').first
+        sub.wait_for(state="visible", timeout=5000)
+        sub.click(); page.wait_for_timeout(1000)
+        opt = page.locator('mat-option:has-text("S 150")').first
+        opt.wait_for(state="visible", timeout=5000)
+        opt.click(); page.wait_for_timeout(1000)
+        today_formatted = datetime.now().strftime("%d.%m.%Y")
+        sd = page.locator('input[formcontrolname="startMomentDate"]').first
+        sd.wait_for(state="visible", timeout=5000)
+        sd.click(click_count=3); page.wait_for_timeout(300)
+        sd.fill(today_formatted); page.wait_for_timeout(500)
+    if assign_device:
+        retry_step(assign_equipment_s150)
+
+    project_name = {"v": None}
+
+    def fill_project_form():
+        page.locator('input[formcontrolname="postcode"]').first.fill("5242"); page.wait_for_timeout(500)
+        page.locator('input[formcontrolname="town"]').first.fill("Lupfig"); page.wait_for_timeout(500)
+        timestamp = datetime.now(UTC).strftime("%d_%m_%Y_%H_%M_%S")
+        project_name["v"] = f"{project_prefix}_{timestamp}"
+        page.locator('input[formcontrolname="subName"]').first.fill(project_name["v"]); page.wait_for_timeout(500)
+        page.locator('input[formcontrolname="street"]').first.fill("Industriestrasse"); page.wait_for_timeout(500)
+        page.locator('input[formcontrolname="nr"]').first.fill("33"); page.wait_for_timeout(1000)
+        try:
+            ok = page.locator('button:has-text("ok")').first
+            if ok.is_visible(timeout=2000):
+                ok.click(); page.wait_for_timeout(1000)
+        except Exception:
+            pass
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)"); page.wait_for_timeout(1000)
+    retry_step(fill_project_form)
+
+    def click_next_button():
+        nb = page.locator('button[mat-flat-button]:has-text("next")').first
+        nb.wait_for(state="visible", timeout=10000)
+        nb.click(); page.wait_for_timeout(2000)
+        try:
+            ok = page.locator('button:has-text("Ok")').first
+            if ok.is_visible(timeout=3000):
+                ok.click(); page.wait_for_timeout(1000)
+        except Exception:
+            pass
+    retry_step(click_next_button)
+
+    def scroll_and_click_next_step2():
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)"); page.wait_for_timeout(1500)
+        nb = page.locator('button[mat-flat-button][color="primary"]:has-text("next")').last
+        nb.wait_for(state="visible", timeout=10000)
+        nb.click(); page.wait_for_timeout(2000)
+    retry_step(scroll_and_click_next_step2)
+
+    def select_customer():
+        page.evaluate("window.scrollTo(0, 0)"); page.wait_for_timeout(1000)
+        ci = page.locator('input[aria-label="Project customer"]:visible').first
+        ci.scroll_into_view_if_needed(); page.wait_for_timeout(1000)
+        ci.click(); page.wait_for_timeout(2000)
+        opt = page.locator('mat-option').first
+        opt.wait_for(state="visible", timeout=5000)
+        opt.click(); page.wait_for_timeout(1000)
+    retry_step(select_customer)
+
+    def click_create_button():
+        cb = page.locator('button[mat-flat-button]:has-text("create")').first
+        cb.wait_for(state="visible", timeout=10000)
+        cb.click(); page.wait_for_timeout(2000)
+    retry_step(click_create_button)
+
+    def wait_for_offer_number():
+        page.locator('h3:has-text("Offer Nr.:")').first.wait_for(state="visible", timeout=30000)
+        page.wait_for_timeout(2000)
+    retry_step(wait_for_offer_number)
+    step(f"Created project {project_name['v']}", "pass", page)
+
+    # ── Move to Ordered ────────────────────────────────────────────
+    def click_overview_tab():
+        ot = page.locator('a[mat-tab-link]:has-text("Overview")').first
+        ot.wait_for(state="visible", timeout=10000)
+        ot.click(); page.wait_for_timeout(2000)
+    retry_step(click_overview_tab)
+
+    # An invoice issuer is required before a new project can leave Offered.
+    # Existing-project flows often hide this prerequisite because their setup
+    # has already been completed; the self-contained invoice flow must supply it.
+    def set_invoice_issuer():
+        edit = page.locator('button:has(mat-icon:has-text("edit"))').first
+        edit.wait_for(state="visible", timeout=10000)
+        edit.click(); page.wait_for_timeout(2000)
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        issuer = page.locator('input[aria-label="Project invoice issuer"]').first
+        issuer.wait_for(state="visible", timeout=10000)
+        issuer.click(); page.wait_for_timeout(1000)
+        option = page.locator('mat-option').first
+        option.wait_for(state="visible", timeout=5000)
+        option.click(); page.wait_for_timeout(500)
+        save = page.locator('button[mat-flat-button]:has-text("save")').first
+        save.wait_for(state="visible", timeout=10000)
+        save.click(); page.wait_for_timeout(2000)
+    retry_step(set_invoice_issuer)
+
+    def click_ordered_button():
+        ob = page.locator('button[mat-raised-button]:has-text("Ordered")').first
+        ob.wait_for(state="visible", timeout=10000)
+        ob.click(); page.wait_for_timeout(2000)
+    retry_step(click_ordered_button)
+
+    def confirm_ordered():
+        page.wait_for_timeout(1000)
+        cbs = page.locator('mat-pseudo-checkbox')
+        for i in range(cbs.count()):
+            try:
+                cb = cbs.nth(i)
+                if cb.is_visible() and 'mat-pseudo-checkbox-checked' not in (cb.get_attribute('class') or ''):
+                    cb.click(); page.wait_for_timeout(300)
+            except Exception:
+                pass
+        page.wait_for_timeout(1000)
+        btn = page.locator('button[mat-flat-button]:has-text("Ordered")').first
+        btn.wait_for(state="visible", timeout=5000)
+        btn.click(); page.wait_for_timeout(3000)
+    retry_step(confirm_ordered)
+
+    # ── Find Ordered project + assign device ───────────────────────
+    def find_and_click_ordered_project():
+        page.wait_for_timeout(1500)
+        # confirm_ordered can leave us on the project detail (not the board), so
+        # explicitly open the Projects board before looking for the card — matches
+        # the Ready/Active steps and fixes an intermittent "card not found" timeout.
+        page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+        page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=20000)
+        page.wait_for_timeout(1200)
+        # Reveal every column's cards ("All" filter) — the project just moved to Ordered.
+        for ab in page.locator('button:has-text("All"), button:has-text("all")').all():
+            try:
+                ab.click(); page.wait_for_timeout(150)
+            except Exception:
+                pass
+        page.wait_for_timeout(800)
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)"); page.wait_for_timeout(1000)
+        # Prefer the kanban card title element; fall back to any link with the name.
+        link = page.locator(f'b.titleTextFont:has-text("{project_name["v"]}"), a:has-text("{project_name["v"]}")').first
+        link.wait_for(state="visible", timeout=15000)
+        link.scroll_into_view_if_needed(); page.wait_for_timeout(300)
+        link.click(); page.wait_for_timeout(3000)
+        if "(Ordered)" not in page.locator("body").inner_text():
+            raise RuntimeError(
+                f"Project {project_name['v']} did not move to Ordered after its Ordered checklist was completed."
+            )
+    retry_step(find_and_click_ordered_project)
+
+    def click_edit_button():
+        eb = page.locator('button:has(mat-icon:has-text("edit"))').first
+        eb.wait_for(state="visible", timeout=10000)
+        eb.scroll_into_view_if_needed(); page.wait_for_timeout(500)
+        eb.click(); page.wait_for_timeout(3000)
+        page.locator('a[mat-tab-link]:has-text("Devices")').first.wait_for(state="visible", timeout=10000)
+    if assign_device:
+        retry_step(click_edit_button)
+
+    def click_devices_tab():
+        dt = page.locator('a[mat-tab-link]:has-text("Devices")').first
+        dt.wait_for(state="visible", timeout=5000)
+        dt.click(); page.wait_for_timeout(2000)
+    if assign_device:
+        retry_step(click_devices_tab)
+
+    def drag_device_to_project():
+        page.wait_for_timeout(2000)
+        first_device = page.locator('ul.devices-list li.device_drag').first
+        first_device.wait_for(state="visible", timeout=10000)
+        target = page.locator(f'span.event-name:has-text("{project_name["v"]}")').first
+        target.wait_for(state="visible", timeout=10000)
+        first_device.drag_to(target); page.wait_for_timeout(2000)
+    if assign_device:
+        retry_step(drag_device_to_project)
+
+    def select_s150_and_drag():
+        dd = page.locator('mat-form-field.pr-20 mat-select').first
+        dd.wait_for(state="visible", timeout=5000)
+        dd.click(); page.wait_for_timeout(1000)
+        opt = page.locator('mat-option span.mat-option-text:has-text("S 150")').first
+        opt.wait_for(state="visible", timeout=5000)
+        opt.click(); page.wait_for_timeout(1500)
+        first_device = page.locator('ul.devices-list li.device_drag').first
+        first_device.wait_for(state="visible", timeout=10000)
+        nodes = page.locator('mat-tree.gantt-chart-row mat-tree-node')
+        count = nodes.count(); slot = None
+        for i in range(count):
+            node = nodes.nth(i)
+            if node.get_attribute('aria-level') == '2':
+                name_span = node.locator('span.event-name')
+                if name_span.is_visible() and 'S 150' in name_span.inner_text():
+                    if i + 1 < count and nodes.nth(i + 1).get_attribute('aria-level') == '3':
+                        slot = nodes.nth(i + 1).locator('.event-period').first
+                        break
+        if slot:
+            first_device.drag_to(slot)
+        page.wait_for_timeout(2000)
+        try:
+            ok = page.locator('button:has-text("Ok")').first
+            if ok.is_visible(timeout=3000):
+                ok.click(); page.wait_for_timeout(1500)
+        except Exception:
+            pass
+    if assign_device:
+        retry_step(select_s150_and_drag)
+
+    def click_save_after_devices():
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)"); page.wait_for_timeout(1000)
+        sb = page.locator('button[mat-flat-button]:has-text("save")').first
+        sb.wait_for(state="visible", timeout=10000)
+        sb.click(); page.wait_for_timeout(2000)
+        try:
+            ok = page.locator('button[mat-flat-button]:has-text("ok")').first
+            if ok.is_visible(timeout=3000):
+                ok.click(); page.wait_for_timeout(1500)
+        except Exception:
+            pass
+    if assign_device:
+        retry_step(click_save_after_devices)
+        step("Assigned physical S 150 device (Ordered)", "pass", page)
+    else:
+        step("Skipped device assignment (product without S 150 sub-template)", "pass", page)
+
+    # ── Move to Ready ──────────────────────────────────────────────
+    def click_ready_button():
+        rb = page.locator('button[mat-raised-button]:has-text("Ready")').first
+        rb.wait_for(state="visible", timeout=10000)
+        rb.click(); page.wait_for_timeout(2000)
+    retry_step(click_ready_button)
+
+    def complete_ready_checklist():
+        cbs = page.locator('mat-list-option:not(.mat-list-item-disabled)')
+        for i in range(cbs.count()):
+            cb = cbs.nth(i)
+            if cb.get_attribute("aria-selected") == "false":
+                cb.click(); page.wait_for_timeout(300)
+        page.wait_for_timeout(1000)
+        btn = page.locator('button[mat-flat-button][color="primary"]:has-text("Ready")').first
+        btn.wait_for(state="visible", timeout=5000)
+        btn.click(); page.wait_for_timeout(2000)
+    retry_step(complete_ready_checklist)
+
+    def click_ready_project():
+        page.wait_for_timeout(3000); page.reload(); page.wait_for_timeout(3000)
+        col = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Ready"))')
+        col.wait_for(state="visible", timeout=15000)
+        ab = col.locator('button:has-text("All")')
+        if ab.count() > 0:
+            ab.first.click(); page.wait_for_timeout(3000)
+        # Select OUR project by name (columns are not ordered newest-last).
+        link = col.locator(f'b.titleTextFont:has-text("{project_name["v"]}")').first
+        link.wait_for(state="visible", timeout=15000)
+        link.scroll_into_view_if_needed(); page.wait_for_timeout(500)
+        link.click(); page.wait_for_timeout(2000)
+    retry_step(click_ready_project)
+    step("Project moved to Ready", "pass", page)
+
+    # ── Move to Active ─────────────────────────────────────────────
+    def click_active_button():
+        ab = page.locator('button[mat-raised-button][color="primary"]:has-text("Active")').first
+        ab.wait_for(state="visible", timeout=5000)
+        ab.click(); page.wait_for_timeout(2000)
+    retry_step(click_active_button)
+
+    def complete_active_checklist():
+        cbs = page.locator('mat-list-option:not(.mat-list-item-disabled)')
+        if cbs.count() > 0:
+            for i in range(cbs.count()):
+                cb = cbs.nth(i)
+                if cb.get_attribute("aria-selected") == "false":
+                    cb.click(); page.wait_for_timeout(300)
+            page.wait_for_timeout(1000)
+        btn = page.locator('button[mat-flat-button][color="primary"]:has-text("Active")').first
+        btn.wait_for(state="visible", timeout=5000)
+        btn.click(); page.wait_for_timeout(2000)
+    retry_step(complete_active_checklist)
+
+    def verify_active_state():
+        page.wait_for_timeout(3000); page.reload(); page.wait_for_timeout(3000)
+        col = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Active"))')
+        col.wait_for(state="visible", timeout=15000)
+        ab = col.locator('button:has-text("All")')
+        if ab.count() > 0:
+            ab.first.click(); page.wait_for_timeout(3000)
+        # Select OUR project by name (columns are not ordered newest-last).
+        link = col.locator(f'b.titleTextFont:has-text("{project_name["v"]}")').first
+        link.wait_for(state="visible", timeout=15000)
+        link.scroll_into_view_if_needed(); page.wait_for_timeout(500)
+        link.click(); page.wait_for_timeout(2000)
+    retry_step(verify_active_state)
+    step("Project reached Active", "pass", page)
+
+    # ── Time Sheet: add billable entry ─────────────────────────────
+    def click_time_sheet_tab():
+        t = page.locator('a[mat-tab-link]:has-text("Time Sheet")').first
+        t.wait_for(state="visible", timeout=10000)
+        t.click(); page.wait_for_timeout(2000)
+    retry_step(click_time_sheet_tab)
+
+    def click_add_timesheet_entry():
+        a = page.locator('mat-icon:has-text("add")').first
+        a.wait_for(state="visible", timeout=5000)
+        a.click(); page.wait_for_timeout(2000)
+    retry_step(click_add_timesheet_entry)
+
+    def select_project_manager():
+        d = page.locator('mat-select[formcontrolname="employees"]').first
+        d.wait_for(state="visible", timeout=5000)
+        d.click(); page.wait_for_timeout(1000)
+        page.locator('mat-option').first.click(); page.wait_for_timeout(500)
+        page.keyboard.press("Escape"); page.wait_for_timeout(500)
+    retry_step(select_project_manager)
+
+    def select_billable():
+        # Some projects default the "Billable Actions" dropdown to "Billable" already;
+        # only switch it when it currently shows "Not Billable".
+        d = page.locator('mat-select:has(span:has-text("Not Billable"))')
+        if d.count() == 0:
+            return
+        d.first.click(); page.wait_for_timeout(1000)
+        page.locator('mat-option:has-text("Billable")').first.click(); page.wait_for_timeout(1000)
+    retry_step(select_billable)
+
+    def set_work_hours():
+        # Log real working hours so the entry carries a non-zero Work time (fromTime/toTime
+        # auto-computes workTime). Only when a caller asked for it.
+        if not work_hours:
+            return
+        frm, till = work_hours
+        for fc, val in (("fromTime", frm), ("toTime", till)):
+            inp = page.locator(f'input[formcontrolname="{fc}"]:visible').first
+            if inp.count():
+                inp.click(click_count=3); page.wait_for_timeout(200)
+                inp.fill(val); page.wait_for_timeout(300)
+                page.keyboard.press("Tab"); page.wait_for_timeout(400)
+    retry_step(set_work_hours)
+
+    def select_reason():
+        d = page.locator('mat-select[formcontrolname="reason"]').first
+        d.wait_for(state="visible", timeout=5000)
+        d.click(); page.wait_for_timeout(1000)
+        page.locator('mat-option').first.click(); page.wait_for_timeout(1000)
+    retry_step(select_reason)
+
+    def select_cost_carrier():
+        es = page.locator('mat-select.mat-select-empty:visible')
+        es.first.wait_for(state="visible", timeout=5000)
+        es.first.click(); page.wait_for_timeout(1000)
+        page.locator('mat-option').first.click(); page.wait_for_timeout(1000)
+    retry_step(select_cost_carrier)
+
+    def enter_price():
+        p = page.locator('input[formcontrolname="price"]').first
+        p.wait_for(state="visible", timeout=5000)
+        p.click(click_count=3); page.wait_for_timeout(300)
+        p.fill("999.99"); page.wait_for_timeout(500)
+    retry_step(enter_price)
+
+    def click_save_timesheet():
+        sb = page.locator('button[mat-flat-button][color="primary"]:has-text("save")').first
+        sb.wait_for(state="visible", timeout=5000)
+        sb.click(); page.wait_for_timeout(2000)
+    retry_step(click_save_timesheet)
+    step("Added billable Time Sheet entry (999.99)", "pass", page)
+
+    # ── Sign the timesheet ─────────────────────────────────────────
+    def click_edit_for_signature():
+        e = page.locator('mat-icon:has-text("edit")').first
+        e.wait_for(state="visible", timeout=5000)
+        e.click(); page.wait_for_timeout(2000)
+    retry_step(click_edit_for_signature)
+
+    def click_next_signature():
+        n = page.locator('button:has-text("next")').first
+        n.wait_for(state="visible", timeout=5000)
+        n.click(); page.wait_for_timeout(2000)
+    retry_step(click_next_signature)
+
+    def click_ok_after_signatures():
+        ok = page.locator('button[mat-flat-button][color="primary"]:has-text("ok")').first
+        ok.wait_for(state="visible", timeout=5000)
+        ok.click(); page.wait_for_timeout(3000)
+    retry_step(click_ok_after_signatures)
+
+    def wait_for_documents_popup():
+        page.locator('span:has-text("Documents")').first.wait_for(state="visible", timeout=15000)
+        page.wait_for_timeout(1000)
+    retry_step(wait_for_documents_popup)
+
+    def click_send_to_customer():
+        s = page.locator('button:has-text("Send to customer")').first
+        s.wait_for(state="visible", timeout=5000)
+        s.click(); page.wait_for_timeout(2000)
+    retry_step(click_send_to_customer)
+
+    def close_documents_popup():
+        c = page.locator('mat-icon:has-text("close")').first
+        c.wait_for(state="visible", timeout=5000)
+        c.click(); page.wait_for_timeout(2000)
+    retry_step(close_documents_popup)
+
+    # ── Confirm the timesheet (approve) ────────────────────────────
+    def navigate_to_timesheet_page():
+        t = page.locator('a:has-text("Time Sheet")').first
+        t.wait_for(state="visible", timeout=5000)
+        t.click(); page.wait_for_timeout(3000)
+    retry_step(navigate_to_timesheet_page)
+
+    def click_confirm_timesheet():
+        c = page.locator('button[mat-flat-button][color="primary"]:has-text("confirm")').first
+        c.wait_for(state="visible", timeout=5000)
+        c.click(); page.wait_for_timeout(3000)
+    retry_step(click_confirm_timesheet)
+
+    def navigate_back_to_project():
+        page.go_back(); page.wait_for_timeout(3000)
+    retry_step(navigate_back_to_project)
+    step("Signed + confirmed (approved) the timesheet", "pass", page)
+
+    return project_name["v"]

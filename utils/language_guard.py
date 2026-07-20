@@ -15,6 +15,7 @@ Use this module from a runner to make parallel runs deterministic:
     language, so the runner can schedule those SERIALLY / LAST and reset after.
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -22,6 +23,39 @@ _MARKERS = (
     "set_language_to_de", "set_language_to_fr",
     'mat-option:has-text("DE")', 'mat-option:has-text("FR")',
 )
+
+# Any test that *writes* the account's persisted language must be quarantined,
+# however it phrases the selection. Matching only the literal selectors above
+# missed test_quotation_language_multilingual_set.py, which flips the profile to
+# German via ``qa2_change_profile(PROFILE_LANG["de"])`` — an f-string-built
+# option label that no literal marker can catch. Under parallel workers that one
+# test would flip the shared account to German mid-run and break every
+# concurrent test's English selectors.
+#
+# We look for a mutation of preferredLanguage rather than a specific selector:
+# reading the dropdown is harmless, clicking Update after changing it is not.
+_LANGUAGE_FIELD = "preferredLanguage"
+_MUTATION_HINTS = (
+    "PROFILE_LANG",
+    "open_select_and_pick",
+    'mat-option:has-text(',
+)
+
+
+def _mutates_account_language(src: str) -> bool:
+    """True when the source both touches preferredLanguage and selects a value.
+
+    Tests that only *read* the dropdown, or that only ever set it back to EN
+    (the baseline every other test expects), are safe to run in parallel.
+    """
+    if _LANGUAGE_FIELD not in src:
+        return False
+    if not any(hint in src for hint in _MUTATION_HINTS):
+        return False
+    # Selecting EN is the baseline restore — harmless concurrently. Only
+    # quarantine when a non-EN target appears somewhere in the file.
+    non_en = re.search(r'["\'](DE|FR|Deutsch|Fran[cç]ais|German|French)["\']', src)
+    return bool(non_en)
 
 
 def is_language_changing(test_path) -> bool:
@@ -33,7 +67,9 @@ def is_language_changing(test_path) -> bool:
         src = p.read_text()
     except Exception:
         return False
-    return any(m in src for m in _MARKERS)
+    if any(m in src for m in _MARKERS):
+        return True
+    return _mutates_account_language(src)
 
 
 def reset_language_to_en(headless: bool = True) -> str:
@@ -48,7 +84,7 @@ def reset_language_to_en(headless: bool = True) -> str:
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless, args=["--start-maximized"])
-        ctx = browser.new_context(no_viewport=True)
+        ctx = browser.new_context(viewport={"width": 1920, "height": 1080})
         page = ctx.new_page()
         try:
             page.goto(LOGIN_URL, wait_until="domcontentloaded", timeout=15000)

@@ -44,8 +44,11 @@ ARTIFACT_DIR = Path("docs") / "artifacts" / test_slug
 SCREENSHOT_DIR = ARTIFACT_DIR / "screenshots"
 RESULTS_PATH = ARTIFACT_DIR / f"{test_slug}.json"
 
-# Language labels as shown in the offerLanguage (quotation) dropdown
-LANG = {"de": "Deutsch", "fr": "Français", "en": "English"}
+# Language labels as shown in the offerLanguage (quotation) dropdown.
+# NOTE: the option names now LOCALIZE to the profile UI language (bug #3 fixed). These
+# tests run under an EN profile, where the dropdown reads German / French / English
+# (previously the native Deutsch / Français / English).
+LANG = {"de": "German", "fr": "French", "en": "English"}
 # The PROFILE language dropdown uses short codes (DE / FR / EN) — distinct from the
 # quotation dropdown's full names; this difference itself is worth noting.
 PROFILE_LANG = {"de": "DE", "fr": "FR", "en": "EN"}
@@ -208,8 +211,8 @@ def run(headless=True, record_video=False, keep_video=False):
     video_filename = None
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1600,1000"])
-        ctx_opts = {"viewport": {"width": 1600, "height": 1000}} if headless else {"no_viewport": True}
+        browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1920,1080"])
+        ctx_opts = {"viewport": {"width": 1920, "height": 1080}} if headless else {"no_viewport": True}
         if record_video and not headless:
             vdir = ARTIFACT_DIR / "videos"
             vdir.mkdir(parents=True, exist_ok=True)
