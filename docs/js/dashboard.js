@@ -36,6 +36,15 @@ async function init() {
     '</div>';
 
   try {
+    // The hosted site intentionally ships no per-test artifacts: they embed
+    // customer names and personal email addresses, and this repo is public.
+    // Say so plainly instead of rendering an empty board that reads as
+    // "nothing was tested".
+    const probe = await fetch('artifacts-index.json').then(r => r.json()).catch(() => null);
+    if (probe && probe.artifacts_published === false) {
+      showReportOnly(probe);
+      return;
+    }
     DATA = await loadAllData();
     renderStats();
     renderGroups();
@@ -43,6 +52,50 @@ async function init() {
     console.error('Dashboard load error:', err);
     showLoadError(err);
   }
+}
+
+function showReportOnly(idx) {
+  const s = idx.summary || {};
+  const card = (label, value, color) =>
+    '<div class="stat-card"><div class="stat-label">' + label + '</div>' +
+    '<div class="stat-value" style="color:' + color + '">' + value + '</div></div>';
+
+  document.getElementById('stats').innerHTML =
+    card('Total Tests', s.total ?? '—', 'var(--text-primary)') +
+    card('Passed', s.passed ?? '—', '#157f54') +
+    card('Failed', s.failed ?? '—', '#d64545') +
+    card('Skipped', s.skipped ?? '—', '#7a6ff0') +
+    card('Flaky', s.flaky ?? '—', '#d68a1f');
+
+  document.getElementById('groups-grid').innerHTML =
+    '<div style="grid-column:1/-1;padding:40px 28px;background:var(--card,#fff);' +
+    'border-radius:12px;line-height:1.65">' +
+      '<div style="font-size:18px;font-weight:700;margin-bottom:10px">' +
+        'Full suite run — ' + (s.run_date || '') + ' (' + (s.duration || '') + ')</div>' +
+      '<p style="margin:0 0 14px">Per-test screenshots and JSON are <strong>not published' +
+      '</strong> on this site: they contain customer names, project data and personal ' +
+      'email addresses, and this repository is public. They are kept in ' +
+      '<code>docs/artifacts/</code> in the working tree.</p>' +
+      '<p style="margin:0"><a href="run-report.md" style="font-weight:600">' +
+      'Read the full run report →</a></p>' +
+    '</div>';
+}
+
+// Mirrors run_suite.py's skip convention: a passing report that contains a step
+// tagged with an uppercase SKIP word is a test that declined to run (missing
+// tenant data, environment blocker), not a genuine pass.
+const SKIP_MARKER = /\bSKIP\b/;
+
+function skipVerdict(data) {
+  if ((data.overall_status || '') === 'skip') return 'skipped';
+  if ((data.overall_status || '') !== 'pass') return null;
+  const steps = data.steps || [];
+  return steps.some(s => SKIP_MARKER.test(s.step || '')) ? 'skipped' : null;
+}
+
+function skipReason(test) {
+  const s = (test.steps || []).find(x => SKIP_MARKER.test(x.step || ''));
+  return s ? s.step : '';
 }
 
 async function loadAllData() {
@@ -78,7 +131,13 @@ async function loadAllData() {
         test_slug:        folder.name,
         started_at:       data.started_at || '',
         duration:         data.duration || '',
-        overall_status:   data.overall_status || 'unknown',
+        // A test that cannot run in this environment records a step tagged
+        // "SKIP" but still writes overall_status "pass" (passing was the only
+        // way not to be scored as a failure — see run_suite.py). Surface that
+        // as its own state so tenant-data / environment gaps are not silently
+        // counted as passes. Case-sensitive \bSKIP\b, matching the runner, so
+        // prose like "skipped the animation" is not misread.
+        overall_status:   skipVerdict(data) || data.overall_status || 'unknown',
         environment:      data.environment || '',
         jira_link:        data.jira_link || '',
         steps:            (data.steps || []).map(s => ({
@@ -157,6 +216,7 @@ async function loadAllData() {
 
   const passed     = allTests.filter(t => t.overall_status === 'pass').length;
   const failed     = allTests.filter(t => t.overall_status === 'fail').length;
+  const skipped    = allTests.filter(t => t.overall_status === 'skipped').length;
   const notTested  = notTestedList.length;
   const expectedTotal = Math.max(
     typeof index.expected_total === 'number' ? index.expected_total : 0,
@@ -175,12 +235,14 @@ async function loadAllData() {
   function summarize(tests) {
     const passed     = tests.filter(t => t.overall_status === 'pass').length;
     const failed     = tests.filter(t => t.overall_status === 'fail').length;
+    const skipped    = tests.filter(t => t.overall_status === 'skipped').length;
     const not_tested = tests.filter(t => t.overall_status === 'not_tested').length;
     let status;
-    if (failed > 0)         status = `${failed} Failed`;
+    if (failed > 0)          status = `${failed} Failed`;
     else if (not_tested > 0) status = `${not_tested} Not Tested`;
+    else if (skipped > 0)    status = `${skipped} Skipped`;
     else                     status = 'All Passed';
-    return { passed, failed, not_tested, status };
+    return { passed, failed, skipped, not_tested, status };
   }
 
   // Build nested group summaries: top-level groups → subgroups → tests
@@ -243,6 +305,7 @@ async function loadAllData() {
     ran:             allTests.length,
     passed,
     failed,
+    skipped,
     not_tested:      notTested,
     total_duration:  formatDuration(totalSec),
     latest_time_iso: latestIso,
@@ -347,6 +410,7 @@ function renderStats() {
   var pct  = d.total_tests > 0 ? Math.round(d.passed     / d.total_tests * 100) : 0;
   var fpct = d.total_tests > 0 ? Math.round(d.failed     / d.total_tests * 100) : 0;
   var npct = d.total_tests > 0 ? Math.round(d.not_tested / d.total_tests * 100) : 0;
+  var spct = d.total_tests > 0 ? Math.round((d.skipped || 0) / d.total_tests * 100) : 0;
   var a = activeStatusFilter;
   function ac(s) { return a === s ? ' active' : ''; }
 
@@ -369,6 +433,12 @@ function renderStats() {
       '<div class="stat-sub">' + fpct + '%</div>' +
       '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + fpct + '%;background:linear-gradient(90deg,#d64545,#b03434)"></div></div>' +
     '</div>' +
+    '<div class="stat-card' + ac('skipped') + '" onclick="setStatusFilter(\'skipped\')">' +
+      '<div class="stat-label">' + ICONS.notTested + ' Skipped</div>' +
+      '<div class="stat-value" style="color:#7a6ff0">' + d.skipped + '</div>' +
+      '<div class="stat-sub">' + spct + '%</div>' +
+      '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + spct + '%;background:linear-gradient(90deg,#9b92f5,#7a6ff0)"></div></div>' +
+    '</div>' +
     '<div class="stat-card' + ac('not_tested') + '" onclick="setStatusFilter(\'not_tested\')">' +
       '<div class="stat-label">' + ICONS.notTested + ' Not Tested</div>' +
       '<div class="stat-value" style="color:#d68a1f">' + d.not_tested + '</div>' +
@@ -385,9 +455,10 @@ function renderStats() {
 
 /* ── Groups Grid ── */
 
-function statusBadgeFor(failed, notTested) {
+function statusBadgeFor(failed, notTested, skipped) {
   if (failed > 0)        return { cls: 'fail',       html: ICONS.xSmall + ' ' + failed + ' Failed' };
   if (notTested > 0)     return { cls: 'not-tested', html: ICONS.notTestedSmall + ' ' + notTested + ' Not Tested' };
+  if (skipped > 0)       return { cls: 'skipped',    html: ICONS.notTestedSmall + ' ' + skipped + ' Skipped' };
   return                        { cls: 'pass',       html: ICONS.checkSmall + ' All Passed' };
 }
 
@@ -402,13 +473,14 @@ function renderGroups() {
     if (!filtered.length) return;
 
     hasResults = true;
-    var failed = 0, notTested = 0;
+    var failed = 0, notTested = 0, skipped = 0;
     filtered.forEach(function (t) {
       if (t.overall_status === 'fail')            failed++;
       else if (t.overall_status === 'not_tested') notTested++;
+      else if (t.overall_status === 'skipped')    skipped++;
     });
 
-    var status = statusBadgeFor(failed, notTested);
+    var status = statusBadgeFor(failed, notTested, skipped);
     var subCount = Object.keys(group.subgroups).length;
     var hasNesting = subCount > 1 || (subCount === 1 && Object.keys(group.subgroups)[0] !== '');
     var subHint = hasNesting ? '<div class="group-meta">' + ICONS.file + ' ' + subCount + ' folder' + (subCount === 1 ? '' : 's') + '</div>' : '';
@@ -487,12 +559,13 @@ function openSubgroupList(topName) {
     var filtered = getFilteredSubgroupTests(topName, subName);
     if (!filtered.length) return;
     var sg = group.subgroups[subName];
-    var failed = 0, notTested = 0;
+    var failed = 0, notTested = 0, skipped = 0;
     filtered.forEach(function (t) {
       if (t.overall_status === 'fail')            failed++;
       else if (t.overall_status === 'not_tested') notTested++;
+      else if (t.overall_status === 'skipped')    skipped++;
     });
-    var status = statusBadgeFor(failed, notTested);
+    var status = statusBadgeFor(failed, notTested, skipped);
 
     var card = document.createElement('div');
     card.className = 'group-card subgroup-card';
@@ -537,11 +610,12 @@ function openTestList(topName, subName) {
     ? '<button class="modal-back" onclick="openSubgroupList(\'' + topName.replace(/'/g, "\\'") + '\')" title="Back to folders">&larr;</button>'
     : '';
 
-  var passed = 0, failed = 0, notTested = 0;
+  var passed = 0, failed = 0, notTested = 0, skipped = 0;
   tests.forEach(function (t) {
     if (t.overall_status === 'pass')            passed++;
     else if (t.overall_status === 'fail')       failed++;
     else if (t.overall_status === 'not_tested') notTested++;
+      else if (t.overall_status === 'skipped')    skipped++;
   });
 
   var headerStatusClass, headerStatusText;
@@ -551,6 +625,9 @@ function openTestList(topName, subName) {
   } else if (notTested > 0) {
     headerStatusClass = 'not-tested';
     headerStatusText  = notTested + ' Not Tested';
+  } else if (skipped > 0) {
+    headerStatusClass = 'skipped';
+    headerStatusText  = skipped + ' Skipped';
   } else {
     headerStatusClass = 'pass';
     headerStatusText  = 'All Passed';
@@ -575,6 +652,7 @@ function openTestList(topName, subName) {
     var badgeLabel, badgeClass;
     if (test.overall_status === 'pass')            { badgeLabel = 'PASS';    badgeClass = 'pass'; }
     else if (test.overall_status === 'fail')       { badgeLabel = 'FAIL';    badgeClass = 'fail'; }
+    else if (test.overall_status === 'skipped')    { badgeLabel = 'SKIPPED'; badgeClass = 'skipped'; }
     else if (test.overall_status === 'not_tested') { badgeLabel = 'NOT RUN'; badgeClass = 'not-tested'; }
     else                                           { badgeLabel = 'UNKNOWN'; badgeClass = ''; }
 

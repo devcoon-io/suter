@@ -808,7 +808,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             ordered_column = page.locator(
                 'div.kanbanBoard-block-wrap:has(span.md-title:has-text("Ordered"))'
             ).first
-            ordered_column.wait_for(state='visible', timeout=10000)
+            ordered_column.wait_for(state='visible', timeout=30000)
             all_button = ordered_column.locator('button:has-text("All")').first
             if all_button.count() and all_button.is_visible():
                 all_button.click()

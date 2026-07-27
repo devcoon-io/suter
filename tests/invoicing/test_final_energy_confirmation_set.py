@@ -473,17 +473,40 @@ def run_final_energy_confirmation_test(headless=True, record_video=False, keep_v
         # ── Find Ordered project and assign device ─────────────
         def find_and_click_ordered_project():
             page.wait_for_timeout(2000)
+            # Each kanban column renders only its first page of cards and hides the
+            # rest behind its own "More"/"All" expander. The staging board carries
+            # hundreds of accumulated test projects, so a freshly-Ordered project is
+            # almost never in that first page.
+            #
+            # Two bugs here previously:
+            #  1. `is_visible(timeout=3000)` — Playwright's Locator.is_visible()
+            #     IGNORES `timeout=` (it polls once, immediately), so on a slow load
+            #     the expander was silently never clicked.
+            #  2. `button:has-text("all").first` grabbed the FIRST such button on the
+            #     page, which belongs to whichever column renders first — not
+            #     necessarily Ordered. The Ordered column therefore stayed collapsed.
+            # Scope the expander to the Ordered column, and search for the project
+            # inside that column too.
+            ordered_column = page.locator(
+                'div.kanbanBoard-block-wrap:has(span.md-title:has-text("Ordered"))'
+            ).first
             try:
-                all_button = page.locator('button:has-text("all")').first
-                if all_button.is_visible(timeout=3000):
-                    all_button.click()
-                    page.wait_for_timeout(2000)
+                ordered_column.wait_for(state="visible", timeout=30000)
+                all_button = ordered_column.locator('button:has-text("All")').first
+                all_button.wait_for(state="visible", timeout=10000)
+                all_button.scroll_into_view_if_needed()
+                all_button.click()
+                page.wait_for_timeout(2500)
             except Exception:
                 pass
-            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-            page.wait_for_timeout(1500)
-            project_link = page.locator(f'a:has-text("{project_name_global}")').first
-            project_link.wait_for(state="visible", timeout=15000)
+
+            project_link = ordered_column.locator(
+                f'a:has-text("{project_name_global}")'
+            ).first
+            # The board re-renders asynchronously after the phase change; 15s was
+            # too tight on staging.
+            project_link.wait_for(state="visible", timeout=30000)
+            project_link.scroll_into_view_if_needed()
             project_link.click()
             page.wait_for_timeout(3000)
 
@@ -664,7 +687,7 @@ def run_final_energy_confirmation_test(headless=True, record_video=False, keep_v
             page.wait_for_timeout(3000)
 
             ready_column = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Ready"))')
-            ready_column.wait_for(state="visible", timeout=15000)
+            ready_column.wait_for(state="visible", timeout=30000)
 
             all_button = ready_column.locator('button:has-text("All")')
             if all_button.count() > 0:
@@ -739,7 +762,7 @@ def run_final_energy_confirmation_test(headless=True, record_video=False, keep_v
             page.wait_for_timeout(3000)
 
             active_column = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Active"))')
-            active_column.wait_for(state="visible", timeout=15000)
+            active_column.wait_for(state="visible", timeout=30000)
 
             all_button = active_column.locator('button:has-text("All")')
             if all_button.count() > 0:

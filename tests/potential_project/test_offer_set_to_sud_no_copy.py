@@ -516,7 +516,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
         # ── Step: Select profit centre (office) on proposal form ───────────
         def select_proposal_office():
             office_dropdown = page.locator('mat-select[formcontrolname="officeAbacus"]').first
-            office_dropdown.wait_for(state="visible", timeout=10000)
+            office_dropdown.wait_for(state="visible", timeout=30000)
             office_dropdown.click()
             page.wait_for_timeout(1500)
             office_option = page.locator('mat-option').first

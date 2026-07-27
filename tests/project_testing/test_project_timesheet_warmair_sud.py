@@ -861,6 +861,9 @@ def run_project_delivery_test(headless=True, record_video=False, keep_video=Fals
         # Select reason (Assembly) from dropdown
         def select_reason():
             reason_dropdown = page.locator('mat-select[formcontrolname="reason"]')
+            # SILO-2039 (deployed 23.07.2026) removed the Reason select from this dialog.
+            if reason_dropdown.count() == 0:
+                return
             reason_dropdown.scroll_into_view_if_needed()
             reason_dropdown.wait_for(state="visible", timeout=5000)
             reason_dropdown.click(force=True)

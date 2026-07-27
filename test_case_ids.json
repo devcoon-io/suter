@@ -275,8 +275,8 @@
         "test_project_invoicing_invoicing_tab_functionality_set.py": "02-16",
         "test_dashboard_health_ebr.py": "02-17",
         "test_ongoing_projects_ebr.py": "02-18",
-    "test_weather_check_ebr.py": "02-19",
-    "test_billing_dashboard_project_count.py": "02-20"
+        "test_weather_check_ebr.py": "02-19",
+        "test_billing_dashboard_project_count.py": "02-20"
       },
       "folder_id": "02"
     },
@@ -510,6 +510,18 @@
         "test_quotation_document_language_e4r.py": "14-07",
         "test_quotation_document_language_hku.py": "14-08",
         "test_quotation_document_language_ebr.py": "14-09"
+      }
+    },
+    "pricelist_selection": {
+      "id": "15",
+      "folder_id": "15",
+      "tests": {
+        "test_pricelist_flags_gate_pickers_set.py": "15-01",
+        "test_pricelist_dropdown_tenant_scope_set.py": "15-02",
+        "test_pricelist_time_bands_set.py": "15-03",
+        "test_pricelist_enabled_coverage_all_tenants.py": "15-04",
+        "test_pricelist_text_replaces_reason_set.py": "15-05",
+        "test_pricelist_flags_gate_all_pickers_set.py": "15-06"
       }
     }
   }

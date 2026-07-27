@@ -6,8 +6,16 @@ intercepts the click on the *next* control, so chained dropdown selections
 (application → lead source → template → category → …) hang with
 ``Locator.click: Timeout`` even though the target element is visible and enabled.
 
+The app's floating chat-assistant mascot (``app-chat-assistant`` →
+``button.chat-launcher.chat-robot-tab``, docked to the right edge on every page)
+is a second, permanent source of the same failure: Playwright reports the target
+as "visible, enabled and stable" and then loses the click to
+``… chat-launcher … subtree intercepts pointer events``. No test exercises the
+chat widget, so it is neutralised globally too — previously each affected test
+worked around it locally.
+
 ``install_overlay_neutralizer(context)`` injects a stylesheet that disables the
-transparent backdrop's pointer interception. The option panels themselves live
+transparent backdrop's *and* the chat launcher's pointer interception. The option panels themselves live
 in the (unaffected) ``.cdk-overlay-pane``, and Angular Material still closes a
 panel when an option is picked or on Escape — only the stray *outside-click via
 the transparent backdrop* stops blocking real clicks. Install it right after
@@ -25,6 +33,8 @@ _NEUTRALIZER_JS = (
     "    var s = document.createElement('style');"
     "    s.setAttribute('data-overlay-neutralizer', '1');"
     "    s.textContent = '.cdk-overlay-backdrop.cdk-overlay-transparent-backdrop"
+    "{pointer-events:none !important;}"
+    " app-chat-assistant,.chat-launcher,.chat-robot-tab"
     "{pointer-events:none !important;}';"
     "    document.head.appendChild(s);"
     "  }"
