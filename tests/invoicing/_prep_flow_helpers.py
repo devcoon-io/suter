@@ -92,6 +92,34 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         page.wait_for_timeout(2000)
     retry_step(click_proposal_tab)
 
+    # ── Dismiss the "resume saved draft?" dialog ───────────────────
+    # When a proposal draft is already pending (e.g. this helper is called a
+    # SECOND time in one test), the app asks "An unfinished proposal version was
+    # found. Would you like to continue working on the saved version?". Its
+    # *dark* CDK backdrop swallows every later click, so the next step fails with
+    # a bare `Locator.click: Timeout` on costUnitAbacus that says nothing about
+    # the real cause. This helper always wants a FRESH project, so answer "No".
+    # (Deliberately not neutralised via CSS like the transparent backdrop — a
+    # dark backdrop marks a genuine modal, and clicking through one would let
+    # tests interact with a form that is not actually reachable.)
+    def dismiss_unfinished_proposal_dialog():
+        dlg = page.locator(
+            'h2.mat-dialog-title:has-text("An unfinished proposal version was found.")'
+        )
+        for _ in range(6):
+            if dlg.count() > 0:
+                break
+            page.wait_for_timeout(250)
+        if dlg.count() == 0:
+            return  # no pending draft — the normal case
+        no_btn = page.locator(
+            'mat-dialog-container button:has-text("No"), '
+            'mat-dialog-container button:has-text("Nein")'
+        ).first
+        no_btn.click()
+        page.wait_for_timeout(1200)
+    dismiss_unfinished_proposal_dialog()
+
     # ── Create project with S 150 ─────────────────────────────────
     def select_application():
         page.locator('mat-select[formcontrolname="costUnitAbacus"]').first.click()
@@ -258,7 +286,9 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         # explicitly open the Projects board before looking for the card — matches
         # the Ready/Active steps and fixes an intermittent "card not found" timeout.
         page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
-        page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=20000)
+        # The SET/E4R/HAG boards carry hundreds of accumulated test projects, so the
+        # first card can take well over 20s to paint.
+        page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=45000)
         page.wait_for_timeout(1200)
         # Reveal every column's cards ("All" filter) — the project just moved to Ordered.
         for ab in page.locator('button:has-text("All"), button:has-text("all")').all():

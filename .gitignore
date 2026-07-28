@@ -49,3 +49,8 @@ config/google_token.json
 # Keep examples
 !.env.example
 
+
+# Test artifacts: screenshots + per-test JSON contain customer names,
+# project data and personal email addresses. This repo is public and its
+# GitHub Pages site serves /docs, so they are kept local by default.
+docs/artifacts/

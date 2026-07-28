@@ -415,6 +415,14 @@ body {
   background: var(--orange-light);
 }
 
+/* Skipped = the test deliberately declined to run (tenant-data gap or
+   environment blocker). Distinct from "not tested" (never executed) and from a
+   genuine pass. */
+.group-status.skipped {
+  color: #5b50c9;
+  background: #eceafd;
+}
+
 
 /* ── Modal ── */
 
@@ -609,6 +617,10 @@ body {
 
 .test-badge.not-tested {
   background: linear-gradient(135deg, #e8b455, #d68a1f);
+}
+
+.test-badge.skipped {
+  background: linear-gradient(135deg, #9b92f5, #7a6ff0);
 }
 
 .test-row.not-tested {

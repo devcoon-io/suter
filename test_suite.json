@@ -2,7 +2,7 @@
   "description": "Test suite configuration - add test paths to run them with run_suite.py",
   "suites": {
     "all": {
-      "description": "All tests across all folders (every test_*.py on disk)",
+      "description": "All tests across all folders (every test_*.py on disk \u2014 314)",
       "tests": [
         "tests/dashboard_functionality/test_ongoing_projects_set.py",
         "tests/dashboard_functionality/test_ongoing_projects_sur.py",
@@ -308,7 +308,16 @@
         "tests/auth_and_login/ui_navigation/test_remote_maintenance_button_visible.py",
         "tests/auth_and_login/ui_navigation/test_selected_menu_highlighted.py",
         "tests/auth_and_login/ui_navigation/test_tenant_dropdown_closes_on_outside_click.py",
-        "tests/orders/test_orders_lifecycle.py"
+        "tests/orders/test_orders_lifecycle.py",
+        "tests/invoicing/test_billing_dashboard_en_project_set.py",
+        "tests/invoicing/test_invoice_services_full_transfer_set.py",
+        "tests/pricelist_selection/test_pricelist_dropdown_tenant_scope_set.py",
+        "tests/pricelist_selection/test_pricelist_enabled_coverage_all_tenants.py",
+        "tests/pricelist_selection/test_pricelist_flags_gate_all_pickers_set.py",
+        "tests/pricelist_selection/test_pricelist_flags_gate_pickers_set.py",
+        "tests/pricelist_selection/test_pricelist_text_replaces_reason_set.py",
+        "tests/pricelist_selection/test_pricelist_time_bands_set.py",
+        "tests/quotation_language/test_offer_footer_text_hku.py"
       ]
     },
     "all_role_logins": {
@@ -769,7 +778,7 @@
       ]
     },
     "language": {
-      "description": "One quick login as super_user — sanity check",
+      "description": "One quick login as super_user \u2014 sanity check",
       "tests": [
         "tests/project_testing/test_lead_source_set.py",
         "tests/project_testing/test_lead_source_set_de.py",
@@ -1391,6 +1400,40 @@
         "tests/quotation_language/test_quotation_document_language_e4r.py",
         "tests/quotation_language/test_quotation_document_language_hku.py",
         "tests/quotation_language/test_quotation_document_language_ebr.py"
+      ]
+    },
+    "verify": {
+      "description": "Post-fix verification: fixed failures, flaky tests, and the language-pollution-invalid runs",
+      "tests": [
+        "tests/crm/test_crm_customers_comments_timeline_set.py",
+        "tests/crm/test_crm_customers_comments_tab_set.py",
+        "tests/project_testing/test_project_timesheet_warmair_hag.py",
+        "tests/invoicing/test_final_energy_confirmation_set.py",
+        "tests/orders/test_orders_lifecycle.py",
+        "tests/invoicing/test_billing_dashboard_en_project_set.py",
+        "tests/invoicing/test_invoicing_access_e4r.py",
+        "tests/invoicing/test_invoicing_access_ebr.py",
+        "tests/invoicing/test_invoicing_access_hag.py",
+        "tests/invoicing/test_invoicing_access_hku.py",
+        "tests/potential_project/test_offer_set_to_sud_no_copy.py",
+        "tests/project_lifecycle/test_project_lifecycle_assign_physical_device_set.py",
+        "tests/project_lifecycle/test_project_lifecycle_hag.py",
+        "tests/project_lifecycle/test_project_lifecycle_set.py",
+        "tests/create_project/warm_air/test_create_offer_warmair_hku.py",
+        "tests/pricelist_selection/test_pricelist_dropdown_tenant_scope_set.py",
+        "tests/pricelist_validation/dehumidification/test_pricing_ad10_ebr.py",
+        "tests/invoicing/test_invoicing_preparation_feature_set.py"
+      ]
+    },
+    "verify2": {
+      "description": "Second verification pass: tests fixed AFTER they ran in the first verify pass",
+      "tests": [
+        "tests/project_testing/test_project_timesheet_warmair_hag.py",
+        "tests/pricelist_validation/dehumidification/test_pricing_ad10_ebr.py",
+        "tests/invoicing/test_final_energy_confirmation_set.py",
+        "tests/invoicing/test_invoicing_access_e4r.py",
+        "tests/invoicing/test_invoicing_access_hag.py",
+        "tests/project_lifecycle/test_project_lifecycle_set.py"
       ]
     }
   }

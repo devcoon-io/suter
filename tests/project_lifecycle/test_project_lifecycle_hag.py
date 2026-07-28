@@ -301,7 +301,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             # Get all items in Offered column
             offered_items = offered_column.locator('div.kanbanBoard-block-wrap-content.ng-star-inserted')
             try:
-                offered_items.first.wait_for(state="visible", timeout=10000)
+                offered_items.first.wait_for(state="visible", timeout=30000)
             except Exception:
                 # Nothing rendered at all. Distinguish "this tenant has no
                 # Offered projects" (EBR has none — it cannot even create one,
@@ -431,7 +431,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
         # Click Ordered button (with arrow)
         def click_ordered_button():
             ordered_button = page.get_by_role("button", name="Ordered").first
-            ordered_button.wait_for(state="visible", timeout=15000)
+            ordered_button.wait_for(state="visible", timeout=30000)
             ordered_button.click()
             page.wait_for_timeout(2000)
         
@@ -492,7 +492,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             
             # Find Ordered column
             ordered_column = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Ordered"))')
-            ordered_column.wait_for(state="visible", timeout=15000)
+            ordered_column.wait_for(state="visible", timeout=30000)
             
             # Check for "All" button and click it if present
             all_button = ordered_column.locator('button:has-text("All")')
@@ -502,7 +502,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             
             # Get all items in Ordered column
             ordered_items = ordered_column.locator('div.kanbanBoard-block-wrap-content')
-            ordered_items.first.wait_for(state="visible", timeout=15000)
+            ordered_items.first.wait_for(state="visible", timeout=30000)
             page.wait_for_timeout(1000)
             
             count = ordered_items.count()
@@ -595,7 +595,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             
             # Find Ready column
             ready_column = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Ready"))')
-            ready_column.wait_for(state="visible", timeout=15000)
+            ready_column.wait_for(state="visible", timeout=30000)
             
             # Check for "All" button and click it if present
             all_button = ready_column.locator('button:has-text("All")')
@@ -605,7 +605,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             
             # Get all items in Ready column
             ready_items = ready_column.locator('div.kanbanBoard-block-wrap-content.ng-star-inserted')
-            ready_items.first.wait_for(state="visible", timeout=10000)
+            ready_items.first.wait_for(state="visible", timeout=30000)
             page.wait_for_timeout(1000)
             
             count = ready_items.count()
@@ -699,7 +699,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             
             # Find Active column
             active_column = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Active"))')
-            active_column.wait_for(state="visible", timeout=15000)
+            active_column.wait_for(state="visible", timeout=30000)
             
             # Check for "All" button and click it if present
             all_button = active_column.locator('button:has-text("All")')
@@ -709,7 +709,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             
             # Get all items in Active column
             active_items = active_column.locator('div.kanbanBoard-block-wrap-content.ng-star-inserted')
-            active_items.first.wait_for(state="visible", timeout=10000)
+            active_items.first.wait_for(state="visible", timeout=30000)
             page.wait_for_timeout(1000)
             
             count = active_items.count()
@@ -802,7 +802,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             
             # Find Invoicing column
             invoicing_column = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Invoicing"))')
-            invoicing_column.wait_for(state="visible", timeout=15000)
+            invoicing_column.wait_for(state="visible", timeout=30000)
             
             # Check for "All" button and click it if present
             all_button = invoicing_column.locator('button:has-text("All")')
@@ -812,7 +812,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             
             # Get all items in Invoicing column
             invoicing_items = invoicing_column.locator('div.kanbanBoard-block-wrap-content.ng-star-inserted')
-            invoicing_items.first.wait_for(state="visible", timeout=10000)
+            invoicing_items.first.wait_for(state="visible", timeout=30000)
             page.wait_for_timeout(1000)
             
             count = invoicing_items.count()

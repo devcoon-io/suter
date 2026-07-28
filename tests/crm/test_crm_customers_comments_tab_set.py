@@ -216,12 +216,23 @@ def run_crm_customers_comments_tab_test(headless=True, record_video=False, keep_
             raise
 
         # ── CLICK COMMENTS TAB ─────────────────────────────────────────────────
+        tab_attempts = {"n": 0}
+
         def click_comments_tab():
+            # The Comments panel occasionally hangs mid-load, leaving the tab
+            # selected but the form never rendered. Re-clicking an *already
+            # active* tab is a no-op, so a plain retry can't recover — reload
+            # the customer page first to force the panel to fetch again.
+            tab_attempts["n"] += 1
+            if tab_attempts["n"] > 1:
+                page.reload(wait_until="domcontentloaded")
+                page.wait_for_timeout(5000)
+
             tab = page.locator('a.mat-tab-link:has-text("Comments")').first
             tab.wait_for(state="visible", timeout=15000)
             tab.click()
             page.wait_for_timeout(3000)
-            # Verify the form actually loaded — if not, retry_step will re-click
+            # Verify the form actually loaded — if not, retry_step will reload+re-click
             page.locator('input[formcontrolname="subject"]').first.wait_for(
                 state="visible", timeout=10000
             )
