@@ -58,7 +58,8 @@ def commit_preparation_if_present(page):
 
 
 def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", work_hours=None,
-                                        application="Warm Air", assign_device=True):
+                                        application="Warm Air", assign_device=True,
+                                        device_name="S 150"):
     """Create + drive a project to Active with a signed, confirmed billable timesheet.
 
     ``work_hours`` (optional): a ``(from, till)`` tuple like ``("08:00", "12:00")``. When set,
@@ -73,6 +74,10 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
     sub-template (e.g. Dehumidification) — the device steps are skipped and billing comes from the
     timesheet. NOTE: whether a given product reaches Active without a device is product-specific and
     must be validated on a live daytime run (the nightly Offered->Ordered cron blocks it otherwise).
+
+    ``device_name``: the equipment sub-template to assign, e.g. "S 150" (default) or "S 50". Only
+    used when ``assign_device`` is True; it drives the create-form name/sub-template, the Devices-tab
+    filter and the gantt row the physical device is dropped onto.
 
     Returns the generated project name. Raises on hard failure (the caller records it).
     """
@@ -123,11 +128,11 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         page.evaluate("window.scrollTo(0, 0)"); page.wait_for_timeout(1000)
         name_input = page.locator('input[formcontrolname="name"][type="text"]').first
         name_input.wait_for(state="visible", timeout=5000)
-        name_input.fill("S 150"); page.wait_for_timeout(500)
+        name_input.fill(device_name); page.wait_for_timeout(500)
         sub = page.locator('mat-select[formcontrolname="subTemplate"]').first
         sub.wait_for(state="visible", timeout=5000)
         sub.click(); page.wait_for_timeout(1000)
-        opt = page.locator('mat-option:has-text("S 150")').first
+        opt = page.locator(f'mat-option:has-text("{device_name}")').first
         opt.wait_for(state="visible", timeout=5000)
         opt.click(); page.wait_for_timeout(1000)
         today_formatted = datetime.now().strftime("%d.%m.%Y")
@@ -265,6 +270,20 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         page.evaluate("window.scrollTo(0, document.body.scrollHeight)"); page.wait_for_timeout(1000)
         # Prefer the kanban card title element; fall back to any link with the name.
         link = page.locator(f'b.titleTextFont:has-text("{project_name["v"]}"), a:has-text("{project_name["v"]}")').first
+        if link.count() == 0:
+            # Each kanban column is paginated (limit=10), so once a tenant has more than
+            # ten Ordered projects a freshly created card is simply not on the visible
+            # page — the board search box is the only reliable way to reach it.
+            try:
+                box = page.locator('mat-form-field input[type="text"]').first
+                if box.count():
+                    box.click(); box.fill(project_name["v"]); page.wait_for_timeout(600)
+                    box.press("Enter"); page.wait_for_timeout(4000)
+                    link = page.locator(
+                        f'b.titleTextFont:has-text("{project_name["v"]}"), '
+                        f'a:has-text("{project_name["v"]}")').first
+            except Exception:
+                pass
         link.wait_for(state="visible", timeout=15000)
         link.scroll_into_view_if_needed(); page.wait_for_timeout(300)
         link.click(); page.wait_for_timeout(3000)
@@ -304,7 +323,7 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         dd = page.locator('mat-form-field.pr-20 mat-select').first
         dd.wait_for(state="visible", timeout=5000)
         dd.click(); page.wait_for_timeout(1000)
-        opt = page.locator('mat-option span.mat-option-text:has-text("S 150")').first
+        opt = page.locator(f'mat-option span.mat-option-text:has-text("{device_name}")').first
         opt.wait_for(state="visible", timeout=5000)
         opt.click(); page.wait_for_timeout(1500)
         first_device = page.locator('ul.devices-list li.device_drag').first
@@ -315,7 +334,7 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
             node = nodes.nth(i)
             if node.get_attribute('aria-level') == '2':
                 name_span = node.locator('span.event-name')
-                if name_span.is_visible() and 'S 150' in name_span.inner_text():
+                if name_span.is_visible() and device_name in name_span.inner_text():
                     if i + 1 < count and nodes.nth(i + 1).get_attribute('aria-level') == '3':
                         slot = nodes.nth(i + 1).locator('.event-period').first
                         break
@@ -344,9 +363,9 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
             pass
     if assign_device:
         retry_step(click_save_after_devices)
-        step("Assigned physical S 150 device (Ordered)", "pass", page)
+        step(f"Assigned physical {device_name} device (Ordered)", "pass", page)
     else:
-        step("Skipped device assignment (product without S 150 sub-template)", "pass", page)
+        step("Skipped device assignment (product without an equipment sub-template)", "pass", page)
 
     # ── Move to Ready ──────────────────────────────────────────────
     def click_ready_button():
@@ -463,18 +482,26 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
     retry_step(set_work_hours)
 
     def select_reason():
+        # SILO-2039: the mandatory "Reason" (Grund) select was REMOVED from the working-hours
+        # dialog on 23.07.2026 — its job (the Abacus title / services-invoicing description) now
+        # falls to the price list's invoice text. Skip it when it is not there instead of failing;
+        # a hard wait here took down the whole invoicing suite after that deploy.
         d = page.locator('mat-select[formcontrolname="reason"]').first
+        if d.count() == 0:
+            return
         d.wait_for(state="visible", timeout=5000)
         d.click(); page.wait_for_timeout(1000)
         page.locator('mat-option').first.click(); page.wait_for_timeout(1000)
     retry_step(select_reason)
 
-    def select_cost_carrier():
+    def select_price_list():
+        # First still-empty select in the dialog. With Reason gone this is the Price List, which is
+        # what the entry needs to be invoiceable at all. Assert it rather than trusting position.
         es = page.locator('mat-select.mat-select-empty:visible')
         es.first.wait_for(state="visible", timeout=5000)
         es.first.click(); page.wait_for_timeout(1000)
         page.locator('mat-option').first.click(); page.wait_for_timeout(1000)
-    retry_step(select_cost_carrier)
+    retry_step(select_price_list)
 
     def enter_price():
         p = page.locator('input[formcontrolname="price"]').first

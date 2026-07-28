@@ -1,0 +1,71 @@
+{
+  "test_name": "Ongoing Projects Count Verification - EBR",
+  "test_description": "Verifies that the EBR dashboard ongoing-projects count is consistent with the Kanban board.",
+  "test_group": "Dashboard Functionality",
+  "started_at": "2026-07-28 04:27:49 UTC",
+  "test_case_number": "02-18",
+  "duration": "00 hr 00 min 15 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_ebr/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_ebr/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_ebr/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_ebr/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected EBR from dropdown",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_ebr/screenshots/05-selected-ebr-from-dropdown.jpeg"
+    },
+    {
+      "step": "Dashboard ongoing projects count: 0",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_ebr/screenshots/06-dashboard-ongoing-projects-count-0.jpeg"
+    },
+    {
+      "step": "Navigated to kanban board",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_ebr/screenshots/07-navigated-to-kanban-board.jpeg"
+    },
+    {
+      "step": "Found Active column",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_ebr/screenshots/08-found-active-column.jpeg"
+    },
+    {
+      "step": "'All' button not present (10 or fewer projects)",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_ebr/screenshots/09-all-button-not-present-10-or-fewer-projects.jpeg"
+    },
+    {
+      "step": "Kanban board total projects: 0",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_ebr/screenshots/10-kanban-board-total-projects-0.jpeg"
+    },
+    {
+      "step": "Dashboard ongoing count (0) consistent with board (0 projects)",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_ebr/screenshots/11-dashboard-ongoing-count-0-consistent-with-board-0-projects.jpeg"
+    },
+    {
+      "step": "Final screenshot - Ongoing projects test complete for EBR",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_ebr/screenshots/12-final-screenshot-ongoing-projects-test-complete-for-ebr.jpeg"
+    }
+  ]
+}

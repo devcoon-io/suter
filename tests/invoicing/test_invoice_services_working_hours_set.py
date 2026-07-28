@@ -146,11 +146,22 @@ def run(headless=True, record_video=False, keep_video=False):
             # data rows = exclude header ('Description'/'Qty') and 'Total'
             data = [r for r in rows if not re.match(r'^(Description|Beschreibung|Total)\b', r) and re.search(r'\d', r)]
             has_object_glitch = any("[object Object]" in r for r in data)
+            # An unresolved i18n key ('logbook.reasons.undefined 23.07.2026') is a dotted lowercase
+            # token where the description belongs. It reads like a label to a regex but is meaningless
+            # to a customer — and it is what Abacus receives as the invoice title, so it must fail.
+            i18n_key = [r for r in data if re.match(r'^\s*[a-z][\w-]*(\.[\w-]+)+\b', r)]
             # a proper working-hours/service line: has a real (letter) description + a non-zero amount
             proper_lines = [r for r in data if re.search(r'[A-Za-zÀ-ÿ]{3,}', r.replace("[object Object]", ""))
                             and re.search(r"\d[\d'.,]*\d", r)]
 
-            if proper_lines and not has_object_glitch:
+            if i18n_key:
+                step(f"FAIL - a Services billing line is titled with a raw translation key instead of "
+                     f"a description: {i18n_key[:4]}. SILO-2039 removed the 'Reason' field, whose value "
+                     f"used to supply this text (and the Abacus title); the replacement Simon asked for "
+                     f"('Price List Text') is not wired up, so the key leaks through. Lines: {data[:8]}",
+                     "fail", page,
+                     "Abacus will receive this same key as the invoice title.")
+            elif proper_lines and not has_object_glitch:
                 step(f"PASS - working hours are itemized in Billing -> Service with proper labels "
                      f"(lines: {proper_lines[:6]}).", "pass", page)
             elif has_object_glitch:

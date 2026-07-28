@@ -840,11 +840,15 @@ def run_invoice_timesheet_test(headless=True, record_video=False, keep_video=Fal
             write_results(results, test_metadata)
             raise
 
-        # Select top reason from reason dropdown
+        # Select top reason from reason dropdown.
+        # SILO-2039 (deployed 23.07.2026) removed this select from the working-hours dialog; the
+        # step is a no-op when it is gone, so the rest of the flow still runs.
         def select_reason():
             # The reason dropdown is the one after billable - use formcontrolname if available,
             # otherwise find by position. It's the empty placeholder dropdown after billable.
             reason_dropdown = page.locator('mat-select[formcontrolname="reason"]').first
+            if reason_dropdown.count() == 0:
+                return
             reason_dropdown.wait_for(state="visible", timeout=5000)
             reason_dropdown.click()
             page.wait_for_timeout(1000)
