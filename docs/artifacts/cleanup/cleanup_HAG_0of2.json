@@ -1,0 +1,39 @@
+{
+  "tenant": "HAG",
+  "columns": {
+    "Invoicing": {
+      "done": 0,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Active": {
+      "done": 10,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Ready": {
+      "done": 10,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Ordered": {
+      "done": 0,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Offered": {
+      "done": 154,
+      "stuck": 2,
+      "skipped": 0
+    }
+  },
+  "stuck": {
+    "Offered": [
+      "6a54e0764589a19741da24f2",
+      "6a55a0454589a19741eb2104"
+    ]
+  },
+  "started": "2026-07-28T04:02:36.276208",
+  "shard": "0/2",
+  "seconds": 4149.9
+}

@@ -1,0 +1,41 @@
+{
+  "tenant": "SUD",
+  "columns": {
+    "Invoicing": {
+      "done": 0,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Active": {
+      "done": 9,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Ready": {
+      "done": 9,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Ordered": {
+      "done": 0,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Offered": {
+      "done": 201,
+      "stuck": 4,
+      "skipped": 0
+    }
+  },
+  "stuck": {
+    "Offered": [
+      "6a010efe114c0f0bad77b3ee",
+      "6a1429f70dbccd9f47c8dd50",
+      "6a14431f0dbccd9f47cb9ba4",
+      "6a5163e4069a297aa77d1ae2"
+    ]
+  },
+  "started": "2026-07-28T04:02:36.275447",
+  "shard": "0/2",
+  "seconds": 4613.7
+}

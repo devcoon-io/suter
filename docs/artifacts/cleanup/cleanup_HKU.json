@@ -1,0 +1,33 @@
+{
+  "tenant": "HKU",
+  "columns": {
+    "Invoicing": {
+      "done": 10,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Active": {
+      "done": 3,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Ready": {
+      "done": 3,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Ordered": {
+      "done": 6,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Offered": {
+      "done": 70,
+      "stuck": 0,
+      "skipped": 0
+    }
+  },
+  "stuck": {},
+  "started": "2026-07-28T03:24:13.188712",
+  "seconds": 765.6
+}
