@@ -1,0 +1,40 @@
+{
+  "tenant": "SUR",
+  "columns": {
+    "Invoicing": {
+      "done": 0,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Active": {
+      "done": 7,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Ready": {
+      "done": 8,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Ordered": {
+      "done": 0,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Offered": {
+      "done": 244,
+      "stuck": 3,
+      "skipped": 0
+    }
+  },
+  "stuck": {
+    "Offered": [
+      "6a16a0472f8564a3093df4ca",
+      "6a16a2152f8564a3093e70b4",
+      "6a67365b9dd1d11ad2700176"
+    ]
+  },
+  "started": "2026-07-28T04:02:36.278612",
+  "shard": "0/2",
+  "seconds": 4917.3
+}

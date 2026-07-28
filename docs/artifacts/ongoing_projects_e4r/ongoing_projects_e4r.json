@@ -1,0 +1,71 @@
+{
+  "test_name": "Ongoing Projects Count Verification - E4R",
+  "test_description": "Verifies that the ongoing projects count on dashboard matches the Active column count on kanban board for E4R tenant.",
+  "test_group": "Dashboard Functionality",
+  "started_at": "2026-07-28 04:27:33 UTC",
+  "test_case_number": null,
+  "duration": "00 hr 00 min 15 sec",
+  "overall_status": "pass",
+  "steps": [
+    {
+      "step": "Login page loaded",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_e4r/screenshots/01-login-page-loaded.jpeg"
+    },
+    {
+      "step": "Filled credentials",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_e4r/screenshots/02-filled-credentials.jpeg"
+    },
+    {
+      "step": "Submitted login form",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_e4r/screenshots/03-submitted-login-form.jpeg"
+    },
+    {
+      "step": "Login successful",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_e4r/screenshots/04-login-successful.jpeg"
+    },
+    {
+      "step": "Selected E4R from dropdown",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_e4r/screenshots/05-selected-e4r-from-dropdown.jpeg"
+    },
+    {
+      "step": "Dashboard ongoing projects count: 0",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_e4r/screenshots/06-dashboard-ongoing-projects-count-0.jpeg"
+    },
+    {
+      "step": "Navigated to kanban board",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_e4r/screenshots/07-navigated-to-kanban-board.jpeg"
+    },
+    {
+      "step": "Found Active column",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_e4r/screenshots/08-found-active-column.jpeg"
+    },
+    {
+      "step": "'All' button not present (10 or fewer projects)",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_e4r/screenshots/09-all-button-not-present-10-or-fewer-projects.jpeg"
+    },
+    {
+      "step": "Kanban board total projects: 0",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_e4r/screenshots/10-kanban-board-total-projects-0.jpeg"
+    },
+    {
+      "step": "Dashboard ongoing count (0) consistent with board (0 projects)",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_e4r/screenshots/11-dashboard-ongoing-count-0-consistent-with-board-0-projects.jpeg"
+    },
+    {
+      "step": "Final screenshot - Ongoing projects test complete for E4R",
+      "status": "pass",
+      "screenshot": "docs/artifacts/ongoing_projects_e4r/screenshots/12-final-screenshot-ongoing-projects-test-complete-for-e4r.jpeg"
+    }
+  ]
+}

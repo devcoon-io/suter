@@ -1,0 +1,14 @@
+{
+  "tenant": "E4R",
+  "columns": {
+    "Ready": {
+      "done": 0,
+      "stuck": 0,
+      "skipped": 0
+    }
+  },
+  "stuck": {},
+  "started": "2026-07-28T04:00:39.844819",
+  "shard": "0/3",
+  "seconds": 15.1
+}

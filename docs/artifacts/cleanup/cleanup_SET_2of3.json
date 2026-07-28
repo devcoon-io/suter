@@ -1,0 +1,39 @@
+{
+  "tenant": "SET",
+  "columns": {
+    "Invoicing": {
+      "done": 0,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Active": {
+      "done": 25,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Ready": {
+      "done": 73,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Ordered": {
+      "done": 14,
+      "stuck": 0,
+      "skipped": 0
+    },
+    "Offered": {
+      "done": 158,
+      "stuck": 2,
+      "skipped": 0
+    }
+  },
+  "stuck": {
+    "Offered": [
+      "6a559f114589a19741eaabaa",
+      "6a55ab304589a19741ee7ed0"
+    ]
+  },
+  "started": "2026-07-28T04:02:36.293741",
+  "shard": "2/3",
+  "seconds": 4309.3
+}
