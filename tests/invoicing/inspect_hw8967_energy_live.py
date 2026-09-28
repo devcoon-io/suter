@@ -68,7 +68,7 @@ def run(headless=True, search="8967"):
 
         # ── Projects kanban ──
         print("[3] Open Projects")
-        page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+        page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
         page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=25000)
         page.wait_for_timeout(1500)
         # Expand every column so all cards render.

@@ -79,7 +79,7 @@ def run(headless=True, record_video=False, keep_video=False):
                 raise RuntimeError(f"Invalid ongoing-project count: {count}")
             record(f"Dashboard ongoing-projects count is valid ({count})", "pass", page)
 
-            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
             page.locator('div.kanbanBoard-block-wrap').first.wait_for(state="visible", timeout=20000)
             record("Kanban board is available", "pass", page)
 

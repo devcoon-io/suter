@@ -152,7 +152,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
         
         # Configure video recording if enabled and not in headless mode
         context_options = {"viewport": {"width": 1920, "height": 1080}}
-        if record_video and not headless:
+        if record_video:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
             context_options["record_video_dir"] = str(video_dir)
@@ -269,7 +269,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
 
         # Click Projects menu
         def click_projects_menu():
-            projects_menu = page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first
+            projects_menu = page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first
             projects_menu.click()
             page.wait_for_timeout(2000)
         
@@ -467,6 +467,11 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             ordered_dialog_button.wait_for(state="visible", timeout=5000)
             ordered_dialog_button.click()
             page.wait_for_timeout(2000)
+            # Ordered/Ready/Active transitions pop "…do not want to create a
+            # project in Abacus?" when the checklist leaves Abacus unticked;
+            # unanswered it blocks every later click. No-op when absent.
+            from utils.overlay_helper import confirm_abacus_prompt
+            confirm_abacus_prompt(page)
         
         try:
             retry_step(complete_ordered_checklist)
@@ -570,6 +575,11 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             ready_dialog_button.wait_for(state="visible", timeout=5000)
             ready_dialog_button.click()
             page.wait_for_timeout(2000)
+            # Ordered -> Ready pops "…do not want to create a project in Abacus?"
+            # when the checklist leaves Abacus unticked; unanswered it blocks
+            # every later click. No-op when the prompt does not appear.
+            from utils.overlay_helper import confirm_abacus_prompt
+            confirm_abacus_prompt(page)
         
         try:
             retry_step(complete_ready_checklist)
@@ -674,6 +684,11 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             active_dialog_button.wait_for(state="visible", timeout=5000)
             active_dialog_button.click()
             page.wait_for_timeout(2000)
+            # Ordered/Ready/Active transitions pop "…do not want to create a
+            # project in Abacus?" when the checklist leaves Abacus unticked;
+            # unanswered it blocks every later click. No-op when absent.
+            from utils.overlay_helper import confirm_abacus_prompt
+            confirm_abacus_prompt(page)
         
         try:
             retry_step(complete_active_checklist)
@@ -777,6 +792,11 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             invoicing_dialog_button.wait_for(state="visible", timeout=5000)
             invoicing_dialog_button.click()
             page.wait_for_timeout(2000)
+            # Ordered/Ready/Active transitions pop "…do not want to create a
+            # project in Abacus?" when the checklist leaves Abacus unticked;
+            # unanswered it blocks every later click. No-op when absent.
+            from utils.overlay_helper import confirm_abacus_prompt
+            confirm_abacus_prompt(page)
         
         try:
             retry_step(complete_invoicing_checklist)
@@ -865,7 +885,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
         # Final cleanup
         # Save video if recording
 
-        if record_video and not headless:
+        if record_video:
             page.close()
             video_path = page.video.path()
             video_filename = Path(video_path).name

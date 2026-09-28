@@ -213,7 +213,7 @@ def run(headless=True, record_video=False, keep_video=False):
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless, args=["--start-maximized", "--window-size=1920,1080"])
         ctx_opts = {"viewport": {"width": 1920, "height": 1080}} if headless else {"no_viewport": True}
-        if record_video and not headless:
+        if record_video:
             vdir = ARTIFACT_DIR / "videos"
             vdir.mkdir(parents=True, exist_ok=True)
             ctx_opts["record_video_dir"] = str(vdir)
@@ -246,7 +246,7 @@ def run(headless=True, record_video=False, keep_video=False):
 
             # ── Open the Proposal (quotation) creation form ────────────────
             def open_proposal():
-                page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+                page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
                 page.wait_for_timeout(1500)
                 page.locator('ul.nav.navbar-nav li a:has-text("Proposal")').first.click()
                 page.wait_for_timeout(2500)
@@ -477,7 +477,7 @@ def run(headless=True, record_video=False, keep_video=False):
                 record_step(results, "Changed profile (preferredLanguage) to DE", "pass", page)
                 # reopen the offer and confirm its language is STILL French
                 def reopen_and_check():
-                    page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects"), '
+                    page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]), '
                                  'li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projekte")').first.click()
                     page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=20000)
                     page.wait_for_timeout(1500)
@@ -517,7 +517,7 @@ def run(headless=True, record_video=False, keep_video=False):
             record_step(results, "Unexpected error", "fail", page, str(exc))
         finally:
             try:
-                if record_video and not headless:
+                if record_video:
                     page.close()
                     vp = page.video.path()
                     vp = convert_video_to_mp4(vp)

@@ -82,7 +82,7 @@ def run_marketplace_transfer_test(headless=True, record_video=False, keep_video=
         
         # Configure video recording if enabled and not in headless mode
         context_options = {"viewport": {"width": 1920, "height": 1080}}
-        if record_video and not headless:
+        if record_video:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
             context_options["record_video_dir"] = str(video_dir)
@@ -321,7 +321,7 @@ def run_marketplace_transfer_test(headless=True, record_video=False, keep_video=
 def finalize_test(page, browser, context, test_start_time, test_metadata, results, video_filename, record_video, headless, keep_video):
     """Finalize test execution, save results, and clean up resources."""
     # Save video if recording
-    if record_video and not headless:
+    if record_video:
         try:
             page.close()
             video_path = page.video.path()

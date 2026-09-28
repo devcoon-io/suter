@@ -61,6 +61,43 @@ def dismiss_overlays(page, settle_ms: int = 400) -> None:
         pass
 
 
+def confirm_abacus_prompt(page, timeout: int = 2500) -> bool:
+    """Answer the "…do not want to create a project in Abacus?" confirmation.
+
+    Moving a project Ordered → Ready pops a confirm dialog whenever the
+    checklist leaves the Abacus option unticked. It stacks *on top of* the
+    still-open checklist dialog and blocks every subsequent click, so a test
+    that never answers it reports "Completed Ready checklist: pass" and then
+    dies much later with a misleading ``Locator.click: Timeout`` on the sidebar
+    — the element is found, but the modal swallows the click. That is exactly
+    how 15 lifecycle/delivery/timesheet tests failed in the 2026-07-28 run.
+
+    Answering **Ok** means "yes, proceed *without* creating the project in
+    Abacus", which is the only correct answer for a test — it must not push
+    records into the real accounting system.
+
+    The prompt is conditional (it depends on project/tenant state), so this is
+    a no-op returning False when no prompt is showing. Matching anchors on the
+    product name "Abacus", which is identical in DE/FR/EN.
+
+    Returns True when a prompt was actually answered.
+    """
+    try:
+        dialog = page.locator(
+            '.cdk-overlay-pane:has-text("Abacus"):has(button:has-text("Ok"))'
+        ).last
+        dialog.wait_for(state="visible", timeout=timeout)
+    except Exception:
+        return False
+    try:
+        # :has-text() is case-insensitive, so this also matches "OK".
+        dialog.locator('button:has-text("Ok")').first.click(timeout=timeout)
+        page.wait_for_timeout(1500)
+        return True
+    except Exception:
+        return False
+
+
 def robust_select(page, trigger_selector, option_text=None, option_selector=None, timeout=10000):
     """Open a mat-select reliably and optionally pick an option.
 

@@ -72,6 +72,16 @@ def launch_browser(playwright, headless: bool):
     were pure layout. --window-size pins the headless window, and
     build_context_options pins the viewport to match.
     """
+    # Opt-in adaptive waits (SUTER_ADAPTIVE_WAITS=1, set by run_suite --adaptive).
+    # Installed here because every test funnels through launch_browser, so no
+    # test file needs editing. It is a no-op unless the env var is set.
+    if os.environ.get("SUTER_ADAPTIVE_WAITS") == "1":
+        try:
+            from utils.wait_helper import install_adaptive_waits
+            install_adaptive_waits()
+        except Exception as exc:  # noqa: BLE001
+            print(f"[adaptive] not installed: {exc}")
+
     return playwright.chromium.launch(
         headless=headless,
         args=["--start-maximized", "--window-size=1920,1080"],
@@ -381,7 +391,7 @@ class TestSession:
         self.test_group = test_group
         self.test_file = test_file
         self.headless = headless
-        self.record_video = record_video and not headless
+        self.record_video = record_video
         self.permissions = permissions
         self.login_url = login_url or LOGIN_URL
         self.environment = environment or self.login_url

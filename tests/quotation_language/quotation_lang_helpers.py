@@ -96,7 +96,7 @@ def _hard_clear_overlays(page):
 def open_proposal_sales(page):
     """Open the Proposal (quotation) creation form with Application = Sales."""
     _hard_clear_overlays(page)
-    proj = page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first
+    proj = page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first
     proj.wait_for(state="visible", timeout=10000)
     proj.click(force=True)
     page.wait_for_timeout(1500)

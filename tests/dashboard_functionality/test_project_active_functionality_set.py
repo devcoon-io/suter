@@ -112,7 +112,7 @@ def run_project_active_test(headless=True, record_video=False, keep_video=False)
         
         # Configure video recording if enabled and not in headless mode
         context_options = {"viewport": {"width": 1920, "height": 1080}}
-        if record_video and not headless:
+        if record_video:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
             context_options["record_video_dir"] = str(video_dir)
@@ -195,7 +195,7 @@ def run_project_active_test(headless=True, record_video=False, keep_video=False)
 
         # ==================== CLICK PROJECTS MENU ====================
         try:
-            projects_menu = page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first
+            projects_menu = page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first
             projects_menu.click()
             page.wait_for_timeout(1000)
             record_step(results, "Clicked Projects menu", "pass", page)
@@ -372,7 +372,7 @@ def run_project_active_test(headless=True, record_video=False, keep_video=False)
 
         # ==================== NAVIGATE BACK TO PROJECTS ====================
         try:
-            projects_menu = page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first
+            projects_menu = page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first
             projects_menu.click()
             page.wait_for_timeout(2000)
             record_step(results, "Navigated back to Projects", "pass", page)
@@ -473,6 +473,11 @@ def run_project_active_test(headless=True, record_video=False, keep_video=False)
             ordered_dialog_button.wait_for(state="visible", timeout=5000)
             ordered_dialog_button.click()
             page.wait_for_timeout(2000)
+            # Ordered/Ready/Active transitions pop "…do not want to create a
+            # project in Abacus?" when the checklist leaves Abacus unticked;
+            # unanswered it blocks every later click. No-op when absent.
+            from utils.overlay_helper import confirm_abacus_prompt
+            confirm_abacus_prompt(page)
             record_step(results, "Completed Ordered checklist", "pass", page)
         except Exception as exc:
             record_step(results, "Completed Ordered checklist", "fail", page, str(exc))
@@ -481,7 +486,7 @@ def run_project_active_test(headless=True, record_video=False, keep_video=False)
         # ==================== CLICK LAST ORDERED ITEM ====================
         try:
             page.wait_for_timeout(3000)
-            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
             page.wait_for_timeout(3000)
             
             ordered_column = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Ordered"))')
@@ -538,6 +543,11 @@ def run_project_active_test(headless=True, record_video=False, keep_video=False)
             ready_dialog_button.wait_for(state="visible", timeout=5000)
             ready_dialog_button.click()
             page.wait_for_timeout(2000)
+            # Ordered -> Ready pops "…do not want to create a project in Abacus?"
+            # when the checklist leaves Abacus unticked; unanswered it blocks
+            # every later click. No-op when the prompt does not appear.
+            from utils.overlay_helper import confirm_abacus_prompt
+            confirm_abacus_prompt(page)
             record_step(results, "Completed Ready checklist", "pass", page)
         except Exception as exc:
             record_step(results, "Completed Ready checklist", "fail", page, str(exc))
@@ -546,7 +556,7 @@ def run_project_active_test(headless=True, record_video=False, keep_video=False)
         # ==================== CLICK LAST READY ITEM ====================
         try:
             page.wait_for_timeout(3000)
-            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
             page.wait_for_timeout(3000)
             
             ready_column = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Ready"))')
@@ -604,6 +614,11 @@ def run_project_active_test(headless=True, record_video=False, keep_video=False)
             active_dialog_button.wait_for(state="visible", timeout=5000)
             active_dialog_button.click()
             page.wait_for_timeout(2000)
+            # Ordered/Ready/Active transitions pop "…do not want to create a
+            # project in Abacus?" when the checklist leaves Abacus unticked;
+            # unanswered it blocks every later click. No-op when absent.
+            from utils.overlay_helper import confirm_abacus_prompt
+            confirm_abacus_prompt(page)
             record_step(results, "Completed Active checklist", "pass", page)
         except Exception as exc:
             record_step(results, "Completed Active checklist", "fail", page, str(exc))
@@ -612,7 +627,7 @@ def run_project_active_test(headless=True, record_video=False, keep_video=False)
         # ==================== VERIFY ACTIVE STATE ====================
         try:
             page.wait_for_timeout(3000)
-            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
             page.wait_for_timeout(3000)
             
             active_column = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Active"))')
@@ -727,7 +742,7 @@ def run_project_active_test(headless=True, record_video=False, keep_video=False)
             record_step(results, "Final screenshot captured", "fail", page, str(exc))
         finally:
             # Save video if recording
-            if record_video and not headless:
+            if record_video:
                 page.close()
                 video_path = page.video.path()
                 video_filename = Path(video_path).name

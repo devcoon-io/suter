@@ -108,7 +108,7 @@ def run_crm_customers_followup_date_test(headless=True, record_video=False, keep
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless, args=["--start-maximized"])
         context_options = {"viewport": {"width": 1920, "height": 1080}}
-        if record_video and not headless:
+        if record_video:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
             context_options["record_video_dir"] = str(video_dir)
@@ -433,7 +433,7 @@ def run_crm_customers_followup_date_test(headless=True, record_video=False, keep
         except Exception as exc:
             record_step(results, "Final screenshot", "fail", page, str(exc))
         finally:
-            if record_video and not headless:
+            if record_video:
                 page.close()
                 video_path = page.video.path()
                 video_filename = Path(video_path).name

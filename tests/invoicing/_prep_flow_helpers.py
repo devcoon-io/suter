@@ -83,7 +83,7 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
     """
     # ── Navigate to Projects > Proposal ────────────────────────────
     def click_projects_menu():
-        page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+        page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
         page.wait_for_timeout(1000)
     retry_step(click_projects_menu)
 
@@ -277,6 +277,8 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         btn = page.locator('button[mat-flat-button]:has-text("Ordered")').first
         btn.wait_for(state="visible", timeout=5000)
         btn.click(); page.wait_for_timeout(3000)
+        from utils.overlay_helper import confirm_abacus_prompt
+        confirm_abacus_prompt(page)
     retry_step(confirm_ordered)
 
     # ── Find Ordered project + assign device ───────────────────────
@@ -285,7 +287,7 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         # confirm_ordered can leave us on the project detail (not the board), so
         # explicitly open the Projects board before looking for the card — matches
         # the Ready/Active steps and fixes an intermittent "card not found" timeout.
-        page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+        page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
         # The SET/E4R/HAG boards carry hundreds of accumulated test projects, so the
         # first card can take well over 20s to paint.
         page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=45000)
@@ -414,6 +416,11 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         btn = page.locator('button[mat-flat-button][color="primary"]:has-text("Ready")').first
         btn.wait_for(state="visible", timeout=5000)
         btn.click(); page.wait_for_timeout(2000)
+        # Ordered -> Ready pops "…do not want to create a project in Abacus?" when
+        # the checklist leaves Abacus unticked; unanswered it blocks every later
+        # click. No-op when the prompt does not appear.
+        from utils.overlay_helper import confirm_abacus_prompt
+        confirm_abacus_prompt(page)
     retry_step(complete_ready_checklist)
 
     def click_ready_project():
@@ -449,6 +456,8 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         btn = page.locator('button[mat-flat-button][color="primary"]:has-text("Active")').first
         btn.wait_for(state="visible", timeout=5000)
         btn.click(); page.wait_for_timeout(2000)
+        from utils.overlay_helper import confirm_abacus_prompt
+        confirm_abacus_prompt(page)
     retry_step(complete_active_checklist)
 
     def verify_active_state():

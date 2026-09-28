@@ -131,7 +131,7 @@ def run(headless=True, record_video=False, keep_video=False):
             record_step(results, f"Logged in + selected {TENANT} (companyId={current_company['id']})", "pass", page)
 
             # open a project in edit mode (any project — the issuer list is tenant-wide, not project-specific)
-            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
             page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=25000)
             page.wait_for_timeout(1200)
             for ab in page.locator('button:has-text("All")').all():

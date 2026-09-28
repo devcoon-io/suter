@@ -136,7 +136,7 @@ def run(headless=True, record_video=False, keep_video=False):
                 wl_name = None
 
             # open the Billing Dashboard and look for both projects
-            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
             page.wait_for_timeout(1500)
             bd = page.locator('ul.nav.navbar-nav li a:has-text("Billing Dashboard"), '
                               'a:has-text("Billing Dashboard"), a:has-text("Abrechnungs-Dashboard")').first

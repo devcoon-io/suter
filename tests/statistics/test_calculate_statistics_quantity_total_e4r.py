@@ -81,7 +81,7 @@ def run_statistics_test(headless=True, record_video=False, keep_video=False):
         browser = p.chromium.launch(headless=headless, args=["--start-maximized"])
         
         context_options = {"viewport": {"width": 1920, "height": 1080}}
-        if record_video and not headless:
+        if record_video:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
             context_options["record_video_dir"] = str(video_dir)
@@ -159,7 +159,7 @@ def run_statistics_test(headless=True, record_video=False, keep_video=False):
 
         # ── NAVIGATE TO STATISTICS ─────────────────────────────────────────────
         try:
-            stats_link = page.locator('a:has(mat-icon:has-text("extension")) span:has-text("Statistics")').first
+            stats_link = page.locator('a:has(mat-icon:has-text("extension"))').first
             stats_link.wait_for(state="visible", timeout=10000)
             stats_link.click()
             page.wait_for_timeout(3000)
@@ -312,7 +312,7 @@ def run_statistics_test(headless=True, record_video=False, keep_video=False):
         except Exception as exc:
             record_step(results, "Final screenshot", "fail", page, str(exc))
         finally:
-            if record_video and not headless:
+            if record_video:
                 page.close()
                 video_path = page.video.path()
                 video_filename = Path(video_path).name

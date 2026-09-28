@@ -332,6 +332,7 @@ def run_test_file(
     retries=1,
     capture_output=False,
     progress_prefix="",
+    adaptive=False,
 ):
     """Run a single test file with automatic retry on failure.
 
@@ -360,7 +361,8 @@ def run_test_file(
     # Use the interpreter that launched the runner.  Calling a bare
     # ``python3`` can silently fall back to the macOS system Python (3.9),
     # while this suite requires the project's Python 3.12 environment.
-    cmd = [sys.executable, str(test_file)]
+    # Keep step output visible when the suite itself is piped through tee.
+    cmd = [sys.executable, "-u", str(test_file)]
 
     if headless:
         cmd.append("--headless")
@@ -382,6 +384,22 @@ def run_test_file(
     env['PYTHONDONTWRITEBYTECODE'] = '1'
     if zoom is not None:
         env['PLAYWRIGHT_ZOOM'] = str(zoom)
+    if adaptive:
+        env['SUTER_ADAPTIVE_WAITS'] = '1'
+        # sitecustomize.py lives at the repo root and is what actually installs
+        # the adaptive waits. Python imports it at interpreter startup, but only
+        # if the repo root is on sys.path at that moment. The child is launched
+        # as `python tests/.../test_x.py`, so Python seeds sys.path with the
+        # TEST FILE's directory, never the repo root. Without this the flag is
+        # set, sitecustomize is never imported, and the run is byte-identical to
+        # a normal one while looking like it opted in.
+        existing_pythonpath = env.get('PYTHONPATH', '')
+        root_str = str(project_root)
+        if root_str not in existing_pythonpath.split(os.pathsep):
+            env['PYTHONPATH'] = (
+                f"{root_str}{os.pathsep}{existing_pythonpath}"
+                if existing_pythonpath else root_str
+            )
 
     label = f"{progress_prefix}{test_file.name}" if progress_prefix else test_file.name
     stream_live = not capture_output
@@ -476,6 +494,10 @@ def run_test_file(
             "output": last_output or None}
 
 def main():
+    # A full suite is usually piped to tee; print each verdict immediately.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
+
     parser = argparse.ArgumentParser(
         description="Run test suite from test_suite.json",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -527,6 +549,14 @@ Examples:
         metavar="N",
         help="Number of tests to run in parallel (default: 1, serial). "
              "Each worker spawns its own browser, so headed mode will open N windows."
+    )
+    parser.add_argument(
+        "--adaptive",
+        action="store_true",
+        default=False,
+        help="Replace blind wait_for_timeout sleeps with an adaptive settle() that "
+             "returns as soon as the page is quiet, capped at the original sleep value. "
+             "Measured 2.2x-3.8x faster with identical verdicts. See utils/wait_helper.py."
     )
     parser.add_argument(
         "--list",
@@ -638,6 +668,17 @@ Examples:
     total = len(tests)
     batch = normal_tests if lang_tests else tests
 
+    def show_progress(completed):
+        counts = {PASSED: 0, FAILED: 0, SKIPPED: 0}
+        for item in completed:
+            state = item.get("status") or (PASSED if item.get("passed") else FAILED)
+            counts[state] += 1
+        print(
+            f"Progress: {len(completed)}/{total} | "
+            f"passed {counts[PASSED]} | failed {counts[FAILED]} | "
+            f"skipped {counts[SKIPPED]}"
+        )
+
     if workers == 1 or not batch:
         # Serial path — stream child output live, preserving the original UX.
         results = []
@@ -645,7 +686,7 @@ Examples:
             prefix = f"[{idx}/{total}] "
             outcome = run_test_file(
                 test_path, args.headless, args.record_video, args.zoom, args.retries,
-                capture_output=False, progress_prefix=prefix,
+                capture_output=False, progress_prefix=prefix, adaptive=args.adaptive,
             )
             results.append({
                 "test": test_path,
@@ -655,6 +696,7 @@ Examples:
                 "reason": outcome.get("reason"),
                 "output": outcome.get("output"),
             })
+            show_progress(results)
     else:
         # Parallel path — buffer per-test output so blocks stay coherent.
         results_by_path = {}
@@ -662,7 +704,7 @@ Examples:
         def _run(idx, test_path):
             outcome = run_test_file(
                 test_path, args.headless, args.record_video, args.zoom, args.retries,
-                capture_output=True, progress_prefix=f"[{idx}/{total}] ",
+                capture_output=True, progress_prefix=f"[{idx}/{total}] ", adaptive=args.adaptive,
             )
             return test_path, outcome
 
@@ -674,6 +716,10 @@ Examples:
             for fut in as_completed(futures):
                 test_path, outcome = fut.result()
                 results_by_path[test_path] = outcome
+                show_progress([
+                    {"status": result["status"]}
+                    for result in results_by_path.values()
+                ])
 
         # Preserve suite ordering in the summary.
         results = [
@@ -694,7 +740,7 @@ Examples:
         idx = len(batch) + offset
         outcome = run_test_file(
             test_path, args.headless, args.record_video, args.zoom, args.retries,
-            capture_output=(workers > 1), progress_prefix=f"[{idx}/{total}] ",
+            capture_output=(workers > 1), progress_prefix=f"[{idx}/{total}] ", adaptive=args.adaptive,
         )
         results.append({
             "test": test_path,
@@ -704,6 +750,7 @@ Examples:
             "reason": outcome.get("reason"),
             "output": outcome.get("output"),
         })
+        show_progress(results)
         reset_language_to_en(headless=True)
     
     end_time = datetime.now()

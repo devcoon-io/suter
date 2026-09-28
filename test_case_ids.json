@@ -304,7 +304,11 @@
         "test_invoicing_access_hag.py": "12-07",
         "test_invoicing_access_e4r.py": "12-08",
         "test_invoicing_access_hku.py": "12-09",
-        "test_invoicing_access_ebr.py": "12-10"
+        "test_invoicing_access_ebr.py": "12-10",
+        "test_billing_dashboard_phases_set.py": "12-11",
+        "test_billing_dashboard_amounts_set.py": "12-12",
+        "test_silo2242_manual_invoice_change.py": "12-13",
+        "test_silo2250_invoice_position_delete.py": "12-14"
       },
       "folder_id": "12"
     },
@@ -445,7 +449,9 @@
         "test_project_timesheet_warmair_set.py": "10-05",
         "test_project_timesheet_warmair_sur.py": "10-06",
         "test_project_timesheet_warmair_sud.py": "10-07",
-        "test_project_timesheet_warmair_hag.py": "10-08"
+        "test_project_timesheet_warmair_hag.py": "10-08",
+        "test_silo2189_enddate_display_set.py": "10-09",
+        "test_silo2246_pdf_number_format.py": "10-10"
       },
       "folder_id": "10"
     },

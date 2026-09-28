@@ -110,7 +110,7 @@ def run(headless=True, record_video=False, keep_video=False, tenants=None):
         page = context.new_page()
 
         def go_projects():
-            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click(force=True, timeout=5000)
+            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click(force=True, timeout=5000)
             page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=15000)
             page.wait_for_timeout(1200)
             for ab in page.locator('button:has-text("All"), button:has-text("Alle")').all():

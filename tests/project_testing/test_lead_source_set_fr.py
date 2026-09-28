@@ -112,7 +112,7 @@ def run_project_references_fr_test(headless=True, record_video=False, keep_video
         browser = p.chromium.launch(headless=headless, args=["--start-maximized"])
 
         context_options = {"viewport": {"width": 1920, "height": 1080}}
-        if record_video and not headless:
+        if record_video:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
             context_options["record_video_dir"] = str(video_dir)
@@ -330,7 +330,7 @@ def run_project_references_fr_test(headless=True, record_video=False, keep_video
             record_step(results, "Final screenshot captured", "fail", page, str(exc))
 
         # ── Cleanup ────────────────────────────────────────────
-        if record_video and not headless:
+        if record_video:
             page.close()
             video_path = page.video.path()
             video_path = convert_video_to_mp4(video_path)

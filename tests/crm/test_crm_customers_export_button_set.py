@@ -188,7 +188,7 @@ def run_crm_customers_export_button_test(headless=True, record_video=False, keep
         # PART 1 — Primary account: button SHOULD be visible
         # ================================================================
         context_options = {"viewport": {"width": 1920, "height": 1080}}
-        if record_video and not headless:
+        if record_video:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
             context_options["record_video_dir"] = str(video_dir)
@@ -218,7 +218,7 @@ def run_crm_customers_export_button_test(headless=True, record_video=False, keep
             record_step(results, "[Primary] Paperclip button is visible", "fail", page1, str(exc))
 
         # Close first session
-        if record_video and not headless:
+        if record_video:
             page1.close()
             video_path = page1.video.path()
             video_filename = Path(video_path).name
@@ -228,7 +228,7 @@ def run_crm_customers_export_button_test(headless=True, record_video=False, keep
         # PART 2 — Restricted account: button should NOT be visible
         # ================================================================
         context_options_2 = {"viewport": {"width": 1920, "height": 1080}}
-        if record_video and not headless:
+        if record_video:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
             context_options_2["record_video_dir"] = str(video_dir)
@@ -275,7 +275,7 @@ def run_crm_customers_export_button_test(headless=True, record_video=False, keep
         except Exception as exc:
             record_step(results, "Final screenshot", "fail", page2, str(exc))
         finally:
-            if record_video and not headless:
+            if record_video:
                 page2.close()
                 video_path2 = page2.video.path()
                 video_filename = Path(video_path2).name

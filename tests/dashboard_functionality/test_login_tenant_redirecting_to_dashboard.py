@@ -79,7 +79,7 @@ def run_login_tenant_dashboard_test(headless=True, record_video=False, keep_vide
         
         # Configure video recording if enabled and not in headless mode
         context_options = {"viewport": {"width": 1920, "height": 1080}}
-        if record_video and not headless:
+        if record_video:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
             context_options["record_video_dir"] = str(video_dir)
@@ -324,7 +324,7 @@ def run_login_tenant_dashboard_test(headless=True, record_video=False, keep_vide
             record_step(results, "Final screenshot", "fail", page, str(exc))
         finally:
             # Save video if recording
-            if record_video and not headless:
+            if record_video:
                 page.close()
                 video_path = page.video.path()
                 video_filename = Path(video_path).name

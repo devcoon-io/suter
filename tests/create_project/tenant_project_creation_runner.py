@@ -132,7 +132,7 @@ def run_project_creation_test(*, tenant: str, application: str, test_file: str,
             attempt(choose_tenant)
             record(f"Selected {tenant} tenant", "pass", page)
 
-            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
             page.locator('ul.nav.navbar-nav a:has-text("Proposal")').first.wait_for(state="visible", timeout=15000)
             page.locator('ul.nav.navbar-nav a:has-text("Proposal")').first.click()
             page.wait_for_timeout(1500)

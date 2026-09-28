@@ -54,6 +54,16 @@ python3 run_suite.py auth_and_login --record-video
 python3 run_suite.py --list
 ```
 
+Full suite with live verdicts and a saved log:
+
+```bash
+set -o pipefail
+venv/bin/python -u run_suite.py all --headless --workers 1 2>&1 | tee full-suite.log
+```
+
+The runner prints each test's verdict and a running passed/failed/skipped count.
+The final per-test report is saved to `docs/artifacts/suite_summary.json`.
+
 ## Dashboard
 
 ```bash

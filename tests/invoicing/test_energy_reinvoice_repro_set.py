@@ -119,7 +119,7 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
         # clips right-hand action buttons / dialogs off-screen. Use an explicit wide
         # viewport when headless; keep no_viewport for a real maximized window.
         context_options = {"viewport": {"width": 1920, "height": 1080}} if headless else {"no_viewport": True}
-        if record_video and not headless:
+        if record_video:
             video_dir = ARTIFACT_DIR / "videos"
             video_dir.mkdir(parents=True, exist_ok=True)
             context_options["record_video_dir"] = str(video_dir)
@@ -200,7 +200,7 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
 
         # ── Navigate to Projects > Proposal ────────────────────
         def click_projects_menu():
-            projects_menu = page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first
+            projects_menu = page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first
             projects_menu.click()
             page.wait_for_timeout(1000)
 
@@ -436,7 +436,7 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
         # then use the "Ordered" state button + its checklist dialog. (Ported from the
         # passing project_active_functionality test.)
         def open_project_from_offered():
-            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
             page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=20000)
             page.wait_for_timeout(1500)
             for ab in page.locator('button:has-text("All"), button:has-text("all")').all():
@@ -521,6 +521,11 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
             ordered_dialog_button.wait_for(state="visible", timeout=5000)
             ordered_dialog_button.click()
             page.wait_for_timeout(3000)
+            # Ordered/Ready/Active transitions pop "…do not want to create a
+            # project in Abacus?" when the checklist leaves Abacus unticked;
+            # unanswered it blocks every later click. No-op when absent.
+            from utils.overlay_helper import confirm_abacus_prompt
+            confirm_abacus_prompt(page)
 
         try:
             retry_step(complete_ordered_checklist)
@@ -535,7 +540,7 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
             # After the Ordered checklist we're on the project detail; navigate back to
             # the Projects kanban and open the item from the Ordered column (proven
             # approach from project_active_functionality).
-            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
             # Kanban cards load asynchronously — wait for content to render first.
             page.locator('div.kanbanBoard-block-wrap-content').first.wait_for(state="visible", timeout=20000)
             page.wait_for_timeout(1500)
@@ -740,6 +745,11 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
             ready_dialog_button.wait_for(state="visible", timeout=5000)
             ready_dialog_button.click()
             page.wait_for_timeout(2000)
+            # Ordered -> Ready pops "…do not want to create a project in Abacus?"
+            # when the checklist leaves Abacus unticked; unanswered it blocks
+            # every later click. No-op when the prompt does not appear.
+            from utils.overlay_helper import confirm_abacus_prompt
+            confirm_abacus_prompt(page)
 
         try:
             retry_step(complete_ready_checklist)
@@ -810,6 +820,11 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
             active_dialog_button.wait_for(state="visible", timeout=5000)
             active_dialog_button.click()
             page.wait_for_timeout(2000)
+            # Ordered/Ready/Active transitions pop "…do not want to create a
+            # project in Abacus?" when the checklist leaves Abacus unticked;
+            # unanswered it blocks every later click. No-op when absent.
+            from utils.overlay_helper import confirm_abacus_prompt
+            confirm_abacus_prompt(page)
 
         try:
             retry_step(complete_active_checklist)
@@ -1151,7 +1166,7 @@ def run_invoice_energy_test(headless=True, record_video=False, keep_video=False)
             record_step(results, "Final screenshot captured", "fail", page, str(exc))
 
         # ── Cleanup ────────────────────────────────────────────
-        if record_video and not headless:
+        if record_video:
             page.close()
             video_path = page.video.path()
             video_filename = Path(video_path).name

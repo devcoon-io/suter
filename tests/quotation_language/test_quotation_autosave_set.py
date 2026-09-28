@@ -105,7 +105,7 @@ def run(headless=True, record_video=False, keep_video=False):
             page.wait_for_timeout(2500)
             record_step(results, "Selected SET tenant", "pass", page)
 
-            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"]) span:has-text("Projects")').first.click()
+            page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
             page.wait_for_timeout(1500)
             page.locator('ul.nav.navbar-nav li a:has-text("Proposal")').first.click()
             page.wait_for_timeout(2500)
