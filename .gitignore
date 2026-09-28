@@ -45,7 +45,11 @@ config/google_token.json
 
 # Backups
 *.bak
+.env.bak*
+
+# Local run output and exploratory captures
+full-suite.log
+scratch/
 
 # Keep examples
 !.env.example
-
