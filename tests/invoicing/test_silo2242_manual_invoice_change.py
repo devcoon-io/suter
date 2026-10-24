@@ -173,10 +173,7 @@ def run(headless=True):
             A.assert_url_left_login(page)
             A.assert_logout_visible(page)
 
-            page.locator(A.TENANT_SELECT_TRIGGER).first.click()
-            page.wait_for_timeout(1000)
-            page.locator(f"mat-option:has-text('{TENANT}')").first.click(force=True)
-            page.wait_for_timeout(3000)
+            A.select_tenant(page, TENANT)
             record_step(results, f"Signed in and switched to {TENANT}", "pass")
 
             proj = api(page, f"/api/project?id={PID}").get("json") or {}

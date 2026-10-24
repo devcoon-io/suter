@@ -23,6 +23,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import get_timestamp, convert_video_to_mp4
+from utils import auth_helper
 
 test_name = "Invoice Lifecycle (SET)"
 test_description = "Logs in, selects SET tenant, creates a Warm Air project with one S 150 device, moves it through Ordered (assigns a physical S 150 device via drag and drop) > Ready > Active, adds energy consumption entries, generates an invoice, verifies billing, then moves the project to Invoicing stage via Overview and verifies it appears in the Invoicing kanban column"
@@ -167,12 +168,7 @@ def run_invoice_lifecycle_test(headless=True, record_video=False, keep_video=Fal
 
         # ── Select SET tenant ──────────────────────────────────
         def select_set_dropdown():
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            set_option = page.locator('mat-option:has-text("SET")').first
-            set_option.click()
-            page.wait_for_timeout(1000)
+            auth_helper.select_tenant(page, "SET")
 
         try:
             retry_step(select_set_dropdown)

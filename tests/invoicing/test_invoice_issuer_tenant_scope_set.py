@@ -30,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from utils.test_case_id import get_test_case_id
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from utils import auth_helper
 
 test_name = "Invoice issuer list is tenant-scoped (SET)"
 test_description = ("When editing a quote, the Invoice Issuer / Rechnungssteller dropdown must list only "
@@ -124,10 +125,7 @@ def run(headless=True, record_video=False, keep_video=False):
             page.wait_for_url(lambda u: "login" not in u.lower(), timeout=20000)
             page.wait_for_timeout(2500)
             # select tenant (captures companyId via /api/reLogin)
-            page.locator("xpath=/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div").click()
-            page.wait_for_timeout(1000)
-            page.locator(f'mat-option:has-text("{TENANT}")').first.click()
-            page.wait_for_timeout(2500)
+            auth_helper.select_tenant(page, TENANT)
             record_step(results, f"Logged in + selected {TENANT} (companyId={current_company['id']})", "pass", page)
 
             # open a project in edit mode (any project — the issuer list is tenant-wide, not project-specific)

@@ -3,10 +3,12 @@ Test case: Verify Service Engineer Remote Maintenance Access
 
 Steps (from CSV):
   1. Login as Service Engineer
-    2. Click Remote Maintenance
+    2. Open Help & Support in the sidebar, click Remote Maintenance
 
 Expected:
   Remote Maintenance interface opens for engineer to perform service tasks.
+  Since SILO-2339 the entry lives in the Help & Support popover and opens
+  the pcvisit download page in a new tab.
 """
 
 import sys
@@ -25,7 +27,7 @@ from utils.auth_helper import (
     goto_login,
 )
 from utils.helpers import TestSession, parse_test_args
-from utils.sidebar_helper import wait_for_sidebar, assert_sidebar_has, assert_sidebar_missing, click_sidebar_item, is_sidebar_item_active
+from utils.sidebar_helper import HELP_CARD_ITEM, assert_sidebar_has, open_help, wait_for_sidebar
 
 ROLE = "service_engineer"
 test_name = "Verify Service Engineer Remote Maintenance Access"
@@ -86,13 +88,27 @@ def run_test(headless=True, record_video=False):
 
         try:
             wait_for_sidebar(page)
-            # Remote Maintenance is a footer action available to the service engineer;
-            # it launches the external remote-support tool rather than an in-app route,
-            # so presence + a clean click (no error) confirms access.
-            assert_sidebar_has(page, ["Remote Maintenance"])
-            click_sidebar_item(page, "Remote Maintenance")
-            page.wait_for_timeout(1500)
-            s.step("Service Engineer can access Remote Maintenance", "pass", page=page)
+            assert_sidebar_has(page, ["Help & Support"])
+            open_help(page)
+            s.step("Help & Support popover opened", "pass", page=page)
+        except Exception as exc:
+            s.fail_step("Help & Support popover opened", exc, page=page)
+            return
+
+        try:
+            # Remote Maintenance launches the external pcvisit tool in a new tab
+            # rather than an in-app route.
+            item = page.locator(HELP_CARD_ITEM).filter(has_text="Remote Maintenance").first
+            item.wait_for(state="visible", timeout=5000)
+            assert item.get_attribute("target") == "_blank", "Remote Maintenance does not open a new tab"
+            with page.expect_popup(timeout=10000) as popup_info:
+                item.click()
+            popup = popup_info.value
+            popup.wait_for_url("**pcvisit.de/**", timeout=15000, wait_until="commit")
+            url = popup.url
+            popup.close()
+            assert "pcvisit.de/kundenbereich/downloads" in url, f"Unexpected Remote Maintenance URL: {url}"
+            s.step(f"Remote Maintenance opens the pcvisit download page ({url})", "pass", page=page)
         except Exception as exc:
             s.fail_step("Service Engineer Remote Maintenance access", exc, page=page)
             return

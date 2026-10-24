@@ -22,6 +22,7 @@ from playwright.sync_api import sync_playwright
 
 from config.credentials import EMAIL, LOGIN_URL, PASSWORD
 from utils.test_case_id import get_test_case_id
+from utils import auth_helper
 
 
 def _slugify(value: str) -> str:
@@ -123,11 +124,7 @@ def run_project_creation_test(*, tenant: str, application: str, test_file: str,
             record("Login successful", "pass", page)
 
             def choose_tenant():
-                page.locator("xpath=/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div").click()
-                option = page.get_by_role("option", name=tenant, exact=True)
-                option.wait_for(state="visible", timeout=8000)
-                option.click()
-                page.wait_for_timeout(1200)
+                auth_helper.select_tenant(page, tenant)
 
             attempt(choose_tenant)
             record(f"Selected {tenant} tenant", "pass", page)

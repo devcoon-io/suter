@@ -25,7 +25,7 @@ from utils.auth_helper import (
     goto_login,
 )
 from utils.helpers import TestSession, parse_test_args
-from utils.sidebar_helper import assert_sidebar_has, wait_for_sidebar
+from utils.sidebar_helper import assert_help_and_support, assert_sidebar_has, wait_for_sidebar
 
 ROLE = "administrator"
 test_name = "Verify Administrator Sidebar Items"
@@ -93,13 +93,21 @@ def run_test(headless=True, record_video=False):
 
         try:
             assert_sidebar_has(page, [
-                "Market Place", "Dashboard", "Projects",
-                "Statistics", "Admin", "Remote Maintenance", "Log out",
+                "Marketplace", "Dashboard", "Projects",
+                "Statistics", "Admin", "Help & Support", "Log out",
             ])
             s.step("Administrator sidebar shows all expected items", "pass")
         except Exception as exc:
             s.fail_step("Administrator sidebar shows all expected items", exc, page=page)
             return
+
+        try:
+            assert_help_and_support(page)
+            s.step("Help & Support popover lists Email support, Call support, Service platform, Remote Maintenance", "pass")
+        except Exception as exc:
+            s.fail_step("Help & Support popover lists Email support, Call support, Service platform, Remote Maintenance", exc, page=page)
+            return
+
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

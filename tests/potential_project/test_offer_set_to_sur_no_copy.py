@@ -23,6 +23,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import get_timestamp, convert_video_to_mp4
+from utils import auth_helper
 
 # Test configuration
 test_name = "Offer Potential Project - SET to SUR (No Copy)"
@@ -194,12 +195,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
 
         # ── Step: Select source tenant ──────────────────────────────────────
         def select_source_tenant():
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            option = page.locator(f'mat-option:has-text("{SOURCE_TENANT}")').first
-            option.click()
-            page.wait_for_timeout(3000)
+            auth_helper.select_tenant(page, SOURCE_TENANT)
 
         try:
             retry_step(select_source_tenant)
@@ -377,12 +373,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
         # ── Step: Navigate to potential projects list and find our project ──
         def navigate_to_potential_list():
             # Re-select source tenant to ensure correct list
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            option = page.locator(f'mat-option:has-text("{SOURCE_TENANT}")').first
-            option.click()
-            page.wait_for_timeout(2000)
+            auth_helper.select_tenant(page, SOURCE_TENANT)
             page.goto("https://st.sutertechnologies.com/projects/opportunities",
                       wait_until="domcontentloaded", timeout=15000)
             page.wait_for_timeout(5000)

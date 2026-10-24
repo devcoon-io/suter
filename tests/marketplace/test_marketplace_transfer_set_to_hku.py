@@ -24,6 +24,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import convert_video_to_mp4
+from utils import auth_helper
 
 # Test configuration
 test_name = "Marketplace Transfer Test - SET to HKU"
@@ -148,14 +149,7 @@ def run_marketplace_transfer_test(headless=True, record_video=False, keep_video=
 
         try:
             # Step 5: Switch to SET tenant
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            
-            tenant_option = page.locator('mat-option:has-text("SET")').first
-            tenant_option.wait_for(state="visible", timeout=5000)
-            tenant_option.click()
-            page.wait_for_timeout(2000)
+            auth_helper.select_tenant(page, "SET")
             record_step(results, "Switched to SET tenant", "pass", page)
         except Exception as exc:
             record_step(results, "Switched to SET tenant", "fail", page, str(exc))
@@ -163,8 +157,8 @@ def run_marketplace_transfer_test(headless=True, record_video=False, keep_video=
             return
 
         try:
-            # Step 6: Click on Market Place
-            marketplace_link = page.locator('span:has-text("Market Place")').first
+            # Step 6: Click on Marketplace
+            marketplace_link = page.locator('ul.menu-list a span:text-is("Marketplace")').first
             marketplace_link.wait_for(state="visible", timeout=5000)
             marketplace_link.click()
             page.wait_for_timeout(2000)
@@ -176,7 +170,7 @@ def run_marketplace_transfer_test(headless=True, record_video=False, keep_video=
 
         try:
             # Step 7: Click on Warm air heaters tab
-            warm_air_heaters_tab = page.locator('a[mat-tab-link]:has-text("Warm air heaters")').first
+            warm_air_heaters_tab = page.locator('app-main-nav-bar a:text-is("Warm air heaters")').first
             warm_air_heaters_tab.wait_for(state="visible", timeout=5000)
             warm_air_heaters_tab.click()
             page.wait_for_timeout(2000)
@@ -256,14 +250,7 @@ def run_marketplace_transfer_test(headless=True, record_video=False, keep_video=
 
         try:
             # Step 12: Switch to E4R tenant
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            
-            tenant_option = page.locator('mat-option:has-text("HKU")').first
-            tenant_option.wait_for(state="visible", timeout=5000)
-            tenant_option.click()
-            page.wait_for_timeout(2000)
+            auth_helper.select_tenant(page, "HKU")
             record_step(results, "Switched to HKU tenant", "pass", page)
         except Exception as exc:
             record_step(results, "Switched to HKU tenant", "fail", page, str(exc))
@@ -271,8 +258,8 @@ def run_marketplace_transfer_test(headless=True, record_video=False, keep_video=
             return
 
         try:
-            # Step 13: Click on Market Place again
-            marketplace_link = page.locator('span:has-text("Market Place")').first
+            # Step 13: Click on Marketplace again
+            marketplace_link = page.locator('ul.menu-list a span:text-is("Marketplace")').first
             marketplace_link.wait_for(state="visible", timeout=5000)
             marketplace_link.click()
             page.wait_for_timeout(2000)
@@ -284,7 +271,7 @@ def run_marketplace_transfer_test(headless=True, record_video=False, keep_video=
 
         try:
             # Step 14: Click on Warm air heaters tab again
-            warm_air_heaters_tab = page.locator('a[mat-tab-link]:has-text("Warm air heaters")').first
+            warm_air_heaters_tab = page.locator('app-main-nav-bar a:text-is("Warm air heaters")').first
             warm_air_heaters_tab.wait_for(state="visible", timeout=5000)
             warm_air_heaters_tab.click()
             page.wait_for_timeout(2000)

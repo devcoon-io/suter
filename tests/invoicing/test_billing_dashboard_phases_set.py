@@ -59,6 +59,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from utils.test_case_id import get_test_case_id
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from utils import auth_helper
 
 test_name = "Billing Dashboard phase queues (SET)"
 test_description = ("Non-destructive structural regression for the Billing Dashboard's three invoicing "
@@ -78,8 +79,6 @@ API = BASE + "/api"
 DASH_URL = BASE + "/projects/billingDashboard"
 
 TENANT = "SET"
-TENANT_XPATH = ("xpath=/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]"
-                "/div[2]/div[1]/mat-form-field/div")
 
 # billing.invoicePhase.* from api/app/config/locales/{en,de,fr}.json. The dropdown MUST be
 # driven by these visible labels, never by option index (the list renders alphabetically).
@@ -203,7 +202,7 @@ def run(headless=True, record_video=False, keep_video=False):
 
         def select_phase(phase):
             """Select the invoice-phase dropdown BY VISIBLE LABEL. Returns the option labels seen."""
-            sel = page.locator("app-billing-dashboard mat-toolbar mat-select").first
+            sel = page.locator("app-billing-dashboard .filter-block mat-select").first
             sel.click()
             page.wait_for_timeout(900)
             opts = page.locator("mat-option")
@@ -221,12 +220,12 @@ def run(headless=True, record_video=False, keep_video=False):
             rng = page.locator(".mat-paginator-range-label, .mat-mdc-paginator-range-label").first
             label = rng.inner_text().strip() if rng.count() else ""
             tbl = page.evaluate(READ_ROWS_JS)
-            trigger = page.locator("app-billing-dashboard mat-toolbar mat-select").first.inner_text().strip()
+            trigger = page.locator("app-billing-dashboard .filter-block mat-select").first.inner_text().strip()
             return {"label": label, "parsed": parse_range(label), "rows": tbl["rows"],
                     "names": tbl["names"], "trigger": trigger}
 
         def set_search(term):
-            box = page.locator('app-billing-dashboard mat-toolbar input[type="text"]').first
+            box = page.locator('app-billing-dashboard .filter-block input[type="text"]').first
             box.fill(term)
             box.press("End")   # the input is wired to (keyup); fill() alone never fires the request
             page.wait_for_timeout(6500)
@@ -238,7 +237,7 @@ def run(headless=True, record_video=False, keep_video=False):
             request, so the search box (wired to keyup -> search()) is used to re-issue the query
             without changing what is being asked for.
             """
-            box = page.locator('app-billing-dashboard mat-toolbar input[type="text"]').first
+            box = page.locator('app-billing-dashboard .filter-block input[type="text"]').first
             box.click()
             box.press("End")
             page.wait_for_timeout(6500)
@@ -266,10 +265,7 @@ def run(headless=True, record_video=False, keep_video=False):
             switched = False
             for _ in range(3):
                 try:
-                    page.locator(TENANT_XPATH).click(timeout=12000)
-                    page.wait_for_timeout(1200)
-                    page.locator(f'mat-option:has-text("{TENANT}")').first.click()
-                    page.wait_for_timeout(4000)
+                    auth_helper.select_tenant(page, TENANT)
                     switched = True
                     break
                 except Exception:  # noqa: BLE001

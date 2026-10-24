@@ -32,6 +32,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import convert_video_to_mp4
+from utils import auth_helper
 
 test_name = "Multilingual Quotation Creation with Autosave (SET)"
 test_description = ("Creates a Sales offer in French and verifies the multilingual quotation "
@@ -237,10 +238,7 @@ def run(headless=True, record_video=False, keep_video=False):
             record_step(results, "Logged in", "pass", page)
 
             def select_set():
-                page.locator("xpath=/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div").click()
-                page.wait_for_timeout(1000)
-                page.locator('mat-option:has-text("SET")').first.click()
-                page.wait_for_timeout(2500)
+                auth_helper.select_tenant(page, "SET")
             retry_step(select_set)
             record_step(results, "Selected SET tenant", "pass", page)
 
@@ -455,7 +453,7 @@ def run(headless=True, record_video=False, keep_video=False):
             # ── QA2: changing the profile language does not change the offer's ──
             def qa2_change_profile(to_label):
                 clear_overlays(page)
-                page.locator('mat-icon.material-icons:has-text("account_circle")').first.click()
+                page.locator("a.user-account-link:visible").first.click()
                 page.wait_for_timeout(1500)
                 pl = page.locator('mat-select[formcontrolname="preferredLanguage"]').first
                 pl.wait_for(state="visible", timeout=8000)

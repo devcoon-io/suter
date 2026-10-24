@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from utils.test_case_id import get_test_case_id
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from utils import auth_helper
 from tests.invoicing._prep_flow_helpers import build_active_project_with_timesheet, commit_preparation_if_present
 
 test_name = "Working hours itemized in Services invoicing (SET)"
@@ -104,10 +105,7 @@ def run(headless=True, record_video=False, keep_video=False):
             page.locator('button[type="submit"]:has-text("login")').first.click()
             page.wait_for_url(lambda u: "login" not in u.lower(), timeout=20000)
             page.wait_for_timeout(2500)
-            page.locator("xpath=/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div").click()
-            page.wait_for_timeout(1000)
-            page.locator('mat-option:has-text("SET")').first.click()
-            page.wait_for_timeout(2500)
+            auth_helper.select_tenant(page, "SET")
             step("Logged in + SET tenant", "pass", page)
 
             # build own project with a timesheet that logs REAL working hours (08:00-12:00 => 4h)

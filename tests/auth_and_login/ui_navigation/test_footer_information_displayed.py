@@ -3,7 +3,8 @@ Test case: Verify Footer Information Displayed
 
 Steps (from CSV):
   1. Login as any user
-    2. Scroll sidebar to bottom
+    2. Open Help & Support at the bottom of the sidebar (SILO-2339 moved the
+       support block from the sidebar footer into this popover)
 
 Expected:
   Footer shows: Email support@sutergruppe.ch, Phone +41 44 743 51 50, Platform sutergruppe.atlassian.net, Available Mon-Fri 08:00 - 17:00.
@@ -25,6 +26,7 @@ from utils.auth_helper import (
     goto_login,
 )
 from utils.helpers import TestSession, parse_test_args
+from utils.sidebar_helper import assert_help_and_support
 
 ROLE = "super_user"
 test_name = "Verify Footer Information Displayed"
@@ -83,18 +85,11 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # Expected: the sidebar footer shows the support contact block.
+        # Expected: the Help & Support popover shows the support contact block
+        # (email, phone, platform, hours, availability status).
         try:
-            for needle in (
-                "support@sutergruppe.ch",
-                "+41 44 743 51 50",
-                "sutergruppe.atlassian.net",
-                "Mon-Fri 08:00 - 17:00",
-            ):
-                page.get_by_text(needle, exact=False).first.wait_for(
-                    state="visible", timeout=8000
-                )
-            s.step("Footer shows support contact information", "pass")
+            assert_help_and_support(page)
+            s.step("Help & Support shows support contact information", "pass")
         except Exception as exc:
             s.fail_step("Footer shows support contact information", exc, page=page)
             return

@@ -22,6 +22,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import convert_video_to_mp4
+from utils import auth_helper
 
 # ── Configuration ──────────────────────────────────────────────────────────────
 TENANT = "E4R"
@@ -169,13 +170,7 @@ def run_project_offering_test(headless=True, record_video=False, keep_video=Fals
 
         # ── SELECT TENANT ──────────────────────────────────────────────────────
         def select_tenant():
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            option = page.locator(f'mat-option:has-text("{TENANT}")').first
-            option.wait_for(state="visible", timeout=10000)
-            option.click()
-            page.wait_for_timeout(1000)
+            auth_helper.select_tenant(page, TENANT)
 
         try:
             retry_step(select_tenant)

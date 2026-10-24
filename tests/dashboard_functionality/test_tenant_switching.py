@@ -1,7 +1,7 @@
 """
 Test case: Tenant Switching Test
 Verifies that a user can successfully switch between all available tenants.
-Logs in, then switches to each tenant (SET, SUR, SUD, HAG, HKU, E4R, EBR, DIV) one by one.
+Logs in, then switches to each tenant (SET, SUR, SUD, HAG, HKU, E4R, EBR) one by one.
 """
 
 import argparse
@@ -22,6 +22,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import convert_video_to_mp4
+from utils import auth_helper
 
 # Test configuration
 test_name = "Tenant Switching Test"
@@ -33,7 +34,8 @@ SCREENSHOT_DIR = ARTIFACT_DIR / "screenshots"
 RESULTS_PATH = ARTIFACT_DIR / f"{test_slug}.json"
 
 # Tenants to test
-TENANTS = ["SET", "SUR", "SUD", "HAG", "HKU", "E4R", "EBR", "DIV"]
+# DIV is never tested.
+TENANTS = ["SET", "SUR", "SUD", "HAG", "HKU", "E4R", "EBR"]
 
 
 def slugify(value: str) -> str:
@@ -159,19 +161,9 @@ def run_tenant_switching_test(headless=True, record_video=False, keep_video=Fals
         record_step(results, "Page fully loaded after login", "pass", page)
 
         # Step 6: Switch to each tenant one by one
-        dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-        
         for tenant in TENANTS:
             try:
-                # Click dropdown
-                page.locator(f"xpath={dropdown_xpath}").click()
-                page.wait_for_timeout(1000)
-                
-                # Select tenant option
-                tenant_option = page.locator(f'mat-option:has-text("{tenant}")').first
-                tenant_option.wait_for(state="visible", timeout=5000)
-                tenant_option.click()
-                page.wait_for_timeout(2000)
+                auth_helper.select_tenant(page, tenant)
                 
                 # Verify tenant is selected (check if dropdown shows the tenant)
                 record_step(results, f"Switched to tenant {tenant}", "pass", page)

@@ -1,7 +1,7 @@
 """
 Test case: Remote Maintenance Link Test
 Verifies that the Remote Maintenance link (pcvisit) is present and points to the correct URL
-after switching to each tenant (SET, SUR, SUD, HAG, HKU, E4R, DIV).
+after switching to each tenant (SET, SUR, SUD, HAG, HKU, E4R, EBR). It sits in the Help & Support popover since SILO-2339.
 """
 
 import argparse
@@ -22,6 +22,8 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import convert_video_to_mp4
+from utils import auth_helper
+from utils.sidebar_helper import HELP_CARD_ITEM, close_help, open_help
 
 # Test configuration
 test_name = "Remote Maintenance Link Test"
@@ -33,7 +35,8 @@ SCREENSHOT_DIR = ARTIFACT_DIR / "screenshots"
 RESULTS_PATH = ARTIFACT_DIR / f"{test_slug}.json"
 
 # Tenants to test
-TENANTS = ["SET", "SUR", "SUD", "HAG", "HKU", "E4R", "DIV"]
+# DIV is never tested.
+TENANTS = ["SET", "SUR", "SUD", "HAG", "HKU", "E4R", "EBR"]
 
 # Expected Remote Maintenance URL
 EXPECTED_URL = "https://www.pcvisit.de/kundenbereich/downloads/"
@@ -162,19 +165,9 @@ def run_remote_maintenance_test(headless=True, record_video=False, keep_video=Fa
         record_step(results, "Page fully loaded after login", "pass", page)
 
         # Step 6: For each tenant, switch and verify Remote Maintenance link
-        dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-        
         for tenant in TENANTS:
             try:
-                # Click dropdown
-                page.locator(f"xpath={dropdown_xpath}").click()
-                page.wait_for_timeout(1000)
-                
-                # Select tenant option
-                tenant_option = page.locator(f'mat-option:has-text("{tenant}")').first
-                tenant_option.wait_for(state="visible", timeout=5000)
-                tenant_option.click()
-                page.wait_for_timeout(2000)
+                auth_helper.select_tenant(page, tenant)
                 
                 record_step(results, f"Switched to tenant {tenant}", "pass", page)
                 
@@ -185,12 +178,10 @@ def run_remote_maintenance_test(headless=True, record_video=False, keep_video=Fa
             
             # Verify Remote Maintenance link is present
             try:
-                # Look for the pcvisit link with Remote Maintenance text
+                # SILO-2339: Remote Maintenance is an entry of the Help & Support popover.
+                open_help(page)
                 remote_maintenance_selectors = [
-                    'a.nav-link-icon[href="https://www.pcvisit.de/kundenbereich/downloads/"]',
-                    'a[href="https://www.pcvisit.de/kundenbereich/downloads/"]:has-text("Remote Maintenance")',
-                    'a:has(mat-icon[svgicon="pcvisit"])',
-                    'a.nav-link-icon:has-text("Remote Maintenance")',
+                    f'{HELP_CARD_ITEM}:has-text("Remote Maintenance")',
                 ]
                 
                 link_found = False
@@ -206,6 +197,7 @@ def run_remote_maintenance_test(headless=True, record_video=False, keep_video=Fa
                     except Exception:
                         continue
                 
+                close_help(page)
                 if not link_found:
                     record_step(results, f"Remote Maintenance link present for {tenant}", "fail", page, 
                                "Remote Maintenance link not found")

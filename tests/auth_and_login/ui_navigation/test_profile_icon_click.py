@@ -25,6 +25,7 @@ from utils.auth_helper import (
     goto_login,
 )
 from utils.helpers import TestSession, parse_test_args
+from utils.sidebar_helper import open_my_account
 
 ROLE = "super_user"
 test_name = "Verify Profile Icon Click"
@@ -85,8 +86,8 @@ def run_test(headless=True, record_video=False):
 
         # Expected: clicking the profile icon opens the account / profile panel.
         try:
-            page.locator('a.nav-link-icon mat-icon:has-text("account_circle")').first.click()
-            page.wait_for_timeout(1000)
+            # SILO-2339: the profile entry is a.user-account-link (user's name).
+            open_my_account(page)
             # The account panel exposes the preferred-language selector.
             page.locator('mat-select[formcontrolname="preferredLanguage"]').first.wait_for(
                 state="visible", timeout=8000

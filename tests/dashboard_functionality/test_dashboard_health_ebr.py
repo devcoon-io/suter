@@ -15,6 +15,7 @@ from playwright.sync_api import sync_playwright
 
 from config.credentials import EMAIL, LOGIN_URL, PASSWORD
 from utils.test_case_id import get_test_case_id
+from utils import auth_helper
 
 test_slug = "dashboard_health_ebr"
 ARTIFACT_DIR = Path("docs") / "artifacts" / test_slug
@@ -67,9 +68,7 @@ def run(headless=True, record_video=False, keep_video=False):
             page.wait_for_url(lambda url: "login" not in url.lower(), timeout=20000)
             record("Logged in", "pass", page)
 
-            page.locator("xpath=/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div").click()
-            page.get_by_role("option", name="EBR", exact=True).click()
-            page.wait_for_timeout(1500)
+            auth_helper.select_tenant(page, "EBR")
             record("Selected EBR tenant", "pass", page)
 
             ongoing = page.locator('a[routerlink="/projects/kanbanBoard"]').first

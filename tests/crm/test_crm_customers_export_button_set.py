@@ -20,11 +20,12 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from utils.test_case_id import get_test_case_id
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
-from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from config.credentials import LOGIN_URL, EMAIL, PASSWORD, load_role_credentials
+from utils import auth_helper
 
 # Restricted account that should NOT see the button
-RESTRICTED_EMAIL = "testaccounting@email.com"
-RESTRICTED_PASSWORD = "romanklymch@protonmail.com!Q1"
+# Loaded from .env (ACCOUNTING_EMAIL / ACCOUNTING_PASSWORD), never hardcoded.
+RESTRICTED_EMAIL, RESTRICTED_PASSWORD = load_role_credentials("accounting")
 
 test_name = "CRM - Export (Paperclip) Button Visibility per Role (SET)"
 test_description = (
@@ -124,16 +125,9 @@ def login_select_tenant_and_go_to_customers(page, email, password, results, test
         raise
 
     # ── SELECT SET TENANT (skip if dropdown not present) ─────────────────
-    dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-    page.wait_for_timeout(2000)
-    if page.locator(f"xpath={dropdown_xpath}").count() > 0:
+    if auth_helper.tenant_dropdown_visible(page, timeout=5000):
         def select_set_dropdown():
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            set_option = page.locator('mat-option:has-text("SET")').first
-            set_option.wait_for(state="visible", timeout=10000)
-            set_option.click()
-            page.wait_for_timeout(1000)
+            auth_helper.select_tenant(page, "SET")
 
         try:
             retry_step(select_set_dropdown)

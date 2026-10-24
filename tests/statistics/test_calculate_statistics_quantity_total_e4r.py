@@ -19,6 +19,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import convert_video_to_mp4
+from utils import auth_helper
 
 test_name = "Calculate Statistics Quantity and Total - E4R"
 test_description = "Verifies that the sum of quantities and totals for all categories matches the displayed totals for E4R tenant."
@@ -143,13 +144,7 @@ def run_statistics_test(headless=True, record_video=False, keep_video=False):
         # ── SELECT TENANT ──────────────────────────────────────────────────────
         try:
             page.wait_for_timeout(2000)
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            
-            tenant_option = page.locator(f'mat-option:has-text("{TENANT_NAME}")').first
-            tenant_option.click()
-            page.wait_for_timeout(2000)
+            auth_helper.select_tenant(page, TENANT_NAME)
             record_step(results, f"Selected {TENANT_NAME} from dropdown", "pass", page)
         except Exception as exc:
             record_step(results, f"Selected {TENANT_NAME} from dropdown", "fail", page, str(exc))
@@ -159,7 +154,7 @@ def run_statistics_test(headless=True, record_video=False, keep_video=False):
 
         # ── NAVIGATE TO STATISTICS ─────────────────────────────────────────────
         try:
-            stats_link = page.locator('a:has(mat-icon:has-text("extension"))').first
+            stats_link = page.locator('ul.menu-list a:has(mat-icon[data-mat-icon-name="statistics"]):visible').first
             stats_link.wait_for(state="visible", timeout=10000)
             stats_link.click()
             page.wait_for_timeout(3000)

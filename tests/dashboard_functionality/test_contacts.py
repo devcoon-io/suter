@@ -1,7 +1,8 @@
 """
 Test case: Contacts Verification Test
 Verifies that the contact information (Email, Phone, Platform) is present in the dashboard
-after switching to each tenant (SET, SUR, SUD, HAG, HKU, E4R, DIV).
+after switching to each tenant (SET, SUR, SUD, HAG, HKU, E4R, EBR).
+Since SILO-2339 the contacts live in the sidebar Help & Support popover.
 """
 
 import argparse
@@ -22,6 +23,8 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import convert_video_to_mp4
+from utils import auth_helper
+from utils.sidebar_helper import close_help, open_help
 
 # Test configuration
 test_name = "Contacts Verification Test"
@@ -33,7 +36,8 @@ SCREENSHOT_DIR = ARTIFACT_DIR / "screenshots"
 RESULTS_PATH = ARTIFACT_DIR / f"{test_slug}.json"
 
 # Tenants to test
-TENANTS = ["SET", "SUR", "SUD", "HAG", "HKU", "E4R", "DIV"]
+# DIV is never tested.
+TENANTS = ["SET", "SUR", "SUD", "HAG", "HKU", "E4R", "EBR"]
 
 # Expected contact information
 EXPECTED_CONTACTS = {
@@ -166,19 +170,9 @@ def run_contacts_test(headless=True, record_video=False, keep_video=False):
         record_step(results, "Page fully loaded after login", "pass", page)
 
         # Step 6: For each tenant, switch and verify contacts are present
-        dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-        
         for tenant in TENANTS:
             try:
-                # Click dropdown
-                page.locator(f"xpath={dropdown_xpath}").click()
-                page.wait_for_timeout(1000)
-                
-                # Select tenant option
-                tenant_option = page.locator(f'mat-option:has-text("{tenant}")').first
-                tenant_option.wait_for(state="visible", timeout=5000)
-                tenant_option.click()
-                page.wait_for_timeout(2000)
+                auth_helper.select_tenant(page, tenant)
                 
                 record_step(results, f"Switched to tenant {tenant}", "pass", page)
                 
@@ -189,11 +183,9 @@ def run_contacts_test(headless=True, record_video=False, keep_video=False):
             
             # Verify contacts are present
             try:
-                # Look for the helpdesk div containing contact information
-                helpdesk_selectors = [
-                    'div.helpdesk',
-                    'a.nav-link-icon:has(div.helpdesk)',
-                ]
+                # SILO-2339: contacts are in the Help & Support popover card.
+                open_help(page)
+                helpdesk_selectors = ['.help-card']
                 
                 contacts_found = False
                 found_contacts = {}
@@ -228,6 +220,7 @@ def run_contacts_test(headless=True, record_video=False, keep_video=False):
                     except Exception:
                         continue
                 
+                close_help(page)
                 if not contacts_found:
                     record_step(results, f"Contacts present for {tenant}", "fail", page, 
                                "Helpdesk/contacts section not found")

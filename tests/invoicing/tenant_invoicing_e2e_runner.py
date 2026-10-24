@@ -22,6 +22,7 @@ from playwright.sync_api import sync_playwright
 from config.credentials import EMAIL, LOGIN_URL, PASSWORD
 from tests.invoicing._prep_flow_helpers import build_active_project_with_timesheet, commit_preparation_if_present
 from utils.test_case_id import get_test_case_id
+from utils import auth_helper
 
 
 def run_tenant_invoicing_e2e_test(*, tenant: str, test_file: str, headless: bool = True,
@@ -74,13 +75,7 @@ def run_tenant_invoicing_e2e_test(*, tenant: str, test_file: str, headless: bool
             )
 
     def select_tenant(page) -> None:
-        page.locator(
-            "xpath=/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-        ).click()
-        option = page.get_by_role("option", name=tenant, exact=True)
-        option.wait_for(state="visible", timeout=10000)
-        option.click()
-        page.wait_for_timeout(2000)
+        auth_helper.select_tenant(page, tenant)
 
     def open_billing(page) -> None:
         invoicing_tab = page.locator(

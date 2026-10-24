@@ -23,6 +23,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import convert_video_to_mp4
+from utils import auth_helper
 
 test_name = "CRM Customers - Filter Functionality DE (SET)"
 test_description = "Logs in, switches to German language, navigates to CRM > Kunden on SET tenant, applies each filter dropdown one by one, and validates that the customer count changes after each filter is applied, then restores the default state"
@@ -221,7 +222,7 @@ def run_crm_customers_filters_functionality_de_test(headless=True, record_video=
 
         # ── SET LANGUAGE TO DE ─────────────────────────────────────────────────
         def set_language_to_de():
-            page.locator('a.nav-link-icon mat-icon:has-text("account_circle")').first.click()
+            page.locator("a.user-account-link:visible").first.click()
             page.wait_for_timeout(1500)
             lang_dropdown = page.locator('mat-select[formcontrolname="preferredLanguage"]').first
             lang_dropdown.wait_for(state="visible", timeout=5000)
@@ -256,13 +257,7 @@ def run_crm_customers_filters_functionality_de_test(headless=True, record_video=
 
         # ── SELECT SET TENANT ──────────────────────────────────────────────────
         def select_set_dropdown():
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            set_option = page.locator('mat-option:has-text("SET")').first
-            set_option.wait_for(state="visible", timeout=10000)
-            set_option.click()
-            page.wait_for_timeout(1000)
+            auth_helper.select_tenant(page, "SET")
 
         try:
             retry_step(select_set_dropdown)
@@ -361,7 +356,7 @@ def run_crm_customers_filters_functionality_de_test(headless=True, record_video=
 
         # ── RESTORE LANGUAGE TO EN ─────────────────────────────────────────────
         def restore_language_to_en():
-            page.locator('a.nav-link-icon mat-icon:has-text("account_circle")').first.click()
+            page.locator("a.user-account-link:visible").first.click()
             page.wait_for_timeout(1500)
             lang_dropdown = page.locator('mat-select[formcontrolname="preferredLanguage"]').first
             lang_dropdown.wait_for(state="visible", timeout=5000)

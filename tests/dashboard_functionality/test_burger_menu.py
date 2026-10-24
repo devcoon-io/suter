@@ -23,6 +23,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import convert_video_to_mp4
+from utils import auth_helper
 
 # Test configuration
 test_name = "Burger Menu Toggle Test"
@@ -35,7 +36,7 @@ RESULTS_PATH = ARTIFACT_DIR / f"{test_slug}.json"
 
 # Expected menu items
 EXPECTED_MENU_ITEMS = [
-    "Market Place",
+    "Marketplace",
     "Dashboard",
     "Projects",
     "Customers",
@@ -160,13 +161,7 @@ def run_burger_menu_test(headless=True, record_video=False, keep_video=False):
         # ── SELECT SET FROM DROPDOWN ───────────────────────────────────────────
         try:
             page.wait_for_timeout(2000)
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            
-            set_option = page.locator('mat-option:has-text("SET")').first
-            set_option.click()
-            page.wait_for_timeout(1000)
+            auth_helper.select_tenant(page, "SET")
             record_step(results, "Selected SET from dropdown", "pass", page)
         except Exception as exc:
             record_step(results, "Selected SET from dropdown", "fail", page, str(exc))
@@ -210,8 +205,8 @@ def run_burger_menu_test(headless=True, record_video=False, keep_video=False):
 
         # ── CLICK BURGER MENU BUTTON ───────────────────────────────────────────
         try:
-            # Find the burger menu button (mat-icon with "menu" text)
-            burger_menu = page.locator('mat-icon.material-icons:has-text("menu")').first
+            # SILO-2339: the burger icon is now the rail toggle (panel icon)
+            burger_menu = page.locator('.side-nav-mini-toggle button.rail-toggle:visible').first
             burger_menu.wait_for(state="visible", timeout=5000)
             burger_menu.click()
             page.wait_for_timeout(1000)
@@ -283,7 +278,7 @@ def run_burger_menu_test(headless=True, record_video=False, keep_video=False):
             if dashboard_visible and marketplace_visible:
                 record_step(
                     results,
-                    "Verified icon-only mode - Dashboard and Market Place icons visible",
+                    "Verified icon-only mode - Dashboard and Marketplace icons visible",
                     "pass",
                     page
                 )
@@ -293,10 +288,27 @@ def run_burger_menu_test(headless=True, record_video=False, keep_video=False):
                     "Verified icon-only mode",
                     "fail",
                     page,
-                    f"Dashboard icon visible: {dashboard_visible}, Market Place icon visible: {marketplace_visible}"
+                    f"Dashboard icon visible: {dashboard_visible}, Marketplace icon visible: {marketplace_visible}"
                 )
         except Exception as exc:
             record_step(results, "Verified icon-only mode", "fail", page, str(exc))
+
+        # ── EXPAND AGAIN (TEXT BACK) ───────────────────────────────────────────
+        try:
+            page.locator('.side-nav-mini-toggle button.rail-toggle:visible').first.click()
+            page.locator('.side-nav-main').first.wait_for(state="visible", timeout=5000)
+            missing_items = []
+            for menu_item in EXPECTED_MENU_ITEMS:
+                try:
+                    page.locator(f'ul.nav span:has-text("{menu_item}")').first.wait_for(state="visible", timeout=3000)
+                except Exception:
+                    missing_items.append(menu_item)
+            if missing_items:
+                record_step(results, "Menu expanded again with text", "fail", page, f"Missing menu items: {missing_items}")
+            else:
+                record_step(results, "Menu expanded again with text", "pass", page)
+        except Exception as exc:
+            record_step(results, "Menu expanded again with text", "fail", page, str(exc))
 
         # ── FINAL SCREENSHOT ───────────────────────────────────────────────────
         try:

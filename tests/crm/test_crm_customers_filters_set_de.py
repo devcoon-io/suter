@@ -24,6 +24,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import convert_video_to_mp4
+from utils import auth_helper
 
 # Test configuration
 test_name = "CRM Customers - Filter Validation DE (SET)"
@@ -166,7 +167,7 @@ def run_crm_customers_filters_de_test(headless=True, record_video=False, keep_vi
 
         # ── SET LANGUAGE TO DE ─────────────────────────────────────────────────
         def set_language_to_de():
-            account_icon = page.locator('a.nav-link-icon mat-icon:has-text("account_circle")').first
+            account_icon = page.locator("a.user-account-link:visible").first
             account_icon.wait_for(state="visible", timeout=5000)
             account_icon.click()
             page.wait_for_timeout(1500)
@@ -208,13 +209,7 @@ def run_crm_customers_filters_de_test(headless=True, record_video=False, keep_vi
 
         # ── SELECT SET TENANT ──────────────────────────────────────────────────
         def select_set_dropdown():
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            set_option = page.locator('mat-option:has-text("SET")').first
-            set_option.wait_for(state="visible", timeout=10000)
-            set_option.click()
-            page.wait_for_timeout(1000)
+            auth_helper.select_tenant(page, "SET")
 
         try:
             retry_step(select_set_dropdown)
@@ -346,7 +341,7 @@ def run_crm_customers_filters_de_test(headless=True, record_video=False, keep_vi
 
         # ── RESTORE LANGUAGE TO EN ─────────────────────────────────────────────
         def restore_language_to_en():
-            account_icon = page.locator('a.nav-link-icon mat-icon:has-text("account_circle")').first
+            account_icon = page.locator("a.user-account-link:visible").first
             account_icon.wait_for(state="visible", timeout=5000)
             account_icon.click()
             page.wait_for_timeout(1500)

@@ -39,11 +39,13 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from utils import auth_helper
 
 BASE = LOGIN_URL.rsplit("/login", 1)[0]
 KANBAN_URL = f"{BASE}/projects/kanbanBoard"
 
-ALL_TENANTS = ["SET", "SUR", "SUD", "HAG", "HKU", "E4R", "EBR", "DIV"]
+# DIV is never touched.
+ALL_TENANTS = ["SET", "SUR", "SUD", "HAG", "HKU", "E4R", "EBR"]
 
 # Invoicing first and Offered last, matching cleanup_projects.py. Active is not
 # deletable in place — it moves back to Ready, which the later Ready pass then
@@ -82,20 +84,14 @@ def login(page):
 
 
 def select_tenant(page, tenant):
-    """Pick `tenant` in the toolbar dropdown. Returns False if it isn't offered."""
-    trigger = page.locator('mat-form-field.navigation-company-select mat-select').first
-    trigger.wait_for(state="visible", timeout=15000)
-    trigger.click()
-    page.wait_for_timeout(600)
-    options = page.locator("mat-option")
-    options.first.wait_for(state="visible", timeout=10000)
-    for i in range(options.count()):
-        if tenant.lower() in options.nth(i).inner_text().strip().lower():
-            options.nth(i).click()
-            page.wait_for_timeout(2500)
-            return True
-    page.keyboard.press("Escape")
-    return False
+    """Pick `tenant` in the sidebar tenant switcher (SILO-2339).
+
+    Returns False if it isn't offered to this account.
+    """
+    offered = [a.upper() for a in auth_helper.list_tenant_options(page, timeout=15000)]
+    if tenant.upper() not in offered:
+        return False
+    return auth_helper.select_tenant(page, tenant)
 
 
 def open_column(page, column):
@@ -587,6 +583,8 @@ def main():
         shard = (index, total)
 
     tenants = [t.strip().upper() for t in args.tenants.split(",") if t.strip()]
+    if any(t in auth_helper.FORBIDDEN_TENANTS for t in tenants):
+        parser.error(f"tenant(s) {auth_helper.FORBIDDEN_TENANTS} must never be touched")
     columns = [c.strip() for c in args.columns.split(",") if c.strip()]
     jobs = [(t, not args.headed, args.limit, args.dry_run, columns, shard) for t in tenants]
 

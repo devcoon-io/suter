@@ -75,6 +75,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from utils.test_case_id import get_test_case_id
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from utils import auth_helper
 
 test_name = "Billing Dashboard amounts (SET)"
 test_description = ("Non-destructive money regression for the Billing Dashboard: row arithmetic and Swiss "
@@ -93,8 +94,6 @@ API = BASE + "/api"
 DASH_URL = BASE + "/projects/billingDashboard"
 
 TENANT = "SET"
-TENANT_XPATH = ("xpath=/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]"
-                "/div[2]/div[1]/mat-form-field/div")
 
 # billing.invoicePhase.*. The dropdown MUST be driven by these visible labels, never by option
 # index: the option list renders alphabetically (Closing, Initial, Recurring).
@@ -240,7 +239,7 @@ def run(headless=True, record_video=False, keep_video=False):
             return page.evaluate(FETCH_JS, url)
 
         def select_phase(phase):
-            sel = page.locator("app-billing-dashboard mat-toolbar mat-select").first
+            sel = page.locator("app-billing-dashboard .filter-block mat-select").first
             sel.click()
             page.wait_for_timeout(900)
             opts = page.locator("mat-option")
@@ -255,13 +254,13 @@ def run(headless=True, record_video=False, keep_video=False):
 
         def nudge():
             """Re-issue the query for the CURRENT phase (re-picking a selected phase fires nothing)."""
-            box = page.locator('app-billing-dashboard mat-toolbar input[type="text"]').first
+            box = page.locator('app-billing-dashboard .filter-block input[type="text"]').first
             box.click()
             box.press("End")
             page.wait_for_timeout(6500)
 
         def set_search(term):
-            box = page.locator('app-billing-dashboard mat-toolbar input[type="text"]').first
+            box = page.locator('app-billing-dashboard .filter-block input[type="text"]').first
             box.fill(term)
             box.press("End")   # the input is wired to (keyup); fill() alone never fires the request
             page.wait_for_timeout(6500)
@@ -304,10 +303,7 @@ def run(headless=True, record_video=False, keep_video=False):
             switched = False
             for _ in range(3):
                 try:
-                    page.locator(TENANT_XPATH).click(timeout=12000)
-                    page.wait_for_timeout(1200)
-                    page.locator(f'mat-option:has-text("{TENANT}")').first.click()
-                    page.wait_for_timeout(4000)
+                    auth_helper.select_tenant(page, TENANT)
                     switched = True
                     break
                 except Exception:  # noqa: BLE001
@@ -577,9 +573,9 @@ def run(headless=True, record_video=False, keep_video=False):
                     set_search(term)
                     rows = page.evaluate(READ_DASH_JS) or []
                     assert len(rows) == 1, f"search {term!r} returned {len(rows)} rows, expected 1"
-                    prep_btn = page.locator('app-billing-dashboard mat-toolbar '
+                    prep_btn = page.locator('app-billing-dashboard .filter-block '
                                             'button:has(mat-icon:text-is("checklist"))')
-                    money_btn = page.locator('app-billing-dashboard mat-toolbar '
+                    money_btn = page.locator('app-billing-dashboard .filter-block '
                                              'button:has(mat-icon:text-is("attach_money"))').first
                     prep_shown = prep_btn.count() > 0
                     money_before = money_btn.is_enabled()

@@ -21,6 +21,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import get_timestamp, convert_video_to_mp4
+from utils import auth_helper
 
 test_name = "Project Lifecycle - Assign Equipment (SUR)"
 test_description = "Logs in, selects SUR tenant, creates a Warm Air project with S 150 equipment, then navigates to Utilization Planning and verifies that the equipment counts increased in the Warm Air category"
@@ -180,13 +181,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             raise
 
         def select_sur_dropdown():
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            
-            sur_option = page.locator('mat-option:has-text("SUR")').first
-            sur_option.click()
-            page.wait_for_timeout(1000)
+            auth_helper.select_tenant(page, "SUR")
         
         try:
             retry_step(select_sur_dropdown)

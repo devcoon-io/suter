@@ -31,8 +31,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[2]))
 
 BASE = "https://st.sutertechnologies.com"
-TENANT_XPATH = ("xpath=/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]"
-                "/div[1]/div[2]/div[1]/mat-form-field/div")
 SAVE_BTN = ('button:has-text("Save"), button:has-text("Speichern"), '
             'button:has-text("Enregistrer"), button:has-text("Update")')
 FLAGS = ("timeSheetWork", "materialListWork", "additionalServiceWork")

@@ -24,6 +24,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import get_timestamp, convert_video_to_mp4
+from utils import auth_helper
 from tests.invoicing._prep_flow_helpers import commit_preparation_if_present
 
 test_name = "Invoice Timesheet (SET)"
@@ -172,12 +173,7 @@ def run_invoice_timesheet_test(headless=True, record_video=False, keep_video=Fal
 
         # ── Select SET tenant ──────────────────────────────────
         def select_set_dropdown():
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            set_option = page.locator('mat-option:has-text("SET")').first
-            set_option.click()
-            page.wait_for_timeout(1000)
+            auth_helper.select_tenant(page, "SET")
 
         try:
             retry_step(select_set_dropdown)

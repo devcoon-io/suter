@@ -22,6 +22,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import convert_video_to_mp4
+from utils import auth_helper
 
 # Test configuration
 test_name = "Language Change Test - English (EN)"
@@ -34,7 +35,7 @@ RESULTS_PATH = ARTIFACT_DIR / f"{test_slug}.json"
 
 # Expected English menu items
 EXPECTED_MENU_ITEMS_EN = [
-    "Market Place",
+    "Marketplace",
     "Dashboard",
     "Projects",
     "Customers",
@@ -168,13 +169,7 @@ def run_language_test(headless=True, record_video=False, keep_video=False):
         # Step 5: Select SET from dropdown
         try:
             page.wait_for_timeout(2000)
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            
-            set_option = page.locator('mat-option:has-text("SET")').first
-            set_option.click()
-            page.wait_for_timeout(1000)
+            auth_helper.select_tenant(page, "SET")
             record_step(results, "Selected SET from dropdown", "pass", page)
         except Exception as exc:  # noqa: BLE001
             record_step(results, "Selected SET from dropdown", "fail", page, str(exc))
@@ -187,16 +182,16 @@ def run_language_test(headless=True, record_video=False, keep_video=False):
             write_results(results, test_metadata)
             raise
 
-        # Step 6: Click account_circle icon
+        # Step 6: Click the profile entry (SILO-2339: a.user-account-link)
         try:
             page.wait_for_timeout(1000)
-            account_icon = page.locator('mat-icon.material-icons:has-text("account_circle")').first
+            account_icon = page.locator("a.user-account-link:visible").first
             account_icon.wait_for(state="visible", timeout=5000)
             account_icon.click()
             page.wait_for_timeout(2000)
-            record_step(results, "Clicked account_circle icon", "pass", page)
+            record_step(results, "Clicked profile entry", "pass", page)
         except Exception as exc:  # noqa: BLE001
-            record_step(results, "Clicked account_circle icon", "fail", page, str(exc))
+            record_step(results, "Clicked profile entry", "fail", page, str(exc))
             test_end_time = datetime.now(UTC)
             duration_seconds = (test_end_time - test_start_time).total_seconds()
             hours = int(duration_seconds // 3600)

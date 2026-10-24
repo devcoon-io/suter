@@ -23,6 +23,7 @@ from datetime import datetime
 from playwright.sync_api import sync_playwright
 
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from utils import auth_helper
 from tests.invoicing.energy_reinvoice_helpers import parse_periods, find_overlaps
 
 SHOT_DIR = Path(__file__).resolve().parents[2] / "docs" / "artifacts" / "hw8967_energy_live"
@@ -56,11 +57,7 @@ def run(headless=True, search="8967"):
         # ── SET tenant ──
         print("[2] Select SET tenant")
         try:
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(800)
-            page.locator('mat-option:has-text("SET")').first.click()
-            page.wait_for_timeout(1200)
+            auth_helper.select_tenant(page, "SET")
             print("    SET selected")
         except Exception as e:
             print("    tenant select skipped:", e)

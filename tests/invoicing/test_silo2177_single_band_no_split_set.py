@@ -115,7 +115,7 @@ def force_english(page):
     cannot be nested inside ours.
     """
     try:
-        page.locator('a.nav-link-icon mat-icon:has-text("account_circle")').first.click()
+        page.locator("a.user-account-link:visible").first.click()
         page.wait_for_timeout(1500)
         dd = page.locator('mat-select[formcontrolname="preferredLanguage"]').first
         dd.wait_for(state="visible", timeout=10000)

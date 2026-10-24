@@ -7,6 +7,8 @@ Steps (from CSV):
 
 Expected:
   Remote Maintenance button is visible above Log out.
+  Since SILO-2339 it sits inside the Help & Support popover: the Help &
+  Support item is above Log out and the popover lists Remote Maintenance.
 """
 
 import sys
@@ -25,10 +27,11 @@ from utils.auth_helper import (
     goto_login,
 )
 from utils.helpers import TestSession, parse_test_args
+from utils.sidebar_helper import HELP_CARD_ITEM, LOGOUT_LINK, HELP_LINK, close_help, open_help, wait_for_sidebar
 
 ROLE = "super_user"
 test_name = "Verify Remote Maintenance Button Visible"
-test_description = "Remote Maintenance button is visible above Log out."
+test_description = "Help & Support sits above Log out and its popover lists Remote Maintenance."
 test_group = "Auth and Login - UI & Navigation"
 test_slug = "test_remote_maintenance_button_visible"
 
@@ -83,21 +86,39 @@ def run_test(headless=True, record_video=False):
             s.fail_step("Logout icon visible — user authenticated", exc)
             return
 
-        # Expected: Remote Maintenance is visible in the sidebar footer, above Log out.
+        # Expected: Help & Support is in the sidebar footer, above Log out.
         try:
-            rm = page.get_by_text("Remote Maintenance", exact=True).first
-            logout = page.get_by_text("Log out", exact=True).first
-            rm.wait_for(state="visible", timeout=8000)
+            wait_for_sidebar(page)
+            help_link = page.locator(f"{HELP_LINK}:visible").first
+            logout = page.locator(f"{LOGOUT_LINK}:visible").first
+            help_link.wait_for(state="visible", timeout=8000)
             logout.wait_for(state="visible", timeout=8000)
-            rm_box = rm.bounding_box()
+            label = " ".join((help_link.locator("span").first.text_content() or "").split())
+            assert label == "Help & Support", f"Help link label reads '{label}'"
+            help_box = help_link.bounding_box()
             logout_box = logout.bounding_box()
-            assert rm_box and logout_box, "Could not resolve Remote Maintenance / Log out positions"
-            assert rm_box["y"] < logout_box["y"], (
-                f"Remote Maintenance (y={rm_box['y']}) is not above Log out (y={logout_box['y']})"
+            assert help_box and logout_box, "Could not resolve Help & Support / Log out positions"
+            assert help_box["y"] < logout_box["y"], (
+                f"Help & Support (y={help_box['y']}) is not above Log out (y={logout_box['y']})"
             )
-            s.step("Remote Maintenance button visible above Log out", "pass")
+            s.step("Help & Support visible above Log out", "pass")
         except Exception as exc:
-            s.fail_step("Remote Maintenance button visible above Log out", exc, page=page)
+            s.fail_step("Help & Support visible above Log out", exc, page=page)
+            return
+
+        # Expected: the popover shows the Remote Maintenance button.
+        try:
+            open_help(page)
+            rm = page.locator(HELP_CARD_ITEM).filter(has_text="Remote Maintenance").first
+            rm.wait_for(state="visible", timeout=5000)
+            detail = (rm.locator("small").first.text_content() or "").strip()
+            assert detail == "Start a remote session", f"Remote Maintenance detail reads '{detail}'"
+            href = rm.get_attribute("href") or ""
+            assert href.startswith("https://www.pcvisit.de/"), f"Remote Maintenance link is '{href}'"
+            s.step("Remote Maintenance button visible in Help & Support", "pass")
+            close_help(page)
+        except Exception as exc:
+            s.fail_step("Remote Maintenance button visible in Help & Support", exc, page=page)
             return
 
 if __name__ == "__main__":

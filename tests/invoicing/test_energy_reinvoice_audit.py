@@ -34,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from utils.test_case_id import get_test_case_id
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from utils import auth_helper
 
 from tests.invoicing.energy_reinvoice_helpers import (
     REPORTED_PERIODS, find_overlaps, parse_periods)
@@ -126,10 +127,7 @@ def run(headless=True, record_video=False, keep_video=False, tenants=None):
                 page.wait_for_timeout(1200)
             except Exception:
                 pass
-            page.locator("xpath=/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div").click()
-            page.wait_for_timeout(1000)
-            page.locator(f'mat-option:has-text("{code}")').first.click()
-            page.wait_for_timeout(2500)
+            auth_helper.select_tenant(page, code)
 
         try:
             page.goto(LOGIN_URL, wait_until="domcontentloaded", timeout=20000)

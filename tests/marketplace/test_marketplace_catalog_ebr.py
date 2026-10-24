@@ -15,6 +15,7 @@ from playwright.sync_api import sync_playwright
 
 from config.credentials import EMAIL, LOGIN_URL, PASSWORD
 from utils.test_case_id import get_test_case_id
+from utils import auth_helper
 
 test_slug = "marketplace_catalog_ebr"
 ARTIFACT_DIR = Path("docs") / "artifacts" / test_slug
@@ -65,13 +66,11 @@ def run(headless=True, record_video=False, keep_video=False):
             page.locator('input[formcontrolname="password"]').first.fill(PASSWORD)
             page.locator('button[type="submit"]').first.click()
             page.wait_for_url(lambda url: "login" not in url.lower(), timeout=20000)
-            page.locator("xpath=/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div").click()
-            page.get_by_role("option", name="EBR", exact=True).click()
-            page.wait_for_timeout(1500)
+            auth_helper.select_tenant(page, "EBR")
             step("Logged in and selected EBR", "pass", page)
 
-            page.locator('span:has-text("Market Place")').first.click()
-            warm_air = page.locator('a[mat-tab-link]:has-text("Warm air heaters")').first
+            page.locator('ul.menu-list a span:text-is("Marketplace")').first.click()
+            warm_air = page.locator('app-main-nav-bar a:text-is("Warm air heaters")').first
             warm_air.wait_for(state="visible", timeout=10000)
             warm_air.click()
             page.wait_for_timeout(2000)

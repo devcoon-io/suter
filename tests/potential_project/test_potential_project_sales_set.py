@@ -22,6 +22,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import get_timestamp, convert_video_to_mp4
+from utils import auth_helper
 
 # Test configuration
 test_name = "Create Potential Project - Sales (SET)"
@@ -162,12 +163,7 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
         page.wait_for_timeout(500)
 
         def select_set_dropdown():
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            set_option = page.locator('mat-option:has-text("SET")').first
-            set_option.click()
-            page.wait_for_timeout(3000)
+            auth_helper.select_tenant(page, "SET")
         
         try:
             retry_step(select_set_dropdown)

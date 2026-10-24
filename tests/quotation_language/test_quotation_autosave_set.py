@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from utils.test_case_id import get_test_case_id
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from utils import auth_helper
 
 test_name = "Quotation Creation Autosave (SET)"
 test_description = ("Fills the quotation (Proposal) creation wizard, simulates an unexpected "
@@ -99,10 +100,7 @@ def run(headless=True, record_video=False, keep_video=False):
             page.wait_for_timeout(2500)
             record_step(results, "Logged in", "pass", page)
 
-            page.locator("xpath=/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div").click()
-            page.wait_for_timeout(1000)
-            page.locator('mat-option:has-text("SET")').first.click()
-            page.wait_for_timeout(2500)
+            auth_helper.select_tenant(page, "SET")
             record_step(results, "Selected SET tenant", "pass", page)
 
             page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()

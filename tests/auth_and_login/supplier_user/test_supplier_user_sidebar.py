@@ -26,7 +26,7 @@ from utils.auth_helper import (
     select_tenant_if_needed,
 )
 from utils.helpers import TestSession, parse_test_args
-from utils.sidebar_helper import assert_sidebar_has, assert_sidebar_missing, wait_for_sidebar
+from utils.sidebar_helper import assert_help_and_support, assert_sidebar_has, assert_sidebar_missing, wait_for_sidebar
 
 ROLE = "supplier_user"
 test_name = "Verify Supplier User Sidebar"
@@ -102,7 +102,7 @@ def run_test(headless=True, record_video=False):
             return
 
         try:
-            assert_sidebar_has(page, ["Dashboard", "Remote Maintenance", "Log out"])
+            assert_sidebar_has(page, ["Dashboard", "Help & Support", "Log out"])
             s.step("Supplier User sidebar shows expected items", "pass")
         except Exception as exc:
             s.fail_step("Supplier User sidebar shows expected items", exc, page=page)
@@ -114,6 +114,14 @@ def run_test(headless=True, record_video=False):
         except Exception as exc:
             s.fail_step("Restricted items hidden for Supplier User", exc, page=page)
             return
+
+        try:
+            assert_help_and_support(page)
+            s.step("Help & Support popover lists Email support, Call support, Service platform, Remote Maintenance", "pass")
+        except Exception as exc:
+            s.fail_step("Help & Support popover lists Email support, Call support, Service platform, Remote Maintenance", exc, page=page)
+            return
+
 
 if __name__ == "__main__":
     args = parse_test_args(test_name)

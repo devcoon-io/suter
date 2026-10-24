@@ -2,7 +2,7 @@
   "description": "Test suite configuration - add test paths to run them with run_suite.py",
   "suites": {
     "all": {
-      "description": "All tests across all folders (every test_*.py on disk that takes the standard --headless/--record-video contract -- 328). Excludes the two tests/invoicing/test_silo2177_*.py files: they take a required --phase and their phase maps include book/sign/confirm, which submit to Abacus, so they must never run unattended.",
+      "description": "All tests across all folders (every test_*.py on disk that takes the standard --headless/--record-video contract -- 327). Excludes the two tests/invoicing/test_silo2177_*.py files: they take a required --phase and their phase maps include book/sign/confirm, which submit to Abacus, so they must never run unattended. The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24).",
       "tests": [
         "tests/dashboard_functionality/test_ongoing_projects_set.py",
         "tests/dashboard_functionality/test_ongoing_projects_sur.py",
@@ -70,7 +70,6 @@
         "tests/dashboard_functionality/test_weather_check_ebr.py",
         "tests/dashboard_functionality/test_upload_to_owncloud_below_10mb.py",
         "tests/dashboard_functionality/test_upload_to_owncloud_above_10mb.py",
-        "tests/marketplace/test_marketplace_transfer_set_to_div.py",
         "tests/marketplace/test_marketplace_transfer_set_to_e4r.py",
         "tests/marketplace/test_marketplace_transfer_set_to_hag.py",
         "tests/project_testing/test_project_offering_hotwat_hag.py",
@@ -804,7 +803,7 @@
       ]
     },
     "legacy_all": {
-      "description": "All migrated suterautomation tests (180 total)",
+      "description": "All migrated suterautomation tests (180 total) The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24).",
       "tests": [
         "tests/dashboard_functionality/test_ongoing_projects_e4r.py",
         "tests/dashboard_functionality/test_ongoing_projects_hag.py",
@@ -870,7 +869,6 @@
         "tests/invoicing/test_invoice_material_list_set.py",
         "tests/invoicing/test_invoice_status_set.py",
         "tests/invoicing/test_invoice_timesheet_set.py",
-        "tests/marketplace/test_marketplace_transfer_set_to_div.py",
         "tests/marketplace/test_marketplace_transfer_set_to_e4r.py",
         "tests/project_testing/test_project_offering_hotwat_e4r.py",
         "tests/project_testing/test_project_offering_warmair_e4r.py",
@@ -981,9 +979,8 @@
       ]
     },
     "marketplace": {
-      "description": "All marketplace transfer tests",
+      "description": "All marketplace transfer tests The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24).",
       "tests": [
-        "tests/marketplace/test_marketplace_transfer_set_to_div.py",
         "tests/marketplace/test_marketplace_transfer_set_to_e4r.py",
         "tests/marketplace/test_marketplace_transfer_set_to_hag.py",
         "tests/marketplace/test_marketplace_transfer_set_to_hku.py",
@@ -1372,7 +1369,7 @@
       ]
     },
     "deploy_all": {
-      "description": "Deployment run: identical membership to 'all' (328 tests), reordered so invoicing runs first, then pricelist selection/validation, then everything else. Language-changing tests are still auto-quarantined to the end by the runner.",
+      "description": "Deployment run: identical membership to 'all' (327 tests), reordered so invoicing runs first, then pricelist selection/validation, then everything else. Language-changing tests are still auto-quarantined to the end by the runner. The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24).",
       "tests": [
         "tests/invoicing/test_invoice_energy_set.py",
         "tests/invoicing/test_invoice_material_list_set.py",
@@ -1504,7 +1501,6 @@
         "tests/dashboard_functionality/test_weather_check_ebr.py",
         "tests/dashboard_functionality/test_upload_to_owncloud_below_10mb.py",
         "tests/dashboard_functionality/test_upload_to_owncloud_above_10mb.py",
-        "tests/marketplace/test_marketplace_transfer_set_to_div.py",
         "tests/marketplace/test_marketplace_transfer_set_to_e4r.py",
         "tests/marketplace/test_marketplace_transfer_set_to_hag.py",
         "tests/project_testing/test_project_offering_hotwat_hag.py",

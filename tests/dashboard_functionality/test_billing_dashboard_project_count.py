@@ -26,6 +26,7 @@ from playwright.sync_api import Page, sync_playwright
 
 from config.credentials import EMAIL, PASSWORD
 from utils.test_case_id import get_test_case_id
+from utils import auth_helper
 
 BASE_URL = "https://st.sutertechnologies.com"
 BILLING_DASHBOARD_URL = f"{BASE_URL}/projects/billingDashboard"
@@ -74,13 +75,7 @@ def _duration(started):
 
 
 def _select_tenant(page: Page, tenant: str):
-    tenant_select = page.locator("app-side-nav-bar mat-select").first
-    tenant_select.wait_for(state="visible", timeout=15_000)
-    tenant_select.click()
-    option = page.get_by_role("option", name=tenant, exact=True)
-    option.wait_for(state="visible", timeout=10_000)
-    option.click()
-    page.wait_for_timeout(1_000)
+    auth_helper.select_tenant(page, tenant)
 
 
 def _wait_for_billing_list(page: Page):
@@ -99,7 +94,7 @@ def _wait_for_billing_list(page: Page):
 
 
 def _select_billing_phase(page: Page, phase: str):
-    phase_select = page.locator("app-billing-dashboard mat-toolbar mat-select").first
+    phase_select = page.locator("app-billing-dashboard .filter-block mat-select").first
     phase_select.wait_for(state="visible", timeout=15_000)
     if phase_select.inner_text().strip() != phase:
         phase_select.click()
