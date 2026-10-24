@@ -46,8 +46,14 @@ def _label(label: str) -> str:
 
 
 def sidebar(page: Page):
-    """Return a locator for the first sidebar marker on the page."""
-    return page.locator(SIDEBAR_SELECTOR).first
+    """Return a locator for the first VISIBLE sidebar marker on the page.
+
+    After SILO-2339 the rail renders several `._navigationBar` blocks and the
+    first one in DOM order can be hidden (seen for super_user on
+    /superAdmin/config), so `.first` alone waited on a hidden node forever.
+    """
+    visible = ", ".join(f"{part.strip()}:visible" for part in SIDEBAR_SELECTOR.split(","))
+    return page.locator(visible).first
 
 
 def wait_for_sidebar(page: Page, timeout: int = 10000) -> None:
@@ -159,3 +165,59 @@ def help_items(page: Page, timeout: int = 10000) -> list[dict]:
             "href": it.get_attribute("href") or "",
         })
     return out
+
+
+# Help & Support popover entries on staging (side-nav-bar.component.html, SILO-2339).
+EXPECTED_HELP_ITEMS = [
+    {"title": "Email support", "detail": "support@sutergruppe.ch", "href": "mailto:support@sutergruppe.ch"},
+    {"title": "Call support", "detail": "+41 44 743 51 50", "href": "tel:+41447435150"},
+    {"title": "Service platform", "detail": "sutergruppe.atlassian.net",
+     "href": "https://sutergruppe.atlassian.net/servicedesk/customer/portal/1"},
+    {"title": "Remote Maintenance", "detail": "Start a remote session",
+     "href": "https://www.pcvisit.de/kundenbereich/downloads/"},
+]
+
+
+def assert_help_and_support(page: Page, timeout: int = 10000) -> list[dict]:
+    """Assert the SILO-2339 help structure and return the card entries.
+
+    - "Help & Support" is a sidebar item.
+    - Remote Maintenance and the support e-mail are NOT shown in the sidebar
+      itself any more (only inside the popover).
+    - The popover lists exactly Email support, Call support, Service platform
+      and Remote Maintenance, in that order, with their detail text and links,
+      plus the helpdesk hours and an availability status matching Zurich time.
+    The popover is closed again before returning. English UI expected.
+    """
+    wait_for_sidebar(page, timeout=timeout)
+    close_help(page)
+    page.locator(f"{HELP_LINK}:visible").first.wait_for(state="visible", timeout=timeout)
+    for text in ("Remote Maintenance", "support@sutergruppe.ch"):
+        loc = page.get_by_text(text, exact=True)
+        if loc.count() and loc.first.is_visible():
+            raise AssertionError(f"'{text}' is shown in the sidebar outside the Help & Support popover")
+    before = support_available_now()
+    items = help_items(page, timeout=timeout)
+    status = " ".join((page.locator(".help-card .help-card-status").first.text_content() or "").split())
+    after = support_available_now()
+    close_help(page)
+    if items != EXPECTED_HELP_ITEMS:
+        raise AssertionError(f"Help & Support entries differ.\nExpected: {EXPECTED_HELP_ITEMS}\nActual:   {items}")
+    if HELPDESK_HOURS not in status:
+        raise AssertionError(f"Help card status '{status}' does not show the hours '{HELPDESK_HOURS}'")
+    if before == after:  # skip the check if the clock crossed 08:00/17:00 meanwhile
+        want = "Available now" if before else "Currently unavailable"
+        if not status.startswith(want):
+            raise AssertionError(f"Help card status '{status}' should start with '{want}' (Europe/Zurich time)")
+    return items
+
+
+HELPDESK_HOURS = "Mon-Fri 08:00 - 17:00"
+
+
+def support_available_now() -> bool:
+    """Mirror of SideNavBarComponent.isSupportAvailable: Mon-Fri 08:00-17:00 Zurich."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("Europe/Zurich"))
+    return now.weekday() < 5 and 8 <= now.hour < 17

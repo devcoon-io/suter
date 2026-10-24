@@ -11,6 +11,8 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
+import utils.prod_guard  # noqa: F401  blocks bt.sutertechnologies.com in every browser context
+
 # Load .env early so ENVIRONMENT is available.
 _env_file = Path(__file__).parent.parent / ".env"
 if _env_file.exists():
