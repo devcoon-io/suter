@@ -53,3 +53,6 @@ scratch/
 
 # Keep examples
 !.env.example
+
+# Local launchd sync jobs, logs and skill copies (not part of the test suite)
+automation/
