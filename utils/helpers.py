@@ -439,6 +439,9 @@ class TestSession:
         if self.permissions:
             context_options["permissions"] = list(self.permissions)
         self.context = self.browser.new_context(**context_options)
+        # Hard rule: tests never reach production. Abort any request to it at
+        # the network layer, whatever the page or a redirect tries to load.
+        self.context.route("**://bt.sutertechnologies.com/**", lambda route: route.abort())
         self.page = self.context.new_page()
         # Tag the page so record_step finds the screenshot dir without
         # the test having to pass it on every call.

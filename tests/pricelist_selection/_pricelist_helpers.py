@@ -77,23 +77,17 @@ def login(page, email, password, login_url):
 
 
 def select_tenant(page, tenant):
-    """Switch tenant, retrying past stuck overlays. Returns True on success."""
-    for _ in range(3):
+    """Switch tenant via the shared sidebar switcher (SILO-2339). Returns True on success."""
+    from utils.auth_helper import select_tenant as _select
+    for _ in range(2):
         clear_overlays(page)
         try:
-            page.locator(TENANT_XPATH).click(timeout=12000)
-            page.wait_for_timeout(1300)
-            opt = page.locator(f'mat-option:has-text("{tenant}")').first
-            if not opt.count():
-                page.keyboard.press("Escape")
-                return False
-            opt.click()
-            page.wait_for_timeout(4500)
-            return True
+            return _select(page, tenant)
+        except AssertionError:
+            return False
         except Exception:
             try:
                 page.goto(f"{BASE}/dashboard", wait_until="domcontentloaded", timeout=25000)
-                page.wait_for_timeout(2500)
             except Exception:
                 pass
     return False

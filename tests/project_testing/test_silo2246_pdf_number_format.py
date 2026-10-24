@@ -156,11 +156,8 @@ def api(page, path):
 
 
 def switch_tenant(page, tenant):
-    """force=True: a lingering CDK backdrop silently swallows the click."""
-    page.locator(A.TENANT_SELECT_TRIGGER).first.click()
-    page.wait_for_timeout(1000)
-    page.locator(f"mat-option:has-text('{tenant}')").first.click(force=True)
-    page.wait_for_timeout(3000)
+    """Sidebar tenant switcher (SILO-2339), via the shared helper."""
+    A.select_tenant(page, tenant)
 
 
 def classify(text):

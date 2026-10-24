@@ -74,12 +74,9 @@ def login(page):
 
 
 def select_tenant(page, code):
-    page.locator("xpath=/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div").click()
-    page.wait_for_timeout(1000)
-    opt = page.locator(f'mat-option:has-text("{code}")').first
-    opt.wait_for(state="visible", timeout=6000)
-    opt.click()
-    page.wait_for_timeout(2500)
+    """Switch tenant via the shared sidebar switcher (SILO-2339)."""
+    from utils.auth_helper import select_tenant as _select
+    _select(page, code)
 
 
 def _hard_clear_overlays(page):

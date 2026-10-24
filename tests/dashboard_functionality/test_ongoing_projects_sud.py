@@ -132,14 +132,9 @@ def run_ongoing_projects_test(headless=True, record_video=False, keep_video=Fals
 
         # ── SELECT TENANT ──────────────────────────────────────────────────────
         try:
-            page.wait_for_timeout(2000)
-            dropdown_xpath = "/html/body/app-root/div/div[1]/app-side-nav-bar/div/div/div[1]/div[1]/div[2]/div[1]/mat-form-field/div"
-            page.locator(f"xpath={dropdown_xpath}").click()
-            page.wait_for_timeout(1000)
-            
-            tenant_option = page.locator(f'mat-option:has-text("{TENANT_NAME}")').first
-            tenant_option.click()
-            page.wait_for_timeout(2000)
+            # SILO-2339: tenant switcher moved to the sidebar; shared helper.
+            from utils.auth_helper import select_tenant
+            select_tenant(page, TENANT_NAME)
             record_step(results, f"Selected {TENANT_NAME} from dropdown", "pass", page)
         except Exception as exc:
             record_step(results, f"Selected {TENANT_NAME} from dropdown", "fail", page, str(exc))

@@ -3,15 +3,15 @@
 Several tests (``dashboard_functionality/test_language_{german,french}.py`` and the
 CRM / lead-source ``*_de`` / ``*_fr`` variants) change the logged-in account's
 **persisted** ``preferredLanguage`` via /myAccount. They reset it to EN in a
-``finally`` block — but if the test times out and is killed (SIGKILL), ``finally``
+``finally`` block, but if the test times out and is killed (SIGKILL), ``finally``
 never runs, leaving the shared account in German/French. Every test that then logs
 in as the same account sees the wrong language and fails on English selectors
-(e.g. ``mat-option:has-text("Hot Water")`` — the option is "Heisswasser").
+(e.g. ``mat-option:has-text("Hot Water")``, the option is "Heisswasser").
 
 Use this module from a runner to make parallel runs deterministic:
-  * ``reset_language_to_en()`` — force the account back to EN (call before a run,
+  * ``reset_language_to_en()``, force the account back to EN (call before a run,
     and after any language-changing test).
-  * ``is_language_changing(path)`` — True if a test file mutates the account
+  * ``is_language_changing(path)``, True if a test file mutates the account
     language, so the runner can schedule those SERIALLY / LAST and reset after.
 """
 
@@ -27,7 +27,7 @@ _MARKERS = (
 # Any test that *writes* the account's persisted language must be quarantined,
 # however it phrases the selection. Matching only the literal selectors above
 # missed test_quotation_language_multilingual_set.py, which flips the profile to
-# German via ``qa2_change_profile(PROFILE_LANG["de"])`` — an f-string-built
+# German via ``qa2_change_profile(PROFILE_LANG["de"])``, an f-string-built
 # option label that no literal marker can catch. Under parallel workers that one
 # test would flip the shared account to German mid-run and break every
 # concurrent test's English selectors.
@@ -52,7 +52,7 @@ def _mutates_account_language(src: str) -> bool:
         return False
     if not any(hint in src for hint in _MUTATION_HINTS):
         return False
-    # Selecting EN is the baseline restore — harmless concurrently. Only
+    # Selecting EN is the baseline restore, harmless concurrently. Only
     # quarantine when a non-EN target appears somewhere in the file.
     non_en = re.search(r'["\'](DE|FR|Deutsch|Fran[cç]ais|German|French)["\']', src)
     return bool(non_en)
@@ -93,7 +93,8 @@ def reset_language_to_en(headless: bool = True) -> str:
             page.locator('button[type="submit"]:has-text("login")').first.click()
             page.wait_for_url(lambda u: "login" not in u.lower(), timeout=15000)
             page.wait_for_timeout(1500)
-            page.locator('a.nav-link-icon mat-icon:has-text("account_circle")').first.click()
+            # SILO-2339: the profile entry is a.user-account-link (user's name).
+            page.locator('a.user-account-link:visible').first.click()
             page.wait_for_timeout(1200)
             dd = page.locator('mat-select[formcontrolname="preferredLanguage"]').first
             dd.wait_for(state="visible", timeout=8000)

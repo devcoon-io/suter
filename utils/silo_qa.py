@@ -90,12 +90,17 @@ def login(page, role="super_user"):
 
 
 def switch_tenant(page, tenant, settle_ms=3000):
-    """Pick a tenant from the toolbar switcher. force=True because lingering
-    CDK backdrops silently swallow clicks."""
-    page.locator(A.TENANT_SELECT_TRIGGER).first.click()
-    page.wait_for_timeout(1000)
-    page.locator(f"mat-option:has-text('{tenant}')").first.click(force=True)
-    page.wait_for_timeout(settle_ms)
+    """Pick a tenant from the sidebar switcher (SILO-2339) by alias.
+
+    Delegates to auth_helper.select_tenant, which waits on POST /api/reLogin
+    and on the switcher showing the new alias. settle_ms is kept for old
+    callers and no longer used: there is no fixed sleep any more.
+    """
+    A.select_tenant(page, tenant)
+    try:
+        page.wait_for_load_state("networkidle", timeout=10000)
+    except Exception:
+        pass
 
 
 def api(page, path, method="GET", body=None):

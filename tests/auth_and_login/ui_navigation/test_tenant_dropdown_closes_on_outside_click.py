@@ -26,6 +26,8 @@ from utils.auth_helper import (
     goto_login,
     open_tenant_dropdown,
     selected_tenant_label,
+    TENANT_LIST,
+    TENANT_OPTION,
 )
 from utils.helpers import TestSession, parse_test_args
 
@@ -81,9 +83,9 @@ def run_test(headless=True, record_video=False):
 
         try:
             assert_logout_visible(page)
-            s.step("Logout icon visible — user authenticated", "pass")
+            s.step("Logout icon visible, user authenticated", "pass")
         except Exception as exc:
-            s.fail_step("Logout icon visible — user authenticated", exc)
+            s.fail_step("Logout icon visible, user authenticated", exc)
             return
 
         # Expected: opening the tenant dropdown and clicking outside closes it
@@ -91,11 +93,20 @@ def run_test(headless=True, record_video=False):
         try:
             before = selected_tenant_label(page)
             open_tenant_dropdown(page)
-            assert page.locator("mat-option").first.is_visible(), "Tenant dropdown did not open"
+            assert page.locator(TENANT_OPTION).first.is_visible(), "Tenant dropdown did not open"
             # Click the overlay backdrop (outside the panel) to dismiss it.
-            page.mouse.click(5, 5)
-            page.wait_for_timeout(600)
-            assert page.locator("mat-option").count() == 0, (
+            # Click the backdrop element itself, at a blank spot of the top
+            # bar: Playwright then checks the backdrop is the hit target. A raw
+            # page.mouse.click raced the backdrop becoming hit-testable and
+            # landed on the super admin Menu Permissions grid underneath.
+            page.locator(".cdk-overlay-backdrop.cdk-overlay-backdrop-showing").first.click(
+                position={"x": 1700, "y": 40}, timeout=10000
+            )
+            try:
+                page.locator(TENANT_LIST).first.wait_for(state="detached", timeout=3000)
+            except Exception:
+                pass
+            assert page.locator(TENANT_OPTION).count() == 0, (
                 "Tenant dropdown did not close on outside click"
             )
             after = selected_tenant_label(page)
