@@ -18,6 +18,7 @@ from pathlib import Path
 # Add project root to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
+from utils import sales_region_helper as SR
 from utils.test_case_id import get_test_case_id
 
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
@@ -274,8 +275,14 @@ def run_crm_customers_filters_fr_test(headless=True, record_video=False, keep_vi
         # ── FILTER: RÉGION DE VENTE ────────────────────────────────────────────
         try:
             region_select = page.locator('mat-form-field:has(mat-label:has-text("Région de vente")) mat-select').first
-            check_dropdown_options("Région de vente filter", region_select,
-                                   ["Tous", "11", "12", "13", "16", "20"])
+            # Options are the tenant's own region records (GET /api/salesRegion, A-Z) plus
+            # "Tous", never hardcoded names (manual-qa Q-20261024-1).
+            expected = SR.expected_options(page, "fr")
+            shown = SR.rendered_options(page, region_select)
+            record_step(results, f"Région de vente filter - options equal 'All' + the tenant's sales regions A-Z "
+                                 f"({len(expected) - 1} region(s))",
+                        "pass" if shown == expected else "fail", page,
+                        None if shown == expected else f"rendered {shown}, expected {expected}")
         except Exception as exc:
             record_step(results, "Région de vente filter - opened dropdown", "fail", page, str(exc))
 

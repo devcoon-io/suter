@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
+from utils import sales_region_helper as SR
 from utils.test_case_id import get_test_case_id
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
@@ -42,7 +43,8 @@ FILTERS = [
     {
         "label": "Sales region", "mat_label": "Sales region",
         "defaults": [],
-        "test_options": ["11", "12", "13", "16", "20"],
+        "test_options": [],  # filled at run time from GET /api/salesRegion
+        "sales_region": True,
     },
     {
         "label": "Blacklist", "mat_label": "Blacklist",
@@ -307,8 +309,52 @@ def run_crm_customers_filters_functionality_test(headless=True, record_video=Fal
         initial_count = get_customer_count(page)
         record_step(results, f"Initial customer count: {initial_count}", "pass", page)
 
+        # ── SALES REGION: options are data, verify by content ─────────────────
+        # The filter offers the tenant's own region records (GET /api/salesRegion) and matches
+        # them exactly against each customer's free-text Sales region (manual-qa Q-20261024-1).
+        # So: pick each offered region, and every customer the app then shows must carry
+        # exactly that region, with the shown total equal to the API count. A region no
+        # customer carries is a staging data gap (SKIP), not a filter defect.
+        def verify_sales_region_filter(mat_label):
+            select = page.locator(f'mat-form-field:has(mat-label:has-text("{mat_label}")) mat-select').first
+            apply_btn = lambda: page.locator('button[aria-label="Close"]').first  # noqa: E731
+            regions = list(dict.fromkeys(SR.tenant_sales_region_names(page)))
+            if not regions:
+                record_step(results, f"{mat_label}: SKIP - the tenant owns no sales region records, "
+                                     f"so the filter offers only 'All' (staging data gap)", "pass", page)
+                return
+            for region in regions:
+                try:
+                    body = SR.apply_region_filter(page, select, region, SR.ALL_LABEL["en"], apply_btn)
+                    api_count = body.get("count")
+                    shown_regions = SR.card_regions(page, "en")
+                    shown_count = get_customer_count(page)
+                    if not api_count:
+                        record_step(results, f"{mat_label} - '{region}': SKIP - no customer of this tenant "
+                                             f"carries Sales region '{region}' under the default filters "
+                                             f"(staging data gap), nothing to verify", "pass", page)
+                    else:
+                        wrong = [r for r in shown_regions if r != region]
+                        ok = shown_regions and not wrong and shown_count == api_count
+                        record_step(results, f"{mat_label} - '{region}' shows only customers with that "
+                                             f"region ({shown_count} of API {api_count})",
+                                    "pass" if ok else "fail", page,
+                                    None if ok else f"card regions {shown_regions[:10]}, shown total "
+                                                    f"{shown_count}, API count {api_count}")
+                    SR.reset_region_filter(page, select, SR.ALL_LABEL["en"], apply_btn)
+                    back = get_customer_count(page)
+                    record_step(results, f"{mat_label} - '{region}' restored to default ({back})",
+                                "pass" if back == initial_count else "fail", page,
+                                None if back == initial_count else f"count {back} != initial {initial_count}")
+                except Exception as exc:
+                    page.keyboard.press("Escape")
+                    record_step(results, f"{mat_label} - '{region}' error", "fail", page, str(exc))
+
         # ── TEST EACH FILTER ───────────────────────────────────────────────────
         for f in FILTERS:
+            if f.get("sales_region"):
+                verify_sales_region_filter(f["mat_label"])
+                continue
             label = f["label"]
             mat_label = f["mat_label"]
             defaults = f["defaults"]
