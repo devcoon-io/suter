@@ -104,14 +104,14 @@ async (url) => {
 """
 
 # NOTE: the *matNoDataRow ("No data found") row also carries class="mat-row" but holds a single
-# colspan cell, so real data rows are the ones with more than one <td>.
+# colspan cell without the mat-column-name class, so it is never counted as a data row.
 READ_ROWS_JS = r"""() => {
   const t = document.querySelector('table[mat-table]');
   if (!t) return {rows: null, names: []};
-  const rows = [...t.querySelectorAll('tbody tr.mat-row')]
-      .map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim()))
-      .filter(cells => cells.length > 1);
-  return {rows: rows.length, names: rows.map(r => r[0])};
+  // Project name read by column (td.mat-column-name), not position (SILO-2252 added columns).
+  const names = [...t.querySelectorAll('tbody tr.mat-row td.mat-column-name')]
+      .map(td => td.innerText.trim());
+  return {rows: names.length, names: names};
 }"""
 
 

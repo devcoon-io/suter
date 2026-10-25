@@ -104,8 +104,12 @@ PHASE_LABELS = {
 }
 PHASES = ("initial", "recurring", "closing")
 
-# Dashboard column order (billing-dashboard.component.html): name, boardTotal, boardReported,
-# totalOpen, totalPayed, totalAbacus, boardAccumulated, controls.
+# Dashboard cells are read by column (matColumnDef -> td.mat-column-<def>), never by position:
+# SILO-2252 inserted projectManager / invoicingInterval / lastInvoiceDate / preparation between
+# name and the money columns. DASH_COLS is the order READ_DASH_JS returns them in, and COLS the
+# payload field each money column renders (billing-dashboard.component.html on origin/staging).
+DASH_COLS = ("name", "boardTotal", "boardReported", "totalOpen", "totalPayed", "totalAbacus",
+             "boardAccumulated")
 COLS = ("totalAll", "totalBilled", "totalOpen", "totalPayed", "totalAbacus", "totalDelta")
 
 MONEY_RE = re.compile(r"^-?\d{1,3}('\d{3})*\.\d{2}$")
@@ -129,23 +133,38 @@ async (url) => {
 }
 """
 
-# The *matNoDataRow ("No data found") row also carries class="mat-row" but holds one colspan cell.
-READ_DASH_JS = r"""() => {
+# The *matNoDataRow ("No data found") row also carries class="mat-row" but holds one colspan cell
+# and no mat-column-name cell. A column missing from a row reads as '' so the arithmetic and
+# formatting steps report it as unreadable instead of silently shifting.
+READ_DASH_JS = r"""(cols) => {
   const t = document.querySelector('table[mat-table]');
   if (!t) return null;
   return [...t.querySelectorAll('tbody tr.mat-row')]
-      .map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim()))
-      .filter(cells => cells.length > 1);
+      .filter(tr => tr.querySelector('td.mat-column-name'))
+      .map(tr => cols.map(c => {
+        const td = tr.querySelector('td.mat-column-' + c);
+        return td ? td.innerText.trim() : '';
+      }));
 }"""
 
-READ_PROJECT_JS = r"""() => {
+# Project Invoicing > Billing table (project-invoice-billing.component.html), read by column in
+# the fixed order checkbox, description, accumulated, billed, amount. The optional `prepayment`
+# column (shown for prepayment projects) is skipped, so r[1] is the description and the last three
+# entries are Accumulated / Billed / Amount whatever columns the screen shows.
+PROJECT_COLS = ("checkbox", "description", "accumulated", "billed", "amount")
+READ_PROJECT_JS = r"""(cols) => {
   const t = document.querySelector('table[mat-table]');
   if (!t) return null;
+  const pick = tr => cols.map(c => {
+    const td = tr.querySelector('td.mat-column-' + c);
+    return td ? td.innerText.trim() : '';
+  });
+  const foot = t.querySelector('tr.mat-footer-row');
   return {
     headers: [...t.querySelectorAll('thead th')].map(e => e.innerText.trim()),
-    rows: [...t.querySelectorAll('tbody tr.mat-row')].map(
-        tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim())),
-    footer: [...t.querySelectorAll('tr.mat-footer-row td')].map(td => td.innerText.trim()),
+    rows: [...t.querySelectorAll('tbody tr.mat-row')]
+        .filter(tr => tr.querySelector('td.mat-column-description')).map(pick),
+    footer: foot ? pick(foot) : [],
   };
 }"""
 
@@ -333,7 +352,7 @@ def run(headless=True, record_video=False, keep_video=False):
                     nudge()
                 mine = [x for x in seen if f"phase={phase}" in x["url"]]
                 payload = (mine[-1]["json"].get("projects") or []) if mine else []
-                cells = page.evaluate(READ_DASH_JS) or []
+                cells = page.evaluate(READ_DASH_JS, list(DASH_COLS)) or []
                 captured[phase] = {"cells": cells, "payload": payload}
                 page.screenshot(path=str(SCREENSHOT_DIR / f"{len(results) + 1:02d}-phase-{phase}.jpeg"),
                                 type="jpeg", quality=45)
@@ -502,7 +521,7 @@ def run(headless=True, record_video=False, keep_video=False):
                 page.goto(f"{BASE}/projects/kanbanBoard/{pr.get('_id')}?navItem=proposal",
                           wait_until="domcontentloaded", timeout=45000)
                 page.wait_for_timeout(15000)
-                tbl = page.evaluate(READ_PROJECT_JS)
+                tbl = page.evaluate(READ_PROJECT_JS, list(PROJECT_COLS))
                 page.screenshot(path=str(SCREENSHOT_DIR / f"{len(results) + 1:02d}-project-billing-"
                                                           f"{_slug(nm)[:28]}.jpeg"),
                                 type="jpeg", quality=45)
@@ -571,7 +590,7 @@ def run(headless=True, record_video=False, keep_video=False):
                 try:
                     select_phase("recurring")
                     set_search(term)
-                    rows = page.evaluate(READ_DASH_JS) or []
+                    rows = page.evaluate(READ_DASH_JS, list(DASH_COLS)) or []
                     assert len(rows) == 1, f"search {term!r} returned {len(rows)} rows, expected 1"
                     prep_btn = page.locator('app-billing-dashboard .filter-block '
                                             'button:has(mat-icon:text-is("checklist"))')
