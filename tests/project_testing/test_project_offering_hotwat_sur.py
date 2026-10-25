@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
+from utils.customer_helper import pick_first_non_red_customer_option
 from utils.test_case_id import get_test_case_id
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
@@ -359,9 +360,7 @@ def run_project_offering_test(headless=True, record_video=False, keep_video=Fals
             page.wait_for_timeout(1000)
             inp.click()
             page.wait_for_timeout(2000)
-            option = page.locator('mat-option').first
-            option.wait_for(state="visible", timeout=5000)
-            option.click()
+            pick_first_non_red_customer_option(page)  # RED credit check -> prepayment project
             page.wait_for_timeout(1000)
 
         try:

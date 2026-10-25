@@ -18,6 +18,9 @@ import re
 import time
 from datetime import datetime, UTC
 
+from utils.customer_helper import pick_first_non_red_customer_option
+from utils.project_devices_helper import product_group_select
+
 BASE = "https://st.sutertechnologies.com"
 
 
@@ -179,9 +182,7 @@ def create_offer_project(page, prefix="Test_PC", application="Warm Air", device_
         page.wait_for_timeout(800)
         ci.click()
         page.wait_for_timeout(2000)
-        opt = page.locator("mat-option").first
-        opt.wait_for(state="visible", timeout=5000)
-        opt.click()
+        pick_first_non_red_customer_option(page)  # RED credit check -> prepayment project
         page.wait_for_timeout(1000)
     retry_step(select_customer)
 
@@ -411,7 +412,7 @@ def assign_physical_device(page, project_name, device_name="S 150"):
     retry_step(drag_to_project)
 
     def pick_and_drag_into_slot():
-        dd = page.locator('mat-form-field.pr-20 mat-select').first
+        dd = product_group_select(page)
         dd.wait_for(state="visible", timeout=5000)
         dd.click(); page.wait_for_timeout(1000)
         opt = page.locator(f'mat-option span.mat-option-text:has-text("{device_name}")').first

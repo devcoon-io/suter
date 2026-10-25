@@ -13,6 +13,9 @@ milestone progress (and screenshots).
 import time
 from datetime import datetime, UTC
 
+from utils.customer_helper import pick_first_non_red_customer_option
+from utils.project_devices_helper import product_group_select
+
 
 def retry_step(func, max_attempts=3, wait_seconds=6):
     last_error = None
@@ -214,9 +217,8 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         ci = page.locator('input[aria-label="Project customer"]:visible').first
         ci.scroll_into_view_if_needed(); page.wait_for_timeout(1000)
         ci.click(); page.wait_for_timeout(2000)
-        opt = page.locator('mat-option').first
-        opt.wait_for(state="visible", timeout=5000)
-        opt.click(); page.wait_for_timeout(1000)
+        pick_first_non_red_customer_option(page)  # RED credit check -> prepayment project
+        page.wait_for_timeout(1000)
     retry_step(select_customer)
 
     def click_create_button():
@@ -352,7 +354,7 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         retry_step(drag_device_to_project)
 
     def select_s150_and_drag():
-        dd = page.locator('mat-form-field.pr-20 mat-select').first
+        dd = product_group_select(page)
         dd.wait_for(state="visible", timeout=5000)
         dd.click(); page.wait_for_timeout(1000)
         opt = page.locator(f'mat-option span.mat-option-text:has-text("{device_name}")').first

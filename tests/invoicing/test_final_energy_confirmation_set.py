@@ -16,6 +16,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
+from utils.customer_helper import pick_first_non_red_customer_option
+from utils.project_devices_helper import product_group_select
 from utils.test_case_id import get_test_case_id
 
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
@@ -369,9 +371,7 @@ def run_final_energy_confirmation_test(headless=True, record_video=False, keep_v
             page.wait_for_timeout(1000)
             customer_input.click()
             page.wait_for_timeout(2000)
-            customer_option = page.locator('mat-option').first
-            customer_option.wait_for(state="visible", timeout=5000)
-            customer_option.click()
+            pick_first_non_red_customer_option(page)  # RED credit check -> prepayment project
             page.wait_for_timeout(1000)
 
         try:
@@ -567,7 +567,7 @@ def run_final_energy_confirmation_test(headless=True, record_video=False, keep_v
 
         # Select S 150 from dropdown and drag a physical device onto the S 150 slot
         def select_s150_and_drag():
-            equipment_dropdown = page.locator('mat-form-field.pr-20 mat-select').first
+            equipment_dropdown = product_group_select(page)
             equipment_dropdown.wait_for(state="visible", timeout=5000)
             equipment_dropdown.click()
             page.wait_for_timeout(1000)
