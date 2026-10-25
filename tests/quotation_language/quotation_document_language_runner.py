@@ -77,6 +77,9 @@ def run_document_language_test(tenant, headless=True, record_video=False, keep_v
         ctx_opts = {"viewport": {"width": 1920, "height": 1080}, "accept_downloads": True} if headless \
             else {"no_viewport": True, "accept_downloads": True}
         context = browser.new_context(**ctx_opts)
+        # The Suki chat launcher (app-chat-assistant) covers the offer print icon.
+        from utils.overlay_helper import install_overlay_neutralizer
+        install_overlay_neutralizer(context)
         page = context.new_page()
         # Playwright's default action timeout is 30s. This family wraps its
         # steps in retry(attempts=3) and the suite retries once more, so a

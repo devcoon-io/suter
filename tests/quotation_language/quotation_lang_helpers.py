@@ -304,8 +304,14 @@ def download_document(page, index, save_path):
     prints = page.locator('mat-icon:text-is("print")')
     if prints.count() <= index:
         return None
-    with page.expect_download(timeout=12000) as di:
-        prints.nth(index).click(force=True)
+    # No force-click: the Suki chat launcher docks over the right edge where the offer
+    # print icon sits, and a forced click opened Suki instead (no download). The overlay
+    # neutralizer makes the launcher click-through; a normal click lets Playwright prove
+    # the icon itself receives it.
+    icon = prints.nth(index)
+    icon.scroll_into_view_if_needed()
+    with page.expect_download(timeout=30000) as di:
+        icon.click()
     dl = di.value
     dl.save_as(str(save_path))
     page.wait_for_timeout(500)
