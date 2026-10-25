@@ -15,6 +15,7 @@ from pathlib import Path
 # Add project root to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
+from utils.nav_tabs import nav_tab, active_nav_tab_text
 from utils.test_case_id import get_test_case_id
 
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
@@ -248,12 +249,15 @@ def run_projects_navigation_test(headless=True, record_video=False, keep_video=F
             silo_link.click()
             page.wait_for_timeout(2000)
 
-            open_tab = page.locator('a[mat-tab-link]:has-text("Open")')
+            # Open / Confirmed / Delivered moved from mat-tab-link to app-toolbar-nav-bar.
+            open_tab = nav_tab(page, "Open")
             open_tab.wait_for(state="visible", timeout=10000)
-            confirmed_tab = page.locator('a[mat-tab-link]:has-text("Confirmed")')
+            confirmed_tab = nav_tab(page, "Confirmed")
             confirmed_tab.wait_for(state="visible", timeout=5000)
-            delivered_tab = page.locator('a[mat-tab-link]:has-text("Delivered")')
+            delivered_tab = nav_tab(page, "Delivered")
             delivered_tab.wait_for(state="visible", timeout=5000)
+            assert active_nav_tab_text(page).lower() == "open", \
+                f"orders list opened on {active_nav_tab_text(page)!r}, expected Open"
             record_step(results, "Silo/Tank Refilling page loaded - Open, Confirmed, Delivered tabs visible", "pass", page)
         except Exception as exc:
             record_step(results, "Silo/Tank Refilling page loaded", "fail", page, str(exc))
@@ -294,7 +298,9 @@ def run_projects_navigation_test(headless=True, record_video=False, keep_video=F
             billing_link.click()
             page.wait_for_timeout(2000)
             
-            project_header = page.locator('div.mat-sort-header-content:has-text("Project")')
+            # SILO-2252 added a "Project Manager" column, so match the name column's header.
+            project_header = page.locator('app-billing-dashboard th.mat-column-name div.mat-sort-header-content',
+                                          has_text=re.compile(r"^\s*Project\s*$"))
             project_header.wait_for(state="visible", timeout=10000)
             record_step(results, "Billing Dashboard page loaded - Project header visible", "pass", page)
         except Exception as exc:

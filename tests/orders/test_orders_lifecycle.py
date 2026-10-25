@@ -24,6 +24,8 @@ from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import convert_video_to_mp4
 from utils import auth_helper
+from utils.silo_qa import api as qa_api
+from utils.nav_tabs import nav_tab
 
 # Test configuration
 test_name = "Orders Lifecycle Test"
@@ -96,6 +98,7 @@ def run_orders_lifecycle_test(headless=True, record_video=False, keep_video=Fals
         from utils.overlay_helper import install_overlay_neutralizer
         install_overlay_neutralizer(context)
         page = context.new_page()
+        created_orders = []  # ids of orders this run created; deleted at the end
 
         zoom_level = os.environ.get('PLAYWRIGHT_ZOOM')
         if zoom_level:
@@ -273,11 +276,18 @@ def run_orders_lifecycle_test(headless=True, record_video=False, keep_video=Fals
         try:
             create_button = page.locator('button:has-text("create")').first
             create_button.wait_for(state="visible", timeout=5000)
-            create_button.click()
-            page.wait_for_timeout(3000)
-            record_step(results, "Clicked Create button", "pass", page)
+            with page.expect_response(lambda r: r.request.method == "POST"
+                                      and re.search(r"/api/order(\?|$)", r.url), timeout=20000) as resp_info:
+                create_button.click()
+            created = resp_info.value.json() or {}
+            order_id = created.get("_id")
+            assert resp_info.value.status == 200 and order_id, \
+                f"POST /api/order -> {resp_info.value.status}, body has no _id"
+            created_orders.append(order_id)
+            record_step(results, f"Clicked Create button (order {order_id} created)", "pass", page)
         except Exception as exc:  # noqa: BLE001
             record_step(results, "Clicked Create button", "fail", page, str(exc))
+            _cleanup_orders(page, created_orders, results)
             write_results(results, test_metadata)
             browser.close()
             return
@@ -286,14 +296,16 @@ def run_orders_lifecycle_test(headless=True, record_video=False, keep_video=Fals
         try:
             page.wait_for_timeout(2000)
             # Click on the first order in the table (top row)
-            top_order_link = page.locator('td.mat-column-number a').first
+            # Open the order this run created (routerLink ends in its id), not just the top row.
+            top_order_link = page.locator(f'td.mat-column-number a[href$="/{order_id}"]').first
             top_order_link.wait_for(state="visible", timeout=10000)
-            order_text = top_order_link.inner_text()
+            order_text = top_order_link.inner_text().strip()
             top_order_link.click()
             page.wait_for_timeout(2000)
             record_step(results, f"Clicked on top order: {order_text}", "pass", page)
         except Exception as exc:  # noqa: BLE001
             record_step(results, "Clicked on top order", "fail", page, str(exc))
+            _cleanup_orders(page, created_orders, results)
             write_results(results, test_metadata)
             browser.close()
             return
@@ -312,6 +324,7 @@ def run_orders_lifecycle_test(headless=True, record_video=False, keep_video=Fals
             record_step(results, "Entered 1 in Ordered (t) field", "pass", page)
         except Exception as exc:  # noqa: BLE001
             record_step(results, "Entered 1 in Ordered (t) field", "fail", page, str(exc))
+            _cleanup_orders(page, created_orders, results)
             write_results(results, test_metadata)
             browser.close()
             return
@@ -325,29 +338,43 @@ def run_orders_lifecycle_test(headless=True, record_video=False, keep_video=Fals
             record_step(results, "Clicked Confirm button", "pass", page)
         except Exception as exc:  # noqa: BLE001
             record_step(results, "Clicked Confirm button", "fail", page, str(exc))
+            _cleanup_orders(page, created_orders, results)
             write_results(results, test_metadata)
             browser.close()
             return
 
-        # Step 18: Verify the confirm succeeded — we return to the orders list, and the
-        # confirmed order drops out of the open/scheduled list.
+        # Step 18: Verify the confirm. Confirm saves status 'confirmed' and goes back to the
+        # Open list, which may now be EMPTY (that was the only open order), so wait for the
+        # list to finish loading (paginator range label) instead of for a row. Then prove it
+        # three ways: gone from Open, listed under Confirmed, and status read back from the API.
         try:
-            page.wait_for_timeout(2000)
-            page.locator('td.mat-column-number').first.wait_for(state="visible", timeout=10000)
-            still_present = page.locator(f'td.mat-column-number a:has-text("{order_text}")').count()
-            if still_present == 0:
-                record_step(results, f"Verified order {order_text} left the open list after confirm", "pass", page)
-            else:
-                # The list may retain confirmed rows; confirm still succeeded since we
-                # returned to the populated orders list.
-                record_step(results, "Order confirmed; returned to orders list", "pass", page)
+            page.wait_for_url(re.compile(r"/projects/orders(\?|$)"), timeout=15000)
+            page.locator("mat-paginator .mat-paginator-range-label").first.wait_for(
+                state="visible", timeout=15000)
+            page.wait_for_load_state("networkidle", timeout=15000)
+            in_open = page.locator(f'td.mat-column-number a[href$="/{order_id}"]').count()
+            assert in_open == 0, f"order {order_text} is still in the Open list after confirm"
+            stored = qa_api(page, f"/api/order?id={order_id}")
+            data = stored.get("json") or {}
+            assert stored.get("status") == 200, f"GET /api/order?id={order_id} -> {stored.get('status')}"
+            assert data.get("status") == "confirmed", \
+                f"order {order_text} saved with status {data.get('status')!r}, expected 'confirmed'"
+            assert float(data.get("amountOfTons") or 0) == 1.0, \
+                f"order {order_text} saved amountOfTons {data.get('amountOfTons')!r}, expected 1"
+            nav_tab(page, "Confirmed").click()
+            page.locator(f'td.mat-column-number a[href$="/{order_id}"]').first.wait_for(
+                state="visible", timeout=15000)
+            record_step(results, f"Verified order {order_text} confirmed: gone from Open, listed under "
+                                 f"Confirmed, API status 'confirmed' with 1 t", "pass", page)
         except Exception as exc:  # noqa: BLE001
             record_step(results, "Verified order confirmed", "fail", page, str(exc))
+            _cleanup_orders(page, created_orders, results)
             write_results(results, test_metadata)
             browser.close()
             return
 
         try:
+            _cleanup_orders(page, created_orders, results)
             # Take final screenshot
             page.screenshot(path=str(SCREENSHOT_DIR / "final-orders-lifecycle-test-complete.jpeg"), full_page=False, type="jpeg", quality=50)
             record_step(results, "Final screenshot captured - Orders lifecycle test complete", "pass", page)
@@ -393,6 +420,23 @@ def run_orders_lifecycle_test(headless=True, record_video=False, keep_video=Fals
                         write_results(results, test_metadata)
             
             context.close()
+
+
+def _cleanup_orders(page, order_ids, results):
+    """Delete the orders this run created (DELETE /api/order/<id>, the same call as the
+    order page's Delete button) and prove each is gone with a GET."""
+    for oid in list(order_ids):
+        if not oid:
+            continue
+        try:
+            res = qa_api(page, f"/api/order/{oid}", method="DELETE")
+            back = qa_api(page, f"/api/order?id={oid}")
+            gone = res.get("status") == 200 and not (back.get("json") or {}).get("_id")
+            record_step(results, f"Cleanup: deleted test order {oid}", "pass" if gone else "fail", None,
+                        None if gone else f"DELETE -> {res.get('status')}, GET after -> {back.get('json')}")
+            order_ids.remove(oid)
+        except Exception as exc:  # noqa: BLE001
+            record_step(results, f"Cleanup: deleted test order {oid}", "fail", None, str(exc))
 
 
 def write_results(results, test_metadata=None):
