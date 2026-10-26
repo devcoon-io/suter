@@ -265,8 +265,19 @@ def run(headless=True, record_video=False, keep_video=False):
             # The comparison is against what the SAME entry is called on the Time Sheet tab, not
             # against a hard-coded string: whatever text that column shows is demonstrably available
             # to the UI, so the Service row has no excuse for showing anything else.
-            want = norm(sheet)
-            match = [r for r in rows if want and want in norm(" ".join(r["cells"]))]
+            # The Time Sheet tab shows the text in the UI language (EN here) and the Service row in
+            # the project/invoice language (DE for SET), e.g. "Assembly / disassembly according to
+            # effective effort" vs "Montage / Demontage nach effektivem Aufwand" (2026-10-26).
+            # Accept any language variant of the SAME position's invoice text or description.
+            variants = {norm(sheet)} if sheet else set()
+            for pos in positions:
+                texts = []
+                for field in ("invoiceText", "description"):
+                    v = pos.get(field)
+                    texts += [x for x in (v.values() if isinstance(v, dict) else [v]) if isinstance(x, str) and x]
+                if any(norm(t) == norm(sheet) for t in texts):
+                    variants |= {norm(t) for t in texts}
+            match = [r for r in rows if any(w and w in norm(" ".join(r["cells"])) for w in variants)]
             fallback = [r for r in rows if any(FALLBACK_RE.match(c) for c in r["cells"])]
 
             if not rows:

@@ -41,9 +41,21 @@ def txt(d):
     return (d.get("de") or d.get("en") or d.get("fr") or "") if isinstance(d, dict) else str(d or "")
 
 
+# Since commit 6a9900d8b ("added labels to pricelists") the Time Sheet price-list picker
+# appends the position's application, e.g. "Assembly / disassembly WL (WA)", "Journey time (DH)"
+# (getApplicationSuffix in project-time-sheet.component.ts). Compare positions without it.
+APP_SUFFIX = re.compile(r"\s*\([A-Z\u00c4\u00d6\u00dc]{1,4}\)\s*$")
+
+
+def strip_app_suffix(label):
+    return APP_SUFFIX.sub("", label or "")
+
+
 def matches_label(desc, label):
-    """True if `desc` is the same position as `label`, allowing for DE/EN naming."""
-    norm = lambda s: re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
+    """True if `desc` is the same position as `label`, allowing for DE/EN naming and the
+    picker's application suffix."""
+    norm = lambda s: re.sub(r"[^a-z0-9]+", " ", strip_app_suffix(s).lower()).strip()
+    desc, label = strip_app_suffix(desc), strip_app_suffix(label)
     a, b = norm(desc), norm(label)
     if a == b:
         return True
@@ -135,8 +147,13 @@ def tiers_of(item):
 
 
 def find_position(items, label):
+    """The position whose de, en or fr description is `label`. Matching every language matters:
+    SET renamed some German descriptions to "(Löschen) ..." on staging (2026-09/10) while the
+    English one stayed the same."""
     for i in items:
-        if matches_label(txt(i.get("description")), label):
+        d = i.get("description")
+        names = [v for v in d.values() if v] if isinstance(d, dict) else [txt(d)]
+        if any(matches_label(n, label) for n in names):
             return i
     return None
 
@@ -511,7 +528,7 @@ def select_pricelist(page, label):
     sel.click()
     page.wait_for_timeout(1700)
     opt = page.locator("div.cdk-overlay-pane mat-option").filter(
-        has_text=re.compile(rf"^\s*{re.escape(label)}\s*$"))
+        has_text=re.compile(rf"^\s*{re.escape(strip_app_suffix(label))}(\s*\([A-Z\u00c4\u00d6\u00dc]{{1,4}}\))?\s*$"))
     if not opt.count():
         opt = page.locator(f'div.cdk-overlay-pane mat-option:text-is("{label}")')
     if not opt.count():
