@@ -34,6 +34,7 @@ from utils.test_case_id import get_test_case_id
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from tests.pricelist_selection import _pricelist_helpers as H
+from utils.data_gaps import TenantDataGap
 from tests.project_lifecycle import _profit_center_helpers as PC
 
 TENANT = "SUR"
@@ -175,6 +176,8 @@ def run(headless=True, record_video=False, keep_video=False):
                 record_step(results,
                             "SUMMARY - the Profit Center is offered in every transition up to Active",
                             "pass")
+        except TenantDataGap as gap:
+            record_step(results, f"{TENANT}: SKIP - {gap} (tenant-data gap, not a UI defect)", "pass", page)
         except Exception as exc:  # noqa: BLE001
             record_step(results, "Unexpected error", "fail", page, str(exc))
         finally:

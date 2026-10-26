@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from utils.data_gaps import TenantDataGap, no_equipment_warning
 
 # Quotation-language dropdown labels (full names) keyed by ISO-ish code.
 LANG_LABEL = {"de": "Deutsch", "fr": "Français", "en": "English"}
@@ -28,6 +29,8 @@ def retry(func, attempts=3, wait=6):
     for i in range(1, attempts + 1):
         try:
             return func()
+        except TenantDataGap:
+            raise  # a proven data gap does not change on a retry
         except Exception as exc:  # noqa: BLE001
             last = exc
             if i < attempts:
@@ -251,6 +254,9 @@ def create_sales_offer(page, project_name):
         btn.wait_for(state="visible", timeout=10000)
         btn.click()
         page.wait_for_timeout(2500)
+        if no_equipment_warning(page):
+            raise TenantDataGap("the Sales product of this tenant has no equipment, so the app refuses "
+                                "to create the quotation ('The project doesn't contain any equipment')")
         page.locator('h3:has-text("Offer Nr.:")').first.wait_for(state="visible", timeout=30000)
         page.wait_for_timeout(1500)
     retry(create)
@@ -342,8 +348,20 @@ def read_overview_language(page):
             page.wait_for_timeout(2000)
     except Exception:
         pass
+    # The Overview row is now "Project Language:" with the value in the next cell (it was
+    # "Proposal Language: <lang>" in one element). Read the label's next sibling; keep the old
+    # one-element form as a fallback.
     return page.evaluate(r"""()=>{
-      const el=[...document.querySelectorAll('*')].find(e=>/Proposal Language:/i.test(e.textContent||'')&&(e.textContent||'').length<140);
-      const m=el&&(el.textContent||'').match(/Proposal Language:\s*([A-Za-zÀ-ÿ]+)/i);
+      const own=e=>[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+      const label=[...document.querySelectorAll('body *')].find(
+        e=>/^((?:Proposal|Project) Language|Projektsprache|Angebotssprache|Offertsprache|Langue de l'offre|Langue du projet):?$/i.test(own(e)) || /^((?:Proposal|Project) Language|Projektsprache|Angebotssprache|Offertsprache|Langue de l'offre|Langue du projet):?$/i.test((e.innerText||'').trim()));
+      if(label){
+        let sib=label.nextElementSibling;
+        while(sib && !(sib.innerText||'').trim()) sib=sib.nextElementSibling;
+        const v=sib&&(sib.innerText||'').trim().match(/^[A-Za-zÀ-ÿ]+/);
+        if(v) return v[0];
+      }
+      const el=[...document.querySelectorAll('*')].find(e=>/((?:Proposal|Project) Language|Projektsprache|Angebotssprache|Offertsprache|Langue de l'offre|Langue du projet):/i.test(e.textContent||'')&&(e.textContent||'').length<140);
+      const m=el&&(el.textContent||'').match(/(?:Proposal|Project) Language:\s*([A-Za-zÀ-ÿ]+)/i);
       return m?m[1].trim():'';
     }""")

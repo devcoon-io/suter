@@ -33,6 +33,7 @@ from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import convert_video_to_mp4
 from utils import auth_helper
+from tests.quotation_language import quotation_lang_helpers as H
 
 test_name = "Multilingual Quotation Creation with Autosave (SET)"
 test_description = ("Creates a Sales offer in French and verifies the multilingual quotation "
@@ -175,8 +176,10 @@ def download_offer_document_language(page):
 
 
 def read_proposal_language_overview(page):
-    """Open the project's Overview tab and read the stored 'Proposal Language: <lang>'.
-    This is the offer_language that all follow-up documents inherit."""
+    """Open the project's Overview tab and read the stored quotation language.
+    This is the offer_language that all follow-up documents inherit. The row is now labelled
+    "Project Language" with the value in the next cell; the shared helper handles both layouts
+    and the DE/FR labels."""
     try:
         ov = page.locator('a[mat-tab-link]:has-text("Overview"), a[mat-tab-link]:has-text("Übersicht"), a[mat-tab-link]:has-text("Aperçu")').first
         if ov.count():
@@ -184,12 +187,7 @@ def read_proposal_language_overview(page):
             page.wait_for_timeout(2000)
     except Exception:
         pass
-    return page.evaluate(r"""()=>{
-      const el=[...document.querySelectorAll('*')].find(e=>/(Proposal Language|Angebotssprache|Offertsprache|Langue de l'offre):/i.test(e.textContent||'')&&(e.textContent||'').length<140);
-      if(!el) return '';
-      const m=(el.textContent||'').match(/(?:Proposal Language|Angebotssprache|Offertsprache|Langue de l'offre):\s*([A-Za-zÀ-ÿ]+)/i);
-      return m?m[1].trim():'';
-    }""")
+    return H.read_overview_language(page)
 
 
 def run(headless=True, record_video=False, keep_video=False):

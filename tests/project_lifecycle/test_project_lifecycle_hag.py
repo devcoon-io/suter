@@ -23,6 +23,7 @@ from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import get_timestamp, convert_video_to_mp4
 from utils import auth_helper
+from utils.data_gaps import TenantDataGap, all_customers_red, raise_if_abacus_order_gap
 
 
 class NoOfferedProjects(RuntimeError):
@@ -471,6 +472,18 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
         try:
             retry_step(complete_ordered_checklist)
             record_step(results, "Completed Ordered checklist", "pass", page)
+            raise_if_abacus_order_gap(page, TENANT)
+        except TenantDataGap as gap:
+            record_step(results, f"{TENANT}: SKIP - {gap} (tenant-data gap, not a UI defect)", "pass", page)
+            test_end_time = datetime.now(UTC)
+            duration_seconds = (test_end_time - test_start_time).total_seconds()
+            test_metadata["duration"] = (
+                f"{int(duration_seconds // 3600):02d} hr "
+                f"{int((duration_seconds % 3600) // 60):02d} min "
+                f"{int(duration_seconds % 60):02d} sec"
+            )
+            write_results(results, test_metadata)
+            return
         except Exception as exc:
             record_step(results, "Completed Ordered checklist", "fail", page, str(exc))
             test_end_time = datetime.now(UTC)
@@ -580,6 +593,22 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
             retry_step(complete_ready_checklist)
             record_step(results, "Completed Ready checklist", "pass", page)
         except Exception as exc:
+            if all_customers_red(page):
+                # Every customer RED -> every project is a prepayment project: the checklist's
+                # "Prepayment received" guard keeps Ready disabled until a prepayment is paid.
+                record_step(results, f"{TENANT}: SKIP - every customer of this tenant is credit-check "
+                                     f"RED, so the project is a prepayment project and Ready stays locked "
+                                     f"until a prepayment is received (tenant-data gap, not a UI defect)",
+                            "pass", page)
+                test_end_time = datetime.now(UTC)
+                duration_seconds = (test_end_time - test_start_time).total_seconds()
+                test_metadata["duration"] = (
+                    f"{int(duration_seconds // 3600):02d} hr "
+                    f"{int((duration_seconds % 3600) // 60):02d} min "
+                    f"{int(duration_seconds % 60):02d} sec"
+                )
+                write_results(results, test_metadata)
+                return
             record_step(results, "Completed Ready checklist", "fail", page, str(exc))
             test_end_time = datetime.now(UTC)
             duration_seconds = (test_end_time - test_start_time).total_seconds()

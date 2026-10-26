@@ -19,6 +19,7 @@ import time
 from datetime import datetime, UTC
 
 from utils.customer_helper import pick_first_non_red_customer_option
+from utils.data_gaps import TenantDataGap, all_customers_red, no_equipment_warning
 from utils.project_devices_helper import product_group_select
 
 BASE = "https://st.sutertechnologies.com"
@@ -182,7 +183,13 @@ def create_offer_project(page, prefix="Test_PC", application="Warm Air", device_
         page.wait_for_timeout(800)
         ci.click()
         page.wait_for_timeout(2000)
-        pick_first_non_red_customer_option(page)  # RED credit check -> prepayment project
+        try:
+            pick_first_non_red_customer_option(page)  # RED credit check -> prepayment project
+        except AssertionError:
+            if all_customers_red(page):
+                raise TenantDataGap("every customer of this tenant is credit-check RED, so any new "
+                                    "project is a prepayment project and cannot go Ordered -> Ready")
+            raise
         page.wait_for_timeout(1000)
     retry_step(select_customer)
 
@@ -193,7 +200,14 @@ def create_offer_project(page, prefix="Test_PC", application="Warm Air", device_
         page.wait_for_timeout(3000)
     retry_step(create)
 
-    page.locator('h3:has-text("Offer Nr.:")').first.wait_for(state="visible", timeout=30000)
+    offer_nr = page.locator('h3:has-text("Offer Nr.:")').first
+    try:
+        offer_nr.wait_for(state="visible", timeout=30000)
+    except Exception:
+        if no_equipment_warning(page):
+            raise TenantDataGap(f"the {application} product of this tenant has no equipment, so the "
+                                f"proposal cannot be created ('The project doesn't contain any equipment')")
+        raise
     page.wait_for_timeout(2000)
     return project_name
 

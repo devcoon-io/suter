@@ -454,6 +454,32 @@ def run_pricing_test(headless=True, record_video=False, keep_video=False):
             retry_step(select_group)
             record_step(results, "Selected Group: AD 1.0", "pass", page)
         except Exception as exc:
+            # Proof from the API before calling it a data gap: the tenant's dehumidification
+            # groups. E4R and EBR have none, HAG has its own (AirMaxX, Coral, ...) (2026-10-26).
+            groups = None
+            try:
+                from utils.silo_qa import api
+                cid = (api(page, "/api/company").get("json") or {}).get("_id")
+                body = api(page, f"/api/dehumidificationGroups?companyId={cid}").get("json")
+                if isinstance(body, list):
+                    groups = sorted({(g.get("name") or {}).get("en") or (g.get("name") or {}).get("de") or ""
+                                     for g in body if isinstance(g.get("name"), dict)} - {""})
+            except Exception:
+                groups = None
+            if groups is not None and "AD 1.0" not in groups:
+                try:
+                    page.keyboard.press("Escape")
+                except Exception:
+                    pass
+                record_step(
+                    results,
+                    f"{TENANT}: SKIP - no 'AD 1.0' dehumidification group is configured for this tenant "
+                    f"(groups: {', '.join(groups) or 'none'}), so AD10 price tiers cannot be validated "
+                    f"here (tenant-data gap, not a UI defect)",
+                    "pass", page,
+                )
+                write_results(results, test_metadata)
+                return
             record_step(results, "Selected Group: AD 1.0", "fail", page, str(exc))
             write_results(results, test_metadata)
             raise

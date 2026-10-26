@@ -23,6 +23,7 @@ from playwright.sync_api import sync_playwright
 from config.credentials import EMAIL, LOGIN_URL, PASSWORD
 from utils.test_case_id import get_test_case_id
 from utils import auth_helper
+from utils.customer_helper import pick_first_non_red_customer_option
 
 
 def _slugify(value: str) -> str:
@@ -299,8 +300,17 @@ def run_project_creation_test(*, tenant: str, application: str, test_file: str,
                     "customer autocomplete has nothing to offer and the proposal "
                     "cannot be completed (tenant-data gap, not a UI defect)"
                 ) from exc
-            customer_options.first.click()
-            record("Selected project customer", "pass", page)
+            # RED credit check turns the project into a prepayment project, which
+            # locks Ordered -> Ready for the lifecycle tests that pick it up later.
+            try:
+                picked = pick_first_non_red_customer_option(page)
+                record(f"Selected project customer (not credit-check RED): {picked.split(',')[0]}", "pass", page)
+            except AssertionError:
+                # Every customer of the tenant is RED (EBR on staging): an offer can still be
+                # created; it just becomes a prepayment project.
+                customer_options.first.click()
+                record("Selected project customer (every customer of this tenant is credit-check RED, "
+                       "so this is a prepayment project)", "pass", page)
 
             create = page.locator('button[mat-flat-button]:has-text("create")').first
             create.wait_for(state="visible", timeout=10000)
