@@ -88,7 +88,9 @@ COPY_KEY = "equipments"
 DIALOG_COMPONENT = "APP-MANUAL-INVOICE-EQUIPMENT-CHANGE-DIALOG"
 DATE = "2026-09-01"
 
-ARTIFACT_DIR = Path("docs") / "artifacts" / "silo2242_regression"
+# run_suite.py reads docs/artifacts/<test_slug>/<test_slug>.json; any other folder is scored
+# as "no report" = FAILED even when every step passed (2026-10-26).
+ARTIFACT_DIR = Path("docs") / "artifacts" / test_slug
 SCREENSHOT_DIR = ARTIFACT_DIR / "screenshots"
 RESULTS_PATH = ARTIFACT_DIR / f"{test_slug}.json"
 

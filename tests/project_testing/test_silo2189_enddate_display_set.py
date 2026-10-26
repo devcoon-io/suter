@@ -67,7 +67,9 @@ test_slug = "silo2189_enddate_display_set"
 TENANT = "SET"
 
 BASE = "https://st.sutertechnologies.com"
-ARTIFACT_DIR = Path("docs") / "artifacts" / "silo2189" / "req2b_req3"
+# run_suite.py reads docs/artifacts/<test_slug>/<test_slug>.json; any other folder is scored
+# as "no report" = FAILED even when every step passed (2026-10-26).
+ARTIFACT_DIR = Path("docs") / "artifacts" / test_slug
 SCREENSHOT_DIR = ARTIFACT_DIR / "screenshots"
 RESULTS_PATH = ARTIFACT_DIR / f"{test_slug}.json"
 

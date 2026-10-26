@@ -74,7 +74,9 @@ test_group = "Project Testing"
 test_slug = "silo2246_pdf_number_format"
 
 BASE = "https://st.sutertechnologies.com"
-ARTIFACT_DIR = Path("docs") / "artifacts" / "silo2246_regression"
+# run_suite.py reads docs/artifacts/<test_slug>/<test_slug>.json; any other folder is scored
+# as "no report" = FAILED even when every step passed (2026-10-26).
+ARTIFACT_DIR = Path("docs") / "artifacts" / test_slug
 SCREENSHOT_DIR = ARTIFACT_DIR / "screenshots"
 PDF_DIR = ARTIFACT_DIR / "pdfs"
 RESULTS_PATH = ARTIFACT_DIR / f"{test_slug}.json"

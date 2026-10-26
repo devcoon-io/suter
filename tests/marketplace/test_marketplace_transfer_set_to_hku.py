@@ -226,7 +226,8 @@ def run_marketplace_transfer_test(headless=True, record_video=False, keep_video=
             user_dropdown.click()
             page.wait_for_timeout(1000)
             
-            hku_option = page.locator('mat-option:has-text("HKU")').first
+            # The User list shows company names, not aliases: HKU is "Heizkurier GmbH".
+            hku_option = page.locator('mat-option:has-text("Heizkurier GmbH")').first
             hku_option.wait_for(state="visible", timeout=3000)
             hku_option.click()
             page.wait_for_timeout(1000)

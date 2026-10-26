@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from utils.customer_helper import pick_first_non_red_customer_option
 from utils.test_case_id import get_test_case_id
+from utils.utilization_helper import offered_counts
 
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
@@ -307,25 +308,13 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
 
         def record_initial_counts():
             nonlocal initial_counts
-            page.wait_for_timeout(2000)
-            
-            offered_rows = page.locator('div.mat-tree-node:has(span:has-text("Offered"))')
-            row_count = offered_rows.count()
-            
-            equipment_names = ["S 150"]
-            
-            for i, equip_name in enumerate(equipment_names):
-                if i < row_count:
-                    row = offered_rows.nth(i)
-                    count_cell = row.locator('span.count-value').nth(1)
-                    try:
-                        count_text = count_cell.inner_text(timeout=3000)
-                        initial_counts[equip_name] = int(count_text) if count_text.strip() else 0
-                    except Exception:
-                        initial_counts[equip_name] = 0
-            
+            got = offered_counts(page, "S 150")
+            if not got.get("found"):
+                raise RuntimeError("S 150 'Offered' row not found in the utilization tree")
+            # Sum over the shown days: the new project adds one per day it covers.
+            initial_counts["S 150"] = got["total"]
             return initial_counts
-        
+
         try:
             counts = retry_step(record_initial_counts)
             record_step(results, f"Recorded initial counts - S 150: {counts['S 150']}", "pass", page)
@@ -766,39 +755,20 @@ def run_login_flow(headless=True, record_video=False, keep_video=False):
 
         def record_final_counts_and_verify():
             nonlocal final_counts
-            page.wait_for_timeout(2000)
-            
-            offered_rows = page.locator('div.mat-tree-node:has(span:has-text("Offered"))')
-            row_count = offered_rows.count()
-            
-            equipment_names = ["S 150"]
-            
-            for i, equip_name in enumerate(equipment_names):
-                if i < row_count:
-                    row = offered_rows.nth(i)
-                    count_cell = row.locator('span.count-value').nth(1)
-                    try:
-                        count_text = count_cell.inner_text(timeout=3000)
-                        final_counts[equip_name] = int(count_text) if count_text.strip() else 0
-                    except Exception:
-                        final_counts[equip_name] = 0
-            
-            all_increased = True
-            for equip_name in equipment_names:
-                expected = initial_counts[equip_name] + 1
-                actual = final_counts[equip_name]
-                if actual != expected:
-                    all_increased = False
-            
-            return all_increased
-        
+            got = offered_counts(page, "S 150")
+            if not got.get("found"):
+                raise RuntimeError("S 150 'Offered' row not found in the utilization tree")
+            final_counts["S 150"] = got["total"]
+            # The new Offered project with one S 150 covers at least one shown day.
+            return final_counts["S 150"] > initial_counts["S 150"]
+
         try:
             verification_passed = retry_step(record_final_counts_and_verify)
             
-            details = f"Initial: S 150={initial_counts['S 150']} | Final: S 150={final_counts['S 150']}"
+            details = f"S 150 Offered (sum over shown days) initial={initial_counts['S 150']} | final={final_counts['S 150']}"
             
             if verification_passed:
-                record_step(results, f"Verification PASSED - All counts increased by 1. {details}", "pass", page)
+                record_step(results, f"Verification PASSED - S 150 Offered utilization increased. {details}", "pass", page)
             else:
                 record_step(results, f"Verification FAILED - Counts did not increase as expected. {details}", "fail", page)
         except Exception as exc:
