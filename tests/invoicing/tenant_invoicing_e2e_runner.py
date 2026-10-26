@@ -128,7 +128,10 @@ def run_tenant_invoicing_e2e_test(*, tenant: str, test_file: str, headless: bool
             message = " ".join(rejected.group(0).split())
             # Staging Abacus has no usable employee for this tenant's time sheet booking.
             if "is not employed" in message or "Person no. is mandatory" in message:
-                raise TenantDataGap(f"staging Abacus rejected the invoice: {message[:400]}")
+                why = re.search(r"because:\s*(.+?)\s*(?:Nothing from|$)", message)
+                raise TenantDataGap(f"staging Abacus rejected the invoice line ("
+                                    f"{why.group(1) if why else message[:300]}): the time sheet "
+                                    f"employee has no employed Abacus person on this tenant")
             raise RuntimeError(f"Abacus rejected the invoice: {message[:400]}")
         invoiced = "Created Date" in body or bool(re.search(r"AbacusIds:\s*\[\s*\d+", body))
         return preparation_committed, body if invoiced else ""
