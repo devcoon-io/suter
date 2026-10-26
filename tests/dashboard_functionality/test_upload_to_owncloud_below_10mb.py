@@ -22,6 +22,7 @@ from utils.test_case_id import get_test_case_id
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from config.feature_flags import OWNCLOUD_ENABLED, OWNCLOUD_DISABLED_REASON
 from utils.helpers import get_timestamp, convert_video_to_mp4
 from utils import auth_helper
 
@@ -108,6 +109,14 @@ def run_upload_below_10mb_test(headless=True, record_video=False, keep_video=Fal
     video_filename = None
 
     results = []
+    if not OWNCLOUD_ENABLED:
+        # Reported as skipped by run_suite.py (overall_status "skip" + SKIP step).
+        results.append({"step": f"SKIP - {OWNCLOUD_DISABLED_REASON}", "status": "pass"})
+        with open(RESULTS_PATH, "w") as f:
+            json.dump({**test_metadata, "overall_status": "skip",
+                       "skip_reason": OWNCLOUD_DISABLED_REASON, "steps": results}, f, indent=2)
+        print(f"SKIP - {OWNCLOUD_DISABLED_REASON}")
+        return
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless, args=["--start-maximized"])
 

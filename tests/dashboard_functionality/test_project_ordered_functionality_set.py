@@ -22,6 +22,7 @@ from utils.test_case_id import get_test_case_id
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from config.feature_flags import OWNCLOUD_ENABLED, OWNCLOUD_DISABLED_REASON
 from utils.helpers import convert_video_to_mp4
 from utils import auth_helper
 
@@ -600,11 +601,17 @@ def run_project_ordered_test(headless=True, record_video=False, keep_video=False
             owncloud_tab.click()
             page.wait_for_timeout(2000)
             
-            acquisition_text = page.locator('strong:has-text("Acquisition/")')
-            acquisition_text.wait_for(state="visible", timeout=10000)
-            record_step(results, "OwnCloud tab - Acquisition text visible", "pass", page)
+            if OWNCLOUD_ENABLED:
+                acquisition_text = page.locator('strong:has-text("Acquisition/")')
+                acquisition_text.wait_for(state="visible", timeout=10000)
+                record_step(results, "OwnCloud tab - Acquisition text visible", "pass", page)
+            else:
+                # OwnCloud is off on staging: the tab must still open and say the
+                # project has no OwnCloud folder (folder tree not checked).
+                page.get_by_text("not integrated with Owncloud").first.wait_for(state="visible", timeout=10000)
+                record_step(results, f"OwnCloud tab opens and shows 'not integrated' (folder tree not checked: {OWNCLOUD_DISABLED_REASON})", "pass", page)
         except Exception as exc:
-            record_step(results, "OwnCloud tab - Acquisition text visible", "fail", page, str(exc))
+            record_step(results, "OwnCloud tab check", "fail", page, str(exc))
             has_failures = True
 
         # ==================== FINAL SCREENSHOT ====================
