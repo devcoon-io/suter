@@ -25,6 +25,7 @@ from utils.test_case_id import get_test_case_id
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from config.feature_flags import OWNCLOUD_ENABLED, OWNCLOUD_DISABLED_REASON
 from utils.helpers import get_timestamp, convert_video_to_mp4
 from utils import auth_helper
 from tests.invoicing._prep_flow_helpers import commit_preparation_if_present
@@ -970,49 +971,54 @@ def run_invoice_timesheet_test(headless=True, record_video=False, keep_video=Fal
             write_results(results, test_metadata)
             raise
 
-        # Wait for Documents popup to appear
-        def wait_for_documents_popup():
-            documents_label = page.locator('span:has-text("Documents")').first
-            documents_label.wait_for(state="visible", timeout=15000)
-            page.wait_for_timeout(1000)
+        # The signed time sheet PDF is uploaded to OwnCloud and only then the
+        # Documents dialog opens. With OwnCloud off there is no dialog.
+        if OWNCLOUD_ENABLED:
+            # Wait for Documents popup to appear
+            def wait_for_documents_popup():
+                documents_label = page.locator('span:has-text("Documents")').first
+                documents_label.wait_for(state="visible", timeout=15000)
+                page.wait_for_timeout(1000)
 
-        try:
-            retry_step(wait_for_documents_popup)
-            record_step(results, "Documents popup appeared", "pass", page)
-        except Exception as exc:
-            record_step(results, "Documents popup appeared", "fail", page, str(exc))
-            write_results(results, test_metadata)
-            raise
+            try:
+                retry_step(wait_for_documents_popup)
+                record_step(results, "Documents popup appeared", "pass", page)
+            except Exception as exc:
+                record_step(results, "Documents popup appeared", "fail", page, str(exc))
+                write_results(results, test_metadata)
+                raise
 
-        # Click "Send to customer"
-        def click_send_to_customer():
-            send_button = page.locator('button:has-text("Send to customer")').first
-            send_button.wait_for(state="visible", timeout=5000)
-            send_button.click()
-            page.wait_for_timeout(2000)
+            # Click "Send to customer"
+            def click_send_to_customer():
+                send_button = page.locator('button:has-text("Send to customer")').first
+                send_button.wait_for(state="visible", timeout=5000)
+                send_button.click()
+                page.wait_for_timeout(2000)
 
-        try:
-            retry_step(click_send_to_customer)
-            record_step(results, "Clicked Send to customer", "pass", page)
-        except Exception as exc:
-            record_step(results, "Clicked Send to customer", "fail", page, str(exc))
-            write_results(results, test_metadata)
-            raise
+            try:
+                retry_step(click_send_to_customer)
+                record_step(results, "Clicked Send to customer", "pass", page)
+            except Exception as exc:
+                record_step(results, "Clicked Send to customer", "fail", page, str(exc))
+                write_results(results, test_metadata)
+                raise
 
-        # Close the Documents popup
-        def close_documents_popup():
-            close_icon = page.locator('mat-icon:has-text("close")').first
-            close_icon.wait_for(state="visible", timeout=5000)
-            close_icon.click()
-            page.wait_for_timeout(2000)
+            # Close the Documents popup
+            def close_documents_popup():
+                close_icon = page.locator('mat-icon:has-text("close")').first
+                close_icon.wait_for(state="visible", timeout=5000)
+                close_icon.click()
+                page.wait_for_timeout(2000)
 
-        try:
-            retry_step(close_documents_popup)
-            record_step(results, "Closed Documents popup", "pass", page)
-        except Exception as exc:
-            record_step(results, "Closed Documents popup", "fail", page, str(exc))
-            write_results(results, test_metadata)
-            raise
+            try:
+                retry_step(close_documents_popup)
+                record_step(results, "Closed Documents popup", "pass", page)
+            except Exception as exc:
+                record_step(results, "Closed Documents popup", "fail", page, str(exc))
+                write_results(results, test_metadata)
+                raise
+        else:
+            record_step(results, f"Documents dialog not expected after signing ({OWNCLOUD_DISABLED_REASON})", "pass", page)
 
         # Navigate to Time Sheet page (sidebar/nav link)
         def navigate_to_timesheet_page():
