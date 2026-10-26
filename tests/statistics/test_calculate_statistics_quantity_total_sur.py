@@ -50,13 +50,22 @@ def record_step(results, name, status, page=None, details=None):
 
 
 def parse_number(text):
-    """Parse number from text, handling Swiss formatting (apostrophes and commas)"""
-    # Remove apostrophes (thousand separators) and replace comma with dot for decimal
-    cleaned = text.strip().replace("'", "").replace(",", ".")
-    try:
-        return float(cleaned)
-    except ValueError:
-        return 0.0
+    """Parse a displayed number in any tenant locale.
+
+    CH tenants show 74'923.17 (or 74’923.17), DE/AT tenants (HKU, E4R, SUD) show
+    74.923,17. The last '.' or ',' followed by 1-2 digits is the decimal mark;
+    every other separator is a thousands mark. Unparsable text raises, so a
+    misread cell can never turn into a silent 0.
+    """
+    cleaned = re.sub(r"[\s'\u2019\u00a0]", "", text.strip())
+    m = re.fullmatch(r"(-?[\d.,]*?)(?:[.,](\d{1,2}))?", cleaned)
+    if not cleaned or not m or not re.search(r"\d", cleaned):
+        raise ValueError(f"Cannot parse number from {text!r}")
+    whole = re.sub(r"[.,]", "", m.group(1))
+    frac = m.group(2) or "0"
+    if not re.fullmatch(r"-?\d+", whole):
+        raise ValueError(f"Cannot parse number from {text!r}")
+    return float(f"{whole}.{frac}")
 
 
 def run_statistics_test(headless=True, record_video=False, keep_video=False):
@@ -156,8 +165,14 @@ def run_statistics_test(headless=True, record_video=False, keep_video=False):
         try:
             stats_link = page.locator('ul.menu-list a:has(mat-icon[data-mat-icon-name="statistics"]):visible').first
             stats_link.wait_for(state="visible", timeout=10000)
-            stats_link.click()
-            page.wait_for_timeout(3000)
+            # Read the page only after the sales statistics request has answered and
+            # the progress bar is gone; reading earlier gave all-empty cells (= 0).
+            with page.expect_response(lambda r: "/statisticsProjectSale" in r.url and r.request.method == "GET", timeout=60000) as resp_info:
+                stats_link.click()
+            if not resp_info.value.ok:
+                raise AssertionError(f"statisticsProjectSale returned HTTP {resp_info.value.status}")
+            page.locator("mat-progress-bar").first.wait_for(state="hidden", timeout=30000)
+            page.locator('h6:has-text("Quantity:")').first.wait_for(state="visible", timeout=10000)
             record_step(results, "Navigated to Statistics page", "pass", page)
         except Exception as exc:
             record_step(results, "Navigated to Statistics page", "fail", page, str(exc))
@@ -226,7 +241,7 @@ def run_statistics_test(headless=True, record_video=False, keep_video=False):
             quantity_heading.wait_for(state="visible", timeout=5000)
             quantity_text = quantity_heading.inner_text().strip()
             # Extract number after "Quantity: "
-            quantity_match = re.search(r'Quantity:\s*([\d\']+)', quantity_text)
+            quantity_match = re.search(r'Quantity:\s*([\d\'\u2019.,]+)', quantity_text)
             if quantity_match:
                 displayed_quantity = int(parse_number(quantity_match.group(1)))
             
@@ -240,7 +255,7 @@ def run_statistics_test(headless=True, record_video=False, keep_video=False):
             total_heading.wait_for(state="visible", timeout=5000)
             total_text = total_heading.inner_text().strip()
             # Extract number after "Total: "
-            total_match = re.search(r'Total:\s*([\d\'\.,]+)', total_text)
+            total_match = re.search(r'Total:\s*(-?[\d\'\u2019.,]+)', total_text)
             if total_match:
                 displayed_total = parse_number(total_match.group(1))
             
@@ -283,8 +298,10 @@ def run_statistics_test(headless=True, record_video=False, keep_video=False):
             )
 
         # ── VERIFY TOTAL MATCH ─────────────────────────────────────────────────
-        # Allow small floating point difference (0.01)
-        if abs(calculated_total - displayed_total) < 0.01:
+        # Each category total is shown rounded to the cent, so their sum can differ from the
+        # rounded grand total by up to half a cent per category (seen 0.01 on SET, 2026-10-26).
+        rounding_tolerance = 0.005 * len(categories) + 1e-9
+        if abs(calculated_total - displayed_total) <= rounding_tolerance:
             record_step(
                 results,
                 f"Total matches: {calculated_total:.2f} ≈ {displayed_total:.2f}",
