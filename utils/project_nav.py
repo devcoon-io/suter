@@ -44,3 +44,31 @@ def open_project_in_state(page, pid, state_label, timeout=45000):
         raise RuntimeError(
             f"project {pid} is not {marker} (title: {title!r}, api status: "
             f"{project_status(page, pid)!r})") from exc
+
+
+TIME_SHEET_TAB = 'a[mat-tab-link]:has-text("Time Sheet"), a[mat-tab-link]:has-text("Arbeitsstunden")'
+
+_KM_SELECT_FILLED_JS = """() => {
+  const field = [...document.querySelectorAll('mat-form-field')].find(
+      f => /Km from location|Km ab Standort|Km depuis/i.test(f.innerText || ''));
+  if (!field) return true;
+  const sel = field.querySelector('mat-select');
+  return !!sel && !sel.classList.contains('mat-select-empty');
+}"""
+
+
+def open_time_sheet_tab(page, timeout=30000):
+    """Open the project's Time Sheet tab and wait until its records have loaded.
+
+    "Km from location" is only filled when GET /api/timeSheetsForProject/<id> answers
+    (project.locationTimeSheet ||= company.locations[0]); acting before that saves a record
+    without a location and reads an empty select (Largo, Q-20261026-3)."""
+    tab = page.locator(TIME_SHEET_TAB).first
+    tab.wait_for(state="visible", timeout=10000)
+    try:
+        with page.expect_response(lambda r: "/timeSheetsForProject/" in r.url and r.request.method == "GET",
+                                  timeout=timeout):
+            tab.click()
+    except Exception:
+        pass  # tab was already open, so no new request; the select check below still applies
+    page.wait_for_function(_KM_SELECT_FILLED_JS, timeout=timeout)

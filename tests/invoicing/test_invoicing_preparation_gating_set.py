@@ -36,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from utils.test_case_id import get_test_case_id
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
-from utils.project_nav import project_id_from_url
+from utils.project_nav import open_time_sheet_tab, project_id_from_url
 from utils.silo_qa import api
 from zoneinfo import ZoneInfo
 from utils import auth_helper
@@ -248,8 +248,7 @@ def run(headless=True, record_video=False, keep_video=False):
             # (Save/Remove); on INVOICED entries that toggle is gone (locked after invoice).
             # Verified non-destructively — the record is closed WITHOUT saving.
             def open_ts_record(pg):
-                pg.locator('a[mat-tab-link]:has-text("Time Sheet"), a[mat-tab-link]:has-text("Arbeitsstunden")').first.click()
-                pg.wait_for_timeout(2200)
+                open_time_sheet_tab(pg)
                 if pg.evaluate("()=>/No data found/i.test(document.body.innerText)"):
                     return None
                 dl = pg.locator('tr td a').first
@@ -310,8 +309,7 @@ def run(headless=True, record_video=False, keep_video=False):
                              f"record with a unique date ({len(recs)} records)")
                     else:
                         day = zurich_day(target.get("date"))
-                        page.locator('a[mat-tab-link]:has-text("Time Sheet"), a[mat-tab-link]:has-text("Arbeitsstunden")').first.click()
-                        page.wait_for_timeout(2200)
+                        open_time_sheet_tab(page)
                         page.locator("tr td a").filter(has_text=day).first.click()
                         page.wait_for_timeout(1500)
                         rec = page.evaluate(r"""()=>{

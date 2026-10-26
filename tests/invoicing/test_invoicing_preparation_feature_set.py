@@ -41,6 +41,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from utils.test_case_id import get_test_case_id
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from utils.project_nav import open_time_sheet_tab
 from utils import auth_helper
 from tests.invoicing._prep_flow_helpers import build_active_project_with_timesheet, retry_step
 
@@ -189,8 +190,7 @@ def run(headless=True, record_video=False, keep_video=False):
             # exposes an `edit_calendar` toggle that flips it to an editable "Update record"
             # (Save/Remove). Verified non-destructively — closed WITHOUT saving.
             try:
-                page.locator('a[mat-tab-link]:has-text("Time Sheet"), a[mat-tab-link]:has-text("Arbeitsstunden")').first.click()
-                page.wait_for_timeout(2200)
+                open_time_sheet_tab(page)
                 page.locator('tr td a').first.click(); page.wait_for_timeout(1500)
                 before = page.evaluate(r"""()=>{
                   const vis=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;};
@@ -321,7 +321,7 @@ def run(headless=True, record_video=False, keep_video=False):
                          None if prep_gone else f"locked_info={locked_info}")
                     # approved hours LOCKED: the edit_calendar toggle (present before
                     # invoicing) is now gone — the record can no longer be edited.
-                    page.locator('a[mat-tab-link]:has-text("Time Sheet"), a[mat-tab-link]:has-text("Arbeitsstunden")').first.click()
+                    open_time_sheet_tab(page)
                     page.wait_for_timeout(2500)
                     has_entries = page.evaluate("()=>!/No data found/i.test(document.body.innerText)")
                     if has_entries:

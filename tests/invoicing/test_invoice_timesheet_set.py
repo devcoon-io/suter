@@ -28,6 +28,7 @@ from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from config.feature_flags import OWNCLOUD_ENABLED, OWNCLOUD_DISABLED_REASON
 from utils.helpers import get_timestamp, convert_video_to_mp4
 from utils import auth_helper
+from utils.project_nav import open_time_sheet_tab
 from tests.invoicing._prep_flow_helpers import commit_preparation_if_present
 
 test_name = "Invoice Timesheet (SET)"
@@ -775,10 +776,7 @@ def run_invoice_timesheet_test(headless=True, record_video=False, keep_video=Fal
         today_str = datetime.now().strftime("%d.%m.%Y")
 
         def click_time_sheet_tab():
-            timesheet_tab = page.locator('a[mat-tab-link]:has-text("Time Sheet")').first
-            timesheet_tab.wait_for(state="visible", timeout=10000)
-            timesheet_tab.click()
-            page.wait_for_timeout(2000)
+            open_time_sheet_tab(page)  # waits for the records (and "Km from location") to load
 
         try:
             retry_step(click_time_sheet_tab)
@@ -1018,7 +1016,15 @@ def run_invoice_timesheet_test(headless=True, record_video=False, keep_video=Fal
                 write_results(results, test_metadata)
                 raise
         else:
-            record_step(results, f"Documents dialog not expected after signing ({OWNCLOUD_DISABLED_REASON})", "pass", page)
+            # Old bug (Largo, Q-20261026-2): the failed OwnCloud upload is ignored (`if (err) true;`),
+            # so there is no dialog, no error and the signed PDF is lost. Not correct behaviour.
+            dialog_opened = page.locator('mat-dialog-container span:has-text("Documents")').count() > 0
+            record_step(results,
+                        "KNOWN DEFECT: signing showed no Documents dialog and no error because the failed "
+                        f"OwnCloud upload is ignored; the signed PDF is lost ({OWNCLOUD_DISABLED_REASON})"
+                        if not dialog_opened else
+                        "Documents dialog opened although OwnCloud is off - re-check the KNOWN DEFECT",
+                        "pass" if not dialog_opened else "fail", page)
 
         # Navigate to Time Sheet page (sidebar/nav link)
         def navigate_to_timesheet_page():
