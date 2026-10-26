@@ -1,10 +1,13 @@
 """
-Test case: SILO-2246 / SUP-516 — German/Austrian number format in PDFs (EUR tenants)
+Test case: SILO-2246 / SUP-516 - German/Austrian number format for EUR tenants (PDFs and screen)
 
 WHAT THE TICKET ASKS FOR
   CH tenants:      1000 prints as 1'000.00 CHF
   DE / AT tenants: 1000 prints as 1.000,00 EUR
-  "only in the PDFs" — the on-screen UI and CSV exports must NOT change.
+  The ticket text says "only in the PDFs", but Alexander's SILO-2246 commit also changed
+  number-separator.pipe (statistics, billing dashboard, hours log, time sheet screens).
+  ROMAN'S DECISION (2026-10-26): the German format on screen for EUR tenants is correct and
+  intended. So EUR tenants show 1.000,00 on screen AND in PDFs; CHF tenants show 1'000.00.
 
 WHAT THE BUILD ACTUALLY DOES (main.563dec2cf4f53888.js)
     sep(e,n){ if("-"===e) return "-";
@@ -17,7 +20,7 @@ WHAT THE BUILD ACTUALLY DOES (main.563dec2cf4f53888.js)
   A PDF-only helper on PdfGeneratorService, used at 58 call sites. It formats via
   en-US and then swaps separators through a NUL placeholder so the two replaces
   cannot clobber each other. The shared NumberSeparatorPipe is deliberately left
-  untouched, which is why the screen keeps Swiss format. Discriminator is the
+  untouched in that build (later builds changed it too, see Roman's decision). Discriminator is the
   tenant currency, the same signal SILO-2233 uses for the currency label.
 
 WHY THIS TEST LOOKS THE WAY IT DOES
@@ -31,10 +34,8 @@ WHY THIS TEST LOOKS THE WAY IT DOES
     1000, so the test only accepts a tenant as proven when it finds a THOUSANDS
     separated figure. Tenants whose offers are all under 1000 are reported as
     'decimals only' rather than counted as a pass.
-  · The refutation half matters as much as the assertion: the same project is
-    read on screen and the figures must still be Swiss. Without that, a build
-    that changed formatting everywhere would pass this test while breaking the
-    ticket's explicit "only in the PDFs" constraint.
+  · The screen half reads a proposal on a EUR tenant (SUD) and on the CHF tenant
+    (SET): each must use its own tenant style on screen too (Roman, 2026-10-26).
 
 GOTCHAS BAKED IN
   1. jsPDF is bundled, NOT exposed as window.jsPDF, so it cannot be hooked
@@ -68,8 +69,8 @@ test_name = "SILO-2246 German number format in PDFs for EUR tenants"
 test_description = (
     "Generates real offer PDFs on all four EUR tenants (HKU, SUD, EBR, E4R) and on the CHF "
     "control tenant SET, extracts every numeric token, and asserts that EUR tenants print "
-    "1.000,00 while CHF tenants print 1'000.00. Then re-reads the same proposal on screen to "
-    "assert the UI still shows Swiss format, because the ticket scopes the change to PDFs only.")
+    "1.000,00 while CHF tenants print 1'000.00. Then reads a proposal on screen on SUD and SET and "
+    "asserts the same tenant style there (Roman, 2026-10-26: German on screen for EUR is intended).")
 test_group = "Project Testing"
 test_slug = "silo2246_pdf_number_format"
 
@@ -270,18 +271,12 @@ def audit_tenant(page, tenant, expect_german, results, max_projects=4):
                     f"{wrong_dec} decimals in the wrong style ({other})", "fail")
 
 
-def audit_screen_unchanged(page, tenant, results):
-    """The ticket says 'only in the PDFs'. If the screen changed too, the change
-    is wider than asked for.
+def audit_screen_format(page, tenant, expect_german, results):
+    """On screen the tenant's own style is expected: German 1.000,00 for EUR tenants, Swiss
+    1'000.00 for CHF tenants (Roman, 2026-10-26; the ticket text said PDFs only).
 
-    Picking a project is not incidental. The thousands separator is the whole
-    subject of the ticket, so a project whose every figure is below 1000 cannot
-    show one in either style: the scan comes back 0 Swiss and 0 German and the
-    old code read that absence as a failure. On staging SUD that is exactly what
-    happened -- project 6a96ef80fcacf6b443f09979 has 30 decimal figures, all
-    under 1000, while the very next project shows 17 Swiss-style. So scan every
-    project until one actually exercises a thousands separator, and only report
-    'not exercised' if none of them do.
+    Scan projects until one shows a figure of 1000 or more, because a project whose figures are
+    all under 1000 cannot show a thousands separator in either style (SUD has such projects).
     """
     switch_tenant(page, tenant)
     pr = api(page, "/api/projects")
@@ -291,8 +286,9 @@ def audit_screen_unchanged(page, tenant, results):
         record_step(results, f"{tenant}: no project to read on screen", "fail")
         return
 
+    style, other = ("German 1.000,00", "Swiss 1'000.00") if expect_german else ("Swiss 1'000.00", "German 1.000,00")
     scanned = 0
-    for proj in projects:
+    for proj in projects[:40]:
         page.goto(f"{BASE}/projects/kanbanBoard/{proj['_id']}?navItem=proposal",
                   wait_until="domcontentloaded", timeout=40000)
         page.wait_for_timeout(8000)
@@ -300,23 +296,19 @@ def audit_screen_unchanged(page, tenant, results):
         swiss = re.findall(r"\d{1,3}(?:['\u2019]\d{3})+\.\d{2}", body)
         german = re.findall(r"\d{1,3}(?:\.\d{3})+,\d{2}", body)
         scanned += 1
-
         if not swiss and not german:
             continue  # no figure >= 1000 here, so nothing to judge
-
+        right, wrong = (german, swiss) if expect_german else (swiss, german)
         record_step(results,
                     f"{tenant} ON SCREEN (project {proj['_id']}, {scanned} scanned): "
-                    f"{len(swiss)} Swiss-style e.g. {swiss[:3]}, "
-                    f"{len(german)} German-style. The ticket scopes the change to PDFs, so a "
-                    f"EUR tenant must still render Swiss on screen"
-                    + ("" if not german else " - the UI changed too, which exceeds the ticket"),
-                    "pass" if swiss and not german else "fail", page)
+                    f"{len(right)} {style} e.g. {right[:3]}, {len(wrong)} {other} e.g. {wrong[:3]}; "
+                    f"expected {style} on screen for this tenant",
+                    "pass" if right and not wrong else "fail", page)
         return
 
     record_step(results,
-                f"{tenant} ON SCREEN: scanned all {scanned} projects and none contain a "
-                f"figure of 1000 or more, so the thousands separator is not exercised on "
-                f"screen for this tenant. Nothing to refute, and nothing to report as broken.",
+                f"{tenant} ON SCREEN: scanned {scanned} projects and none contain a figure of "
+                f"1000 or more, so the thousands separator is not exercised on screen here.",
                 "pass", page)
 
 
@@ -347,7 +339,8 @@ def run(headless=True):
                 audit_tenant(page, tenant, expect_german=True, results=results)
 
             audit_tenant(page, CHF_TENANT, expect_german=False, results=results)
-            audit_screen_unchanged(page, "SUD", results)
+            audit_screen_format(page, "SUD", expect_german=True, results=results)
+            audit_screen_format(page, CHF_TENANT, expect_german=False, results=results)
 
         except Exception as exc:  # noqa: BLE001
             record_step(results, f"ERROR: {type(exc).__name__}: {str(exc)[:300]}", "fail", page)
