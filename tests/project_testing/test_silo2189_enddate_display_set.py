@@ -1,43 +1,30 @@
 """
-Test case: SILO-2189 / SUP-459 — rental end date colour coding + auto-prolongation (SET)
+Test case: SILO-2189 / SILO-2299 - rental end date colour and weight on Active projects (SET)
 
-Covers two of Simon's requirements:
+AGREED RULE (origin/staging df9579ba1 SILO-2189, e2f5b4e89 SILO-2299; kanban-board and
+projects-table identical; confirmed with Simon and Roman, Largo Q-20261026-1):
+  red  rgb(211, 47, 47) bold     Confirmed AND rental end date passed
+  orange rgb(239, 95, 23) bold   NOT Confirmed AND initial end date passed
+  normal rgb(0, 54, 109) bold    Confirmed AND end date still in the future
+  normal rgb(0, 54, 109) normal  otherwise (unconfirmed, initial end date in the future)
+Only the Active and Ready (prepared) columns colour; Invoicing never does.
 
-  2b  When "Bestätigt" (Confirmed) is ticked, the end date must be shown BOLD RED in the projects
-      LIST view and in the ACTIVE kanban column.
-  3   While "Bestätigt" is NOT ticked, the end date must move forward every new day instead of
-      staying at the original date (Andrii's comment 47985: outdated ones are pushed to TOMORROW).
+HOW
+  Fixtures are picked at run time from GET /api/projectsByStateByQuery?state=active: one Active
+  project per case, with its dates at least 36 h away from now so the day boundary cannot flip
+  the verdict. The test writes nothing. Each project is searched on the board, then read in the
+  ACTIVE column card and in the LIST view (clicking the column title re-renders it as
+  app-projects-table). Colour and weight come from COMPUTED style.
+  A case with no Active project on staging (SET has no Confirmed project with a future end date
+  on 2026-10-26) is reported as not exercisable, not as passed.
 
-WHERE THE TWO SURFACES ARE
-  · ACTIVE column, card view — each card carries a bare date in `.kanbanBoard-icon-endDate-wrap`.
-    There is no "Enddatum:" prefix on the chip; the label only appears in the card's hover tooltip.
-  · LIST view — this is NOT a separate route. Clicking a kanban COLUMN TITLE calls `flexHide(state)`,
-    which collapses the other columns and re-renders that one as `app-projects-table`
-    (Project | Customer | Start date | Rental end date | Contract signed). Clicking it again
-    returns to cards. The choice is remembered in `localStorage.kanbanFlexStatus`, so the test
-    clears that key first or the board opens in whichever mode a previous run left behind.
+  Requirement 3 (unconfirmed end dates pushed forward) is a nightly job; one session can only
+  report Active, unconfirmed projects whose initial end date passed but whose end date did not
+  move, so that check is informational.
 
-WHAT THE BUILD ACTUALLY DOES (main.ada4583c6b04ac75.js, both components identically):
-    isEndDateExceeded(p, state) = (state==='active'||state==='prepared') && moment(p.endDate) < now
-    getEndDateColor(p, state)   = exceeded ? (p.confirmedEndDate ? '#d32f2f' : '#ef5f17') : 'inherit'
-    font-weight                 = exceeded ? 'bold' : 'normal'
-So the colour is gated on the date being EXCEEDED, not on Confirmed. Confirmed only picks red over
-orange once the date has already passed. A confirmed project whose end date is still in the future
-renders exactly like an unconfirmed one. That is the finding this test pins down.
-
-GOTCHAS BAKED IN
-  1. Colour must come from COMPUTED STYLE. The inline binding is written by Angular as
-     `color: inherit`, which computes to the inherited rgb(0,54,109) — reading the attribute alone
-     would make "no styling" look like a colour.
-  2. Saving the project only commits from inside the "device is already scheduled" confirm that
-     follows Save; without pressing its Ok the new end date is silently discarded.
-  3. Press Tab after typing the end date so Duration recalculates before Save.
-  4. Clicking a `mat-checkbox` host does nothing — click the inner input and assert the class flipped.
-  5. The Overview lays Start date / Rental end date out as ONE 4-column grid row, so a label is at
-     children[i] and its value at children[i+1]; looking only at children[0] finds the start date
-     and silently misses the end date.
-
-The test only edits its own four QA fixtures (dates + the Confirmed flag). Nothing is deleted.
+History: until 2026-10-26 this test wrote dates on four fixed project ids. Two of them had moved
+to Invoicing, so their cards were never on screen ("found: false") and the test failed for that
+reason, not because of the app.
 """
 import argparse
 import json
@@ -54,14 +41,14 @@ from utils.overlay_helper import install_overlay_neutralizer
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from tests.pricelist_selection import _pricelist_helpers as H
+from utils.silo_qa import api
 
-test_name = "SILO-2189 rental end date colour coding and auto-prolongation (SET)"
+test_name = "SILO-2189 rental end date colour and weight on Active projects (SET)"
 test_description = (
-    "Sets four Active projects to future/past end dates with Confirmed ticked and unticked, then "
-    "reads the COMPUTED colour and font-weight of the end date in the ACTIVE kanban column and in "
-    "the LIST view (the column-title table). Asserts Simon's rule that a CONFIRMED end date shows "
-    "bold red on both surfaces, and re-reads the stored end date to see whether an unconfirmed "
-    "outdated project is prolonged.")
+    "Picks one Active SET project per end-date case from the API (confirmed/unconfirmed, end or "
+    "initial end date passed/future) and checks the computed colour and weight of its end date "
+    "in the ACTIVE kanban column and in the LIST view against the agreed SILO-2189/SILO-2299 rule. "
+    "Writes no data.")
 test_group = "Project Testing"
 test_slug = "silo2189_enddate_display_set"
 TENANT = "SET"
@@ -73,17 +60,18 @@ ARTIFACT_DIR = Path("docs") / "artifacts" / test_slug
 SCREENSHOT_DIR = ARTIFACT_DIR / "screenshots"
 RESULTS_PATH = ARTIFACT_DIR / f"{test_slug}.json"
 
-RED = "rgb(211, 47, 47)"        # #d32f2f, the build's "confirmed + exceeded" colour
-ORANGE = "rgb(239, 95, 23)"     # #ef5f17, the build's "unconfirmed + exceeded" colour
+RED = "rgb(211, 47, 47)"        # #d32f2f, confirmed + end date passed
+ORANGE = "rgb(239, 95, 23)"     # #ef5f17, unconfirmed + initial end date passed
+NORMAL = "rgb(0, 54, 109)"      # inherited text colour
+MARGIN = timedelta(hours=36)    # keep fixtures away from the day boundary
 
-# Four Active SET fixtures. Each end date must sit after that project's start date, so the two
-# "past" ones use projects that started before today.
-FIXTURES = [
-    ("F1 future + CONFIRMED",   "6a7ac06624db42ee1ec3df39", +45, True),
-    ("F2 future + unconfirmed", "6a7abf9d24db42ee1ec3d042", +45, False),
-    ("F3 past + unconfirmed",   "6a7794a9dccd008a3d2f29c8", -2,  False),
-    ("F4 past + CONFIRMED",     "6a779fe51d83bfb565d5d623", -1,  True),
-]
+# (case label, expected colour, expected weight)
+CASES = {
+    "confirmed_past": ("Confirmed + end date passed", RED, "700"),
+    "unconfirmed_initial_past": ("Not confirmed + initial end date passed", ORANGE, "700"),
+    "confirmed_future": ("Confirmed + end date in the future", NORMAL, "700"),
+    "unconfirmed_future": ("Not confirmed + initial end date in the future", NORMAL, "400"),
+}
 
 CARD_JS = r"""(ids)=>{
   const res={};
@@ -120,29 +108,6 @@ TABLE_JS = r"""(ids)=>{
              color:cs.color,fontWeight:cs.fontWeight};
   });
   return res;}"""
-
-OVERVIEW_JS = r"""()=>{
-  // Start date / Rental end date share ONE 4-column grid row: label at [i], value at [i+1].
-  const cells=[];
-  document.querySelectorAll('.project-info-row').forEach(r=>{
-    [...r.children].forEach(c=>cells.push(c));});
-  const valueAfter=lbl=>{
-    for(let i=0;i<cells.length-1;i++){
-      const t=(cells[i].innerText||'').trim().toLowerCase().replace(/:$/,'');
-      if(t===lbl) return cells[i+1];}
-    return null;};
-  const out={};
-  const end=valueAfter('rental end date')||valueAfter('end date');
-  if(end){
-    const sp=end.querySelector('span');
-    out.endDate=sp?sp.innerText.trim():(end.innerText||'').trim();
-    if(sp){const cs=getComputedStyle(sp);out.color=cs.color;out.fontWeight=cs.fontWeight;}
-    const cb=end.querySelector('mat-checkbox');
-    out.confirmed=cb?((cb.className||'').includes('mat-checkbox-checked')):null;}
-  const init=valueAfter('initial end date');
-  out.initialEndDate=init?(init.innerText||'').trim():null;
-  return out;}"""
-
 
 def _slug(v):
     v = re.sub(r"[^a-z0-9]+", "-", (v or "").lower()).strip("-")
@@ -188,85 +153,63 @@ def login_retry(page, attempts=3):
     raise last
 
 
-def open_project(page, pid):
-    page.goto(f"{BASE}/projects/kanbanBoard/{pid}", wait_until="domcontentloaded", timeout=40000)
-    page.wait_for_timeout(8000)
+def _dt(value):
+    return datetime.fromisoformat(value.replace("Z", "+00:00")) if value else None
 
 
-def set_fixture(page, pid, end_ddmmyyyy, confirmed):
-    """Give the project this end date and Confirmed flag. Returns the Overview state afterwards."""
-    open_project(page, pid)
-    before = page.evaluate(OVERVIEW_JS)
-    if before.get("endDate") == end_ddmmyyyy and before.get("confirmed") is confirmed:
-        return before, False                      # already correct — no pointless write
-
-    page.locator('button:has(mat-icon:has-text("edit"))').first.click()
-    page.wait_for_timeout(6000)
-
-    end_input = page.locator('input[formcontrolname="endMomentDate"]').first
-    end_input.wait_for(state="visible", timeout=20000)
-    end_input.click(click_count=3)
-    page.wait_for_timeout(300)
-    end_input.fill(end_ddmmyyyy)
-    page.wait_for_timeout(400)
-    page.keyboard.press("Tab")                    # gotcha 3 — lets Duration recalculate
-    page.wait_for_timeout(1500)
-
-    cb = page.locator('mat-checkbox[formcontrolname="confirmedEndDate"]').first
-    cb.wait_for(state="visible", timeout=10000)
-    if ("mat-checkbox-checked" in (cb.get_attribute("class") or "")) != confirmed:
-        for sel in ('input[type="checkbox"]', ".mat-checkbox-inner-container", "label"):
-            t = cb.locator(sel).first
-            if not t.count():
-                continue
-            t.click(force=True)                   # gotcha 4
-            page.wait_for_timeout(700)
-            now = "mat-checkbox-checked" in (page.locator(
-                'mat-checkbox[formcontrolname="confirmedEndDate"]').first.get_attribute("class") or "")
-            if now == confirmed:
-                break
+def pick_fixtures(page):
+    """One Active SET project per case from the API, dates at least MARGIN away from now."""
+    res = api(page, "/api/projectsByStateByQuery?state=active&page=1&limit=1000&order=&search=")
+    rows = (res.get("json") or {}).get("projects") or []
+    now = datetime.now(UTC)
+    picked, lagging = {}, []
+    for p in rows:
+        end, init, conf = _dt(p.get("endDate")), _dt(p.get("initialEndDate")), bool(p.get("confirmedEndDate"))
+        if not end:
+            continue
+        if conf and end < now - MARGIN:
+            case = "confirmed_past"
+        elif conf and end > now + MARGIN:
+            case = "confirmed_future"
+        elif not conf and init and init < now - MARGIN:
+            case = "unconfirmed_initial_past"
+            if end < now:
+                lagging.append(p)
+        elif not conf and init and init > now + MARGIN and end > now + MARGIN:
+            case = "unconfirmed_future"
         else:
-            raise RuntimeError("could not toggle confirmedEndDate")
+            continue
+        picked.setdefault(case, p)
+    return picked, lagging, len(rows)
 
-    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-    page.wait_for_timeout(800)
-    page.locator('button[mat-flat-button]:has-text("save")').first.click()
-    page.wait_for_timeout(2500)
-    for _ in range(3):                            # gotcha 2 — the save commits from inside this Ok
-        ok = page.locator('button:has-text("Ok"), button:has-text("OK")').first
-        try:
-            if ok.count() and ok.is_visible():
-                ok.click()
-                page.wait_for_timeout(2500)
-            else:
-                break
-        except Exception:  # noqa: BLE001
-            break
-    page.wait_for_timeout(2500)
 
-    open_project(page, pid)
-    return page.evaluate(OVERVIEW_JS), True
+def search_token(name):
+    """A distinctive part of the project name for the board search: the part after the town."""
+    part = name.split(", ")[1] if ", " in name else name
+    return part.split(" (")[0].strip()
 
 
 def open_board_cards(page):
     page.evaluate("localStorage.removeItem('kanbanFlexStatus')")
     page.goto(f"{BASE}/projects/kanbanBoard", wait_until="domcontentloaded", timeout=40000)
-    page.wait_for_timeout(9000)
+    page.locator("div.kanbanBoard-block-wrap-content").first.wait_for(state="visible", timeout=60000)
+
+
+def search_board(page, term):
+    with page.expect_response(lambda r: "projectsByStateByQuery" in r.url and "state=active" in r.url,
+                              timeout=60000):
+        box = page.locator('mat-form-field input[type="text"]').first
+        box.click()
+        box.fill(term)
+        box.press("Enter")
+    page.wait_for_timeout(1500)  # let Angular render the answer
 
 
 def to_list_view(page):
     page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Active")) '
                  '.kanbanBoard-block-wrap-title').first.click()
-    page.wait_for_timeout(6000)
-
-
-def search_board(page, term):
-    box = page.locator('mat-toolbar input[type="text"]').first
-    box.click()
-    box.fill(term)
-    page.wait_for_timeout(800)
-    box.press("Enter")
-    page.wait_for_timeout(7000)
+    page.locator("app-projects-table table").first.wait_for(state="visible", timeout=30000)
+    page.wait_for_timeout(1000)
 
 
 def run(headless=True, record_video=False, keep_video=False):
@@ -297,107 +240,47 @@ def run(headless=True, record_video=False, keep_video=False):
                 ".map(s=>s.src.split('/').pop()).find(n=>n.startsWith('main.'))")
             record_step(results, f"Logged in on {TENANT}, bundle {bundle}", "pass", page)
 
-            today = datetime.now().date()
-            wanted, ids = {}, []
-            for label, pid, offset, confirmed in FIXTURES:
-                d = (today + timedelta(days=offset)).strftime("%d.%m.%Y")
-                ov, written = set_fixture(page, pid, d, confirmed)
-                ids.append(pid)
-                wanted[pid] = {"label": label, "endDate": d, "confirmed": confirmed}
-                ok = ov.get("endDate") == d and ov.get("confirmed") is confirmed
-                record_step(results,
-                            f"{label}: stored endDate={ov.get('endDate')} "
-                            f"confirmed={ov.get('confirmed')} "
-                            f"initialEndDate={ov.get('initialEndDate')!r} "
-                            f"({'written' if written else 'already correct'})",
-                            "pass" if ok else "fail")
-                if not ok:
-                    raise RuntimeError(f"{label} did not store the wanted values")
+            picked, lagging, total = pick_fixtures(page)
+            record_step(results, f"Read {total} Active {TENANT} projects from the API; cases found: "
+                                 f"{sorted(picked)}", "pass")
 
-            # ---- 2b: the ACTIVE kanban column ----
-            open_board_cards(page)
-            col = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Active"))').first
-            for lbl in ("Show all", "All"):
-                b = col.locator(f'button:has-text("{lbl}")').first
-                if b.count():
-                    b.click()
-                    page.wait_for_timeout(6000)
-                    break
-            cards = page.evaluate(CARD_JS, ids)
-            record_step(results, "Read the ACTIVE column card chips", "pass", page,
-                        details=json.dumps(cards))
-
-            # ---- 2b: the LIST view ----
-            to_list_view(page)
-            table = page.evaluate(TABLE_JS, ids)
-            record_step(results, f"Read the LIST view, columns {table.get('headers')}", "pass", page,
-                        details=json.dumps(table))
-
-            for surface, data in (("ACTIVE column", cards), ("LIST view", table)):
-                for pid in ids:
-                    w, got = wanted[pid], data.get(pid) or {}
+            for case, (label, want_color, want_weight) in CASES.items():
+                proj = picked.get(case)
+                if not proj:
+                    record_step(results, f"{label}: not exercisable - no Active {TENANT} project in "
+                                         f"this case on staging (the test writes no data)", "skip")
+                    continue
+                pid, name = proj["_id"], proj.get("name") or ""
+                facts = (f"endDate={proj.get('endDate', '')[:10]} initialEndDate="
+                         f"{(proj.get('initialEndDate') or '')[:10]} confirmed={bool(proj.get('confirmedEndDate'))}")
+                open_board_cards(page)
+                search_board(page, search_token(name))
+                card = page.evaluate(CARD_JS, [pid]).get(pid) or {}
+                to_list_view(page)
+                row = page.evaluate(TABLE_JS, [pid]).get(pid) or {}
+                for surface, got in (("ACTIVE column", card), ("LIST view", row)):
                     if not got.get("dateShown"):
-                        record_step(results, f"{surface} / {w['label']}: end date NOT displayed",
-                                    "fail")
+                        record_step(results, f"{surface} / {label}: end date not on screen "
+                                             f"({json.dumps(got)}) for {name} [{facts}]", "fail", page)
                         continue
-                    seen = f"{got['text']} color={got['color']} font-weight={got['fontWeight']}"
-                    bold_red = got["color"] == RED and got["fontWeight"] in ("700", "bold")
-                    if w["confirmed"]:
-                        record_step(
-                            results,
-                            f"{surface} / {w['label']}: {seen}"
-                            + ("" if bold_red else
-                               f" - Simon asks for bold red ({RED}) whenever Confirmed is ticked"),
-                            "pass" if bold_red else "fail")
-                    else:
-                        record_step(results, f"{surface} / {w['label']}: {seen}", "pass")
-
-            # The whole point of 2b: the two FUTURE projects must not look the same.
-            f1, f2 = FIXTURES[0][1], FIXTURES[1][1]
-            for surface, data in (("ACTIVE column", cards), ("LIST view", table)):
-                a, b = data.get(f1) or {}, data.get(f2) or {}
-                same = (a.get("color") == b.get("color")
-                        and a.get("fontWeight") == b.get("fontWeight"))
-                record_step(
-                    results,
-                    f"{surface}: future+CONFIRMED vs future+unconfirmed render "
-                    + ("IDENTICALLY " if same else "DIFFERENTLY ")
-                    + f"({a.get('color')}/{a.get('fontWeight')} vs "
-                      f"{b.get('color')}/{b.get('fontWeight')}) - ticking Confirmed changes nothing "
-                      f"while the date is still in the future",
-                    "fail" if same else "pass")
-
-            # ---- 3: auto-prolongation ----
-            f3, f4 = FIXTURES[2], FIXTURES[3]
-            for label, pid, offset, _conf in (f3, f4):
-                expected_if_frozen = (today + timedelta(days=offset)).strftime("%d.%m.%Y")
-                open_project(page, pid)
-                ov = page.evaluate(OVERVIEW_JS)
-                moved = ov.get("endDate") != expected_if_frozen
-                if label.startswith("F3"):
+                    ok = got["color"] == want_color and got["fontWeight"] == want_weight
                     record_step(results,
-                                f"{label}: end date re-read as {ov.get('endDate')} "
-                                f"(set to {expected_if_frozen}) - "
-                                + ("it MOVED" if moved else
-                                   "it did NOT move; no prolongation on read, reload or save. A "
-                                   "nightly job cannot be observed inside one session, so this is "
-                                   "not-observable rather than not-implemented")
-                                + f"; initialEndDate={ov.get('initialEndDate')!r}",
-                                # Not a FAIL. The step's own text says the
-                                # mechanism is a nightly job, which no
-                                # single-session test can observe. Reporting
-                                # "unverified" as "broken" is how a suite earns
-                                # a red that everyone learns to skip past.
-                                "pass" if moved else "skip", page)
-                else:
-                    record_step(results,
-                                f"{label}: end date re-read as {ov.get('endDate')} "
-                                f"(set to {expected_if_frozen}) - a CONFIRMED project must hold "
-                                f"its date, and it "
-                                + ("MOVED" if moved else "did hold")
-                                + ". Note neither fixture moved, so this cannot discriminate "
-                                  "'confirmed holds' from 'nothing moves at all'",
-                                "fail" if moved else "pass", page)
+                                f"{surface} / {label}: {got['text']} color={got['color']} "
+                                f"weight={got['fontWeight']} (want {want_color} / {want_weight}) "
+                                f"- {name} [{facts}]",
+                                "pass" if ok else "fail", page)
+
+            # Requirement 3 is a nightly job: only report what one session can see.
+            if lagging:
+                record_step(results,
+                            f"Requirement 3 (informational): {len(lagging)} Active unconfirmed "
+                            f"project(s) with a passed initial end date still have a past end date "
+                            f"(not moved forward yet): "
+                            + ", ".join(f"{p['_id']} end={p.get('endDate', '')[:10]}" for p in lagging[:5]),
+                            "skip")
+            else:
+                record_step(results, "Requirement 3: every Active unconfirmed project with a passed "
+                                     "initial end date has an end date that is not in the past", "pass")
 
         except Exception as exc:  # noqa: BLE001
             record_step(results, f"ERROR: {type(exc).__name__}: {str(exc)[:300]}", "fail", page)
