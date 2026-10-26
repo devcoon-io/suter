@@ -144,18 +144,28 @@ def run(headless=True, record_video=False, keep_video=False):
             step("Opened Billing Dashboard", "pass", page)
 
             def present(name):
+                """Search the dashboard for the project and read the API answer.
+
+                The dashboard is paginated (10 rows of ~140 on SET), so a new project is
+                usually not on page 1; reading the page body missed it. The search box is
+                wired to (keyup), so fill() + End fires exactly one query for the name.
+                """
                 if not name:
                     return None
-                body = page.evaluate("()=>document.body.innerText")
-                if name in body:
-                    return True
-                for r in dash_responses:
-                    try:
-                        if name in r.text():
-                            return True
-                    except Exception:
-                        pass
-                return False
+                from urllib.parse import unquote
+                box = page.locator('app-billing-dashboard .filter-block input[type="text"]').first
+                box.wait_for(state="visible", timeout=15000)
+                box.fill(name)
+                with page.expect_response(
+                        lambda r: "billingDashboardByQuery" in r.url and r.request.method == "GET"
+                        and name in unquote(r.url), timeout=60000) as resp_info:
+                    box.press("End")
+                if not resp_info.value.ok:
+                    raise AssertionError(f"billingDashboardByQuery returned HTTP {resp_info.value.status}")
+                found = name in resp_info.value.text()
+                if found:
+                    page.locator(f'text={name}').first.wait_for(state="visible", timeout=15000)
+                return found
 
             en_in = present(en_name)
             wl_in = present(wl_name)

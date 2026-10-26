@@ -14,6 +14,10 @@ import time
 from datetime import datetime, UTC
 
 from utils.customer_helper import pick_first_non_red_customer_option
+from config.feature_flags import OWNCLOUD_ENABLED
+from utils.data_gaps import TenantDataGap, raise_if_abacus_order_gap
+from utils.project_nav import open_project_in_state, project_id_from_url
+from utils.silo_qa import api
 from utils.project_devices_helper import product_group_select
 
 
@@ -60,9 +64,17 @@ def commit_preparation_if_present(page):
     return False
 
 
+EMPLOYED_TIMESHEET_EMPLOYEE = "Reto Kaeser"
+
+
+def no_equipment_templates(page):
+    """True when the proposal form shows no equipment row at all for the chosen product."""
+    return page.locator('mat-select[formcontrolname="subTemplate"]').count() == 0
+
+
 def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", work_hours=None,
                                         application="Warm Air", assign_device=True,
-                                        device_name="S 150"):
+                                        device_name="S 150", tenant=None):
     """Create + drive a project to Active with a signed, confirmed billable timesheet.
 
     ``work_hours`` (optional): a ``(from, till)`` tuple like ``("08:00", "12:00")``. When set,
@@ -161,10 +173,22 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         name_input.wait_for(state="visible", timeout=5000)
         name_input.fill(device_name); page.wait_for_timeout(500)
         sub = page.locator('mat-select[formcontrolname="subTemplate"]').first
-        sub.wait_for(state="visible", timeout=5000)
+        try:
+            sub.wait_for(state="visible", timeout=5000)
+        except Exception:
+            if no_equipment_templates(page):
+                raise TenantDataGap(f"the {application} product of this tenant has no equipment "
+                                    f"template to assign (no sub-template select on the proposal)")
+            raise
         sub.click(); page.wait_for_timeout(1000)
         opt = page.locator(f'mat-option:has-text("{device_name}")').first
-        opt.wait_for(state="visible", timeout=5000)
+        try:
+            opt.wait_for(state="visible", timeout=5000)
+        except Exception:
+            offered = [t.strip() for t in page.locator("mat-option").all_inner_texts()][:12]
+            page.keyboard.press("Escape")
+            raise RuntimeError(f"no '{device_name}' equipment template on this tenant's {application} "
+                               f"product (offered: {offered}); this flow needs a tenant-specific device")
         opt.click(); page.wait_for_timeout(1000)
         today_formatted = datetime.now().strftime("%d.%m.%Y")
         sd = page.locator('input[formcontrolname="startMomentDate"]').first
@@ -172,7 +196,12 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         sd.click(click_count=3); page.wait_for_timeout(300)
         sd.fill(today_formatted); page.wait_for_timeout(500)
     if assign_device:
-        retry_step(assign_equipment_s150)
+        try:
+            assign_equipment_s150()
+        except TenantDataGap:
+            raise
+        except Exception:
+            retry_step(assign_equipment_s150)
 
     project_name = {"v": None}
 
@@ -181,6 +210,11 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         page.locator('input[formcontrolname="town"]').first.fill("Lupfig"); page.wait_for_timeout(500)
         timestamp = datetime.now(UTC).strftime("%d_%m_%Y_%H_%M_%S")
         project_name["v"] = f"{project_prefix}_{timestamp}"
+        if len(project_name["v"]) > 35:
+            # The name field keeps max. 35 characters and silently cuts the rest, so a longer
+            # name (e.g. "TenantInvoice_HAG_<timestamp>", 37) never matches a lookup by name.
+            project_name["v"] = f"{project_prefix}_{datetime.now(UTC).strftime('%d%m%y_%H%M%S')}"
+        assert len(project_name["v"]) <= 35, project_name["v"]
         page.locator('input[formcontrolname="subName"]').first.fill(project_name["v"]); page.wait_for_timeout(500)
         page.locator('input[formcontrolname="street"]').first.fill("Industriestrasse"); page.wait_for_timeout(500)
         page.locator('input[formcontrolname="nr"]').first.fill("33"); page.wait_for_timeout(1000)
@@ -239,6 +273,7 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         ot.wait_for(state="visible", timeout=10000)
         ot.click(); page.wait_for_timeout(2000)
     retry_step(click_overview_tab)
+    project_id = {"v": project_id_from_url(page.url)}
 
     # An invoice issuer is required before a new project can leave Offered.
     # Existing-project flows often hide this prerequisite because their setup
@@ -282,9 +317,16 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         from utils.overlay_helper import confirm_abacus_prompt
         confirm_abacus_prompt(page)
     retry_step(confirm_ordered)
+    if tenant:
+        raise_if_abacus_order_gap(page, tenant)
 
     # ── Find Ordered project + assign device ───────────────────────
     def find_and_click_ordered_project():
+        if project_id["v"]:
+            # Open the project page by id: the board is paginated and filtered, and on HAG
+            # the searched card was never rendered (2026-10-26).
+            open_project_in_state(page, project_id["v"], "Ordered")
+            return
         page.wait_for_timeout(1500)
         # confirm_ordered can leave us on the project detail (not the board), so
         # explicitly open the Projects board before looking for the card — matches
@@ -426,6 +468,9 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
     retry_step(complete_ready_checklist)
 
     def click_ready_project():
+        if project_id["v"]:
+            open_project_in_state(page, project_id["v"], "Ready")
+            return
         page.wait_for_timeout(3000); page.reload(); page.wait_for_timeout(3000)
         col = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Ready"))')
         col.wait_for(state="visible", timeout=15000)
@@ -463,6 +508,9 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
     retry_step(complete_active_checklist)
 
     def verify_active_state():
+        if project_id["v"]:
+            open_project_in_state(page, project_id["v"], "Active")
+            return
         page.wait_for_timeout(3000); page.reload(); page.wait_for_timeout(3000)
         col = page.locator('div.kanbanBoard-block-wrap:has(span.md-title:has-text("Active"))')
         col.wait_for(state="visible", timeout=15000)
@@ -491,10 +539,22 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
     retry_step(click_add_timesheet_entry)
 
     def select_project_manager():
+        # Staging Abacus rejects booking lines for employees it has as "not employed": the
+        # super_user's own person and4working@gmail.com (15172) and Roman Klym (8879). Reto Kaeser
+        # (Abacus 1000) is accepted (Largo, 2026-10-25). Book the hours on him when he is offered.
         d = page.locator('mat-select[formcontrolname="employees"]').first
         d.wait_for(state="visible", timeout=5000)
         d.click(); page.wait_for_timeout(1000)
-        page.locator('mat-option').first.click(); page.wait_for_timeout(500)
+        opts = page.locator('.mat-select-panel mat-option')
+        texts = [t.strip() for t in opts.all_inner_texts()]
+        reto = next((i for i, t in enumerate(texts) if t.startswith(EMPLOYED_TIMESHEET_EMPLOYEE)), None)
+        if reto is None:
+            opts.first.click(); page.wait_for_timeout(500)
+        else:
+            for i in range(len(texts)):
+                selected = opts.nth(i).get_attribute("aria-selected") == "true"
+                if (i == reto) != selected:
+                    opts.nth(i).click(); page.wait_for_timeout(300)
         page.keyboard.press("Escape"); page.wait_for_timeout(500)
     retry_step(select_project_manager)
 
@@ -538,10 +598,12 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
     def select_price_list():
         # First still-empty select in the dialog. With Reason gone this is the Price List, which is
         # what the entry needs to be invoiceable at all. Assert it rather than trusting position.
-        es = page.locator('mat-select.mat-select-empty:visible')
+        # Scope it to the dialog: after opening the project by URL the page behind it shows an
+        # empty "Km from location" select, which the old page-wide selector clicked (2026-10-26).
+        es = page.locator('mat-dialog-container mat-select[formcontrolname="priceList"]')
         es.first.wait_for(state="visible", timeout=5000)
         es.first.click(); page.wait_for_timeout(1000)
-        page.locator('mat-option').first.click(); page.wait_for_timeout(1000)
+        page.locator('.mat-select-panel mat-option').first.click(); page.wait_for_timeout(1000)
     retry_step(select_price_list)
 
     def enter_price():
@@ -577,22 +639,25 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         ok.click(); page.wait_for_timeout(3000)
     retry_step(click_ok_after_signatures)
 
-    def wait_for_documents_popup():
-        page.locator('span:has-text("Documents")').first.wait_for(state="visible", timeout=15000)
-        page.wait_for_timeout(1000)
-    retry_step(wait_for_documents_popup)
+    # The signed PDF goes to OwnCloud before the Documents dialog opens; with
+    # OwnCloud off on staging there is no dialog.
+    if OWNCLOUD_ENABLED:
+        def wait_for_documents_popup():
+            page.locator('span:has-text("Documents")').first.wait_for(state="visible", timeout=15000)
+            page.wait_for_timeout(1000)
+        retry_step(wait_for_documents_popup)
 
-    def click_send_to_customer():
-        s = page.locator('button:has-text("Send to customer")').first
-        s.wait_for(state="visible", timeout=5000)
-        s.click(); page.wait_for_timeout(2000)
-    retry_step(click_send_to_customer)
+        def click_send_to_customer():
+            s = page.locator('button:has-text("Send to customer")').first
+            s.wait_for(state="visible", timeout=5000)
+            s.click(); page.wait_for_timeout(2000)
+        retry_step(click_send_to_customer)
 
-    def close_documents_popup():
-        c = page.locator('mat-icon:has-text("close")').first
-        c.wait_for(state="visible", timeout=5000)
-        c.click(); page.wait_for_timeout(2000)
-    retry_step(close_documents_popup)
+        def close_documents_popup():
+            c = page.locator('mat-icon:has-text("close")').first
+            c.wait_for(state="visible", timeout=5000)
+            c.click(); page.wait_for_timeout(2000)
+        retry_step(close_documents_popup)
 
     # ── Confirm the timesheet (approve) ────────────────────────────
     def navigate_to_timesheet_page():
@@ -602,9 +667,30 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
     retry_step(navigate_to_timesheet_page)
 
     def click_confirm_timesheet():
-        c = page.locator('button[mat-flat-button][color="primary"]:has-text("confirm")').first
+        # The Time Sheet page lists EVERY unapproved entry of the tenant, newest first, so the
+        # first "confirm" can belong to another project. Search for ours, confirm its row and
+        # read the approval back from the API.
+        box = page.locator('div.filter-block input[matinput]').first
+        box.wait_for(state="visible", timeout=10000)
+        box.fill(project_name["v"])
+        box.press("End")  # the search is wired to (keyup)
+        row = page.locator("tr.mat-row").filter(has_text=project_name["v"]).first
+        row.wait_for(state="visible", timeout=20000)
+        c = row.locator('button[mat-flat-button][color="primary"]:has-text("confirm")').first
         c.wait_for(state="visible", timeout=5000)
         c.click(); page.wait_for_timeout(3000)
+        if project_id["v"]:
+            recs, pending = [], ["?"]
+            for _ in range(10):  # the confirm request is async; poll the stored approval
+                body = api(page, f"/api/timeSheetsForProject/{project_id['v']}").get("json") or []
+                recs = body if isinstance(body, list) else (body.get("timeSheets") or body.get("records") or [])
+                pending = [r.get("_id") for r in recs if isinstance(r, dict) and r.get("approval") != "done"]
+                if recs and not pending:
+                    break
+                page.wait_for_timeout(1000)
+            if not recs or pending:
+                raise RuntimeError(f"time sheet of {project_name['v']} not approved after confirm "
+                                   f"({len(recs)} record(s), pending {pending})")
     retry_step(click_confirm_timesheet)
 
     def navigate_back_to_project():

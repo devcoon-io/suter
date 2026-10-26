@@ -194,7 +194,7 @@ def run(headless=True, record_video=False, keep_video=False):
                 page.locator('tr td a').first.click(); page.wait_for_timeout(1500)
                 before = page.evaluate(r"""()=>{
                   const vis=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;};
-                  const d=[...document.querySelectorAll('mat-dialog-container,.cdk-overlay-pane,.mat-mdc-dialog-container')].filter(vis).pop();
+                  const d=[...document.querySelectorAll('mat-dialog-container,.mat-mdc-dialog-container')].filter(vis).pop();
                   const title=(d?.querySelector('h1,h2,.mat-dialog-title')?.innerText||'').split('\n')[0].trim();
                   const hasEdit=[...(d?.querySelectorAll('mat-icon')||[])].some(i=>/edit_calendar/i.test(i.textContent||''));
                   return {title, hasEditToggle:hasEdit};
@@ -203,7 +203,7 @@ def run(headless=True, record_video=False, keep_video=False):
                 page.wait_for_timeout(1200)
                 after = page.evaluate(r"""()=>{
                   const vis=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;};
-                  const d=[...document.querySelectorAll('mat-dialog-container,.cdk-overlay-pane,.mat-mdc-dialog-container')].filter(vis).pop();
+                  const d=[...document.querySelectorAll('mat-dialog-container,.mat-mdc-dialog-container')].filter(vis).pop();
                   const title=(d?.querySelector('h1,h2,.mat-dialog-title')?.innerText||'').split('\n')[0].trim();
                   const wt=d?.querySelector('input[formcontrolname="workTime"]');
                   const hasSave=[...(d?.querySelectorAll('button')||[])].some(b=>/^save$|^speichern$|^enregistrer$/i.test((b.textContent||'').trim()));
@@ -247,7 +247,7 @@ def run(headless=True, record_video=False, keep_video=False):
                 prep_btn.click(); page.wait_for_timeout(1500)
                 dlg = page.evaluate(r"""()=>{
                   const vis=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;};
-                  const d=[...document.querySelectorAll('mat-dialog-container,.cdk-overlay-pane,.mat-mdc-dialog-container')].filter(vis).pop();
+                  const d=[...document.querySelectorAll('mat-dialog-container,.mat-mdc-dialog-container')].filter(vis).pop();
                   if(!d) return null;
                   return {text:(d.innerText||'').replace(/\s+/g,' ').trim().slice(0,120),
                           buttons:[...d.querySelectorAll('button')].filter(vis).map(b=>(b.textContent||'').trim().toLowerCase())};
@@ -328,7 +328,7 @@ def run(headless=True, record_video=False, keep_video=False):
                         page.locator('tr td a').first.click(); page.wait_for_timeout(1800)
                         rec = page.evaluate(r"""()=>{
                           const vis=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;};
-                          const d=[...document.querySelectorAll('mat-dialog-container,.cdk-overlay-pane,.mat-mdc-dialog-container')].filter(vis).pop();
+                          const d=[...document.querySelectorAll('mat-dialog-container,.mat-mdc-dialog-container')].filter(vis).pop();
                           if(!d) return {open:false};
                           const title=(d.querySelector('h1,h2,.mat-dialog-title')?.innerText||'').split('\n')[0].trim();
                           const hasEdit=[...d.querySelectorAll('mat-icon')].some(i=>/edit_calendar/i.test(i.textContent||''));

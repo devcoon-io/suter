@@ -48,10 +48,9 @@ KNOWN DEFECTS, DELIBERATELY RED
      billing-dashboard.component.ts createBilling() posts only
      {project, priceWork, priceEnergy, priceEquipment, energy, equipments, untilDate}
      while project-invoice-billing.component.ts also sends `work`, `additionalServices` and
-     `priceAdditionalServices`. Missing `work` means no TimeSheet is marked isInvoiced (so the
-     same hours re-accumulate and Total Costs grows) and abacus.createBilling emits zero records
-     (so the invoice never reaches Abacus); missing `priceAdditionalServices` silently drops the
-     Additional Services money. The payload-parity step is red until both payloads match.
+     `priceAdditionalServices`. `work` is filled in by the API (resolveBillingWork, SILO-2046),
+     so it is not required here. Missing `additionalServices`/`priceAdditionalServices` leaves the
+     additional services unbilled and open (SILO-2367). The step is red until that is fixed.
 
 DELIBERATELY OUT OF SCOPE
   The full commit-and-invoice end-to-end (Accumulated -> 0.00, Total Costs unchanged, non-empty
@@ -116,7 +115,10 @@ MONEY_RE = re.compile(r"^-?\d{1,3}('\d{3})*\.\d{2}$")
 CENT = 0.005 + 1e-9
 
 # The payload the project's own Billing screen sends (project-invoice-billing.component.ts).
-EXPECTED_BILLING_KEYS = ("project", "energy", "equipments", "additionalServices", "work",
+# `work` is not required: since SILO-2046 POST /api/billing builds the work lines itself when the
+# request has none (resolveBillingWork in api/app/controllers/billing.js), so a dashboard invoice
+# bills its time sheets correctly (Largo, 2026-10-25). Additional services have no such fallback.
+EXPECTED_BILLING_KEYS = ("project", "energy", "equipments", "additionalServices",
                          "priceWork", "priceEnergy", "priceEquipment", "priceAdditionalServices",
                          "untilDate")
 
@@ -658,10 +660,8 @@ def run(headless=True, record_video=False, keep_video=False):
                          "pass" if not missing else "fail", None,
                          None if not missing else
                          (f"POST /api/billing from the dashboard for '{term}' sent {sorted(body.keys())}, "
-                          f"missing {missing}. Missing `work` means no TimeSheet is marked isInvoiced (the "
-                          f"hours re-accumulate and Total Costs grows) and abacus.createBilling emits zero "
-                          f"records, so the invoice never reaches Abacus; missing `priceAdditionalServices` "
-                          f"silently drops the Additional Services money. Fix in "
+                          f"missing {missing}. Without `additionalServices`/`priceAdditionalServices` the open "
+                          f"additional services are not billed and stay open (SILO-2367). Fix in "
                           f"client-ts/src/app/components/projects/billing-dashboard/"
                           f"billing-dashboard.component.ts createBilling()."))
                 page.screenshot(path=str(SCREENSHOT_DIR / f"{len(results) + 1:02d}-after-aborted-invoice.jpeg"),

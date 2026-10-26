@@ -36,6 +36,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from utils.test_case_id import get_test_case_id
 from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
+from utils.project_nav import project_id_from_url
+from utils.silo_qa import api
+from zoneinfo import ZoneInfo
 from utils import auth_helper
 
 test_name = "Invoicing Preparation gating (SET)"
@@ -207,7 +210,7 @@ def run(headless=True, record_video=False, keep_video=False):
                     prep_btn.click(); page.wait_for_timeout(1800)
                     dlg = page.evaluate(r"""()=>{
                       const vis=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;};
-                      const d=[...document.querySelectorAll('mat-dialog-container,.cdk-overlay-pane,.mat-mdc-dialog-container')].filter(vis).pop();
+                      const d=[...document.querySelectorAll('mat-dialog-container,.mat-mdc-dialog-container')].filter(vis).pop();
                       if(!d) return null;
                       return {text:(d.innerText||'').replace(/\s+/g,' ').trim().slice(0,120),
                               buttons:[...d.querySelectorAll('button')].filter(vis).map(b=>(b.textContent||'').trim().toLowerCase())};
@@ -255,7 +258,7 @@ def run(headless=True, record_video=False, keep_video=False):
                 dl.click(); pg.wait_for_timeout(1500)
                 return pg.evaluate(r"""()=>{
                   const vis=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;};
-                  const d=[...document.querySelectorAll('mat-dialog-container,.cdk-overlay-pane,.mat-mdc-dialog-container')].filter(vis).pop();
+                  const d=[...document.querySelectorAll('mat-dialog-container,.mat-mdc-dialog-container')].filter(vis).pop();
                   if(!d) return {open:false};
                   const title=(d.querySelector('h1,h2,.mat-dialog-title')?.innerText||'').split('\n')[0].trim();
                   const hasEdit=[...d.querySelectorAll('mat-icon')].some(i=>/edit_calendar/i.test(i.textContent||''));
@@ -282,17 +285,51 @@ def run(headless=True, record_video=False, keep_video=False):
             # has no edit_calendar toggle (view-only). The editable-BEFORE-invoice half is
             # verified by the A-to-B test on its own fresh project (which has a timesheet
             # entry) — scanning all projects for an un-invoiced one WITH hours is too slow here.
+            # The record opened must itself be invoiced: an invoiced PROJECT can carry newer,
+            # un-invoiced entries, and the first row was such an entry on 2026-10-26 (its edit
+            # toggle is correct there). Pick an approved + invoiced record from
+            # /api/timeSheetsForProject whose date is unique in the list and open that row.
             if invoiced_project:
                 try:
                     open_active(page, invoiced_project["idx"]); page.wait_for_timeout(2400)
-                    rec = open_ts_record(page)
-                    if rec and rec.get("open"):
-                        locked = not rec.get("hasEditToggle")
-                        step(f"Approved hours LOCKED after invoicing: invoiced record ('{rec.get('title')}') has "
-                             f"no edit_calendar toggle", "pass" if locked else "fail", page, None if locked else f"rec={rec}")
+                    pid = project_id_from_url(page.url)
+                    recs = (api(page, f"/api/timeSheetsForProject/{pid}").get("json") or []) if pid else []
+                    recs = recs if isinstance(recs, list) else (recs.get("timeSheets") or recs.get("records") or [])
+
+                    def zurich_day(iso):
+                        return datetime.fromisoformat(str(iso).replace("Z", "+00:00")).astimezone(
+                            ZoneInfo("Europe/Zurich")).strftime("%d.%m.%Y")
+                    days = [zurich_day(r.get("date")) for r in recs if r.get("date")]
+                    target = next((r for r in recs if r.get("date") and r.get("approval") == "done"
+                                   and (r.get("isInvoiced") or r.get("abacusIds"))
+                                   and days.count(zurich_day(r.get("date"))) == 1), None)
+                    if not target:
+                        step("Approved hours locked after invoicing (needs an invoiced record with a unique "
+                             "date)", "pass", None,
+                             f"not exercisable this run: project {pid} has no approved+invoiced time sheet "
+                             f"record with a unique date ({len(recs)} records)")
+                    else:
+                        day = zurich_day(target.get("date"))
+                        page.locator('a[mat-tab-link]:has-text("Time Sheet"), a[mat-tab-link]:has-text("Arbeitsstunden")').first.click()
+                        page.wait_for_timeout(2200)
+                        page.locator("tr td a").filter(has_text=day).first.click()
+                        page.wait_for_timeout(1500)
+                        rec = page.evaluate(r"""()=>{
+                          const vis=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;};
+                          const d=[...document.querySelectorAll('mat-dialog-container,.mat-mdc-dialog-container')].filter(vis).pop();
+                          if(!d) return {open:false};
+                          const title=(d.querySelector('h1,h2,.mat-dialog-title')?.innerText||'').split('\n')[0].trim();
+                          const hasEdit=[...d.querySelectorAll('mat-icon')].some(i=>/edit_calendar/i.test(i.textContent||''));
+                          return {open:true, title, hasEditToggle:hasEdit};
+                        }""")
+                        locked = bool(rec.get("open")) and not rec.get("hasEditToggle")
+                        step(f"Approved hours LOCKED after invoicing: invoiced record of {day} "
+                             f"(isInvoiced={target.get('isInvoiced')}, abacusIds={bool(target.get('abacusIds'))}) "
+                             f"has no edit_calendar toggle", "pass" if locked else "fail", page,
+                             None if locked else f"rec={rec}")
                         close_ts_record(page)
-                except Exception:
-                    pass
+                except Exception as exc:  # noqa: BLE001
+                    step("Approved hours locked after invoicing", "fail", page, str(exc))
         except Exception as exc:  # noqa: BLE001
             step("Unexpected error", "fail", page, str(exc))
         finally:

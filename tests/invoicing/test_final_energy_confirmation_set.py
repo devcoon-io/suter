@@ -25,6 +25,7 @@ from playwright.sync_api import sync_playwright
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.helpers import get_timestamp, convert_video_to_mp4
 from utils import auth_helper
+from utils.project_nav import open_project_in_state, project_id_from_url
 
 test_name = "Final Energy Confirmation (SET)"
 test_description = "Logs in, selects SET tenant, creates a Warm Air project with one S 150 device, moves it through Ordered (assigns a physical S 150 device via drag and drop) > Ready > Active, then adds three energy consumption entries (Initial 1 kWh, Intermediate 100 kWh, Final 101 kWh)"
@@ -297,7 +298,10 @@ def run_final_energy_confirmation_test(headless=True, record_video=False, keep_v
             town_input.fill("Lupfig")
             page.wait_for_timeout(500)
             timestamp = datetime.now(UTC).strftime("%d_%m_%Y_%H_%M_%S")
-            project_name_global = f"Test_FinalEnergy_{timestamp}"
+            # The name field holds max. 35 characters; "Test_FinalEnergy_<timestamp>" was 36, so
+            # the app cut the last digit and no lookup by the full name could ever match.
+            project_name_global = f"Test_FinEnergy_{timestamp}"
+            assert len(project_name_global) <= 35, project_name_global
             name_input = page.locator('input[formcontrolname="subName"]').first
             name_input.fill(project_name_global)
             page.wait_for_timeout(500)
@@ -418,6 +422,7 @@ def run_final_energy_confirmation_test(headless=True, record_video=False, keep_v
 
         try:
             retry_step(click_overview_tab)
+            project_id_global = project_id_from_url(page.url)
             record_step(results, "Clicked Overview tab", "pass", page)
         except Exception as exc:
             record_step(results, "Clicked Overview tab", "fail", page, str(exc))
@@ -468,6 +473,11 @@ def run_final_energy_confirmation_test(headless=True, record_video=False, keep_v
 
         # ── Find Ordered project and assign device ─────────────
         def find_and_click_ordered_project():
+            if project_id_global:
+                # The Ordered column is paginated and filtered; the new card was not rendered
+                # there on 2026-10-26. Open the project page by id and check its state instead.
+                open_project_in_state(page, project_id_global, "Ordered")
+                return
             page.wait_for_timeout(2000)
             # Each kanban column renders only its first page of cards and hides the
             # rest behind its own "More"/"All" expander. The staging board carries
