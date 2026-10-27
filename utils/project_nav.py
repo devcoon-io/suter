@@ -48,12 +48,22 @@ def open_project_in_state(page, pid, state_label, timeout=45000):
 
 TIME_SHEET_TAB = 'a[mat-tab-link]:has-text("Time Sheet"), a[mat-tab-link]:has-text("Arbeitsstunden")'
 
-_KM_SELECT_FILLED_JS = """() => {
+# The time sheet tab is loaded once its isLoading progress bar is gone (app-project-time-sheet
+# renders <mat-progress-bar *ngIf="isLoading"> and then <div *ngIf="!isLoading">). The same
+# subscribe sets project.locationTimeSheet ||= project.company.locations[0] just before
+# isLoading=false, so "loaded" also means "Km from location" is filled whenever the tenant has a
+# location. HAG has no company locations, so the select legitimately stays empty there; waiting
+# for a filled select (2026-10-26 version) timed out on HAG for that reason.
+_TIME_SHEET_LOADED_JS = """() => {
+  const host = document.querySelector('app-project-time-sheet');
+  return !!host && !host.querySelector(':scope > mat-progress-bar');
+}"""
+
+_KM_SELECT_VALUE_JS = """() => {
   const field = [...document.querySelectorAll('mat-form-field')].find(
       f => /Km from location|Km ab Standort|Km depuis/i.test(f.innerText || ''));
-  if (!field) return true;
-  const sel = field.querySelector('mat-select');
-  return !!sel && !sel.classList.contains('mat-select-empty');
+  const sel = field && field.querySelector('mat-select');
+  return sel && !sel.classList.contains('mat-select-empty') ? (sel.innerText || '').trim() : '';
 }"""
 
 
@@ -63,12 +73,36 @@ def open_time_sheet_tab(page, timeout=30000):
     "Km from location" is only filled when GET /api/timeSheetsForProject/<id> answers
     (project.locationTimeSheet ||= company.locations[0]); acting before that saves a record
     without a location and reads an empty select (Largo, Q-20261026-3)."""
-    tab = page.locator(TIME_SHEET_TAB).first
-    tab.wait_for(state="visible", timeout=10000)
+    errors = []
+
+    def _on_console(msg):
+        if msg.type == "error" and "locations" in msg.text:
+            errors.append(" ".join(msg.text.split())[:240])
+
+    page.on("console", _on_console)
     try:
-        with page.expect_response(lambda r: "/timeSheetsForProject/" in r.url and r.request.method == "GET",
-                                  timeout=timeout):
-            tab.click()
-    except Exception:
-        pass  # tab was already open, so no new request; the select check below still applies
-    page.wait_for_function(_KM_SELECT_FILLED_JS, timeout=timeout)
+        tab = page.locator(TIME_SHEET_TAB).first
+        tab.wait_for(state="visible", timeout=10000)
+        try:
+            with page.expect_response(lambda r: "/timeSheetsForProject/" in r.url and r.request.method == "GET",
+                                      timeout=timeout):
+                tab.click()
+        except Exception:
+            pass  # tab was already open, so no new request; the loaded check below still applies
+        try:
+            page.wait_for_function(_TIME_SHEET_LOADED_JS, timeout=timeout)
+        except Exception as exc:  # noqa: BLE001
+            # App race seen 2026-10-27 on HAG and HKU, intermittent: project.component sets
+            # project.company from zip(GET /api/company, getAllPeripherals()); when the time sheet
+            # answers first, its subscribe reads project.company.locations of undefined, throws,
+            # and the tab keeps its progress bar for good. Reported, not worked around.
+            if errors:
+                raise RuntimeError(
+                    f"APP DEFECT: the project Time Sheet tab never finished loading (progress bar "
+                    f"stays up); client error: {errors[-1]}") from exc
+            raise RuntimeError(
+                f"the project Time Sheet tab never finished loading within {timeout // 1000}s "
+                f"(progress bar stays up, no client error captured)") from exc
+    finally:
+        page.remove_listener("console", _on_console)
+    return page.evaluate(_KM_SELECT_VALUE_JS)

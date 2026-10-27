@@ -69,31 +69,44 @@ def run(headless=True, record_video=False, keep_video=False):
             auth_helper.select_tenant(page, "EBR")
             step("Logged in and selected EBR", "pass", page)
 
-            page.locator('ul.menu-list a span:text-is("Marketplace")').first.click()
+            # The page opens on "Expiring Soon" and loads every catalogue in one zip of
+            # requests; the single mat-paginator shows "0 of 0" until the Warm air heaters
+            # tab is active AND /api/marketPlaceAirHeaters has arrived. The old version read
+            # the first "x of y" in the body right after the click, so it always saw 0.
+            with page.expect_response(lambda r: "/marketPlaceAirHeaters" in r.url and
+                                      r.request.method == "GET", timeout=60000) as resp_info:
+                page.locator('ul.menu-list a span:text-is("Marketplace")').first.click()
+            resp = resp_info.value
+            try:
+                api_rows = len(resp.json() or [])
+            except Exception:  # noqa: BLE001
+                api_rows = None
+            step(f"GET /api/marketPlaceAirHeaters answered {resp.status} with {api_rows} rows", "pass")
+
+            # Click the tab only after the whole zip has landed (isLoading -> progress bar gone).
+            # The zip's subscribe resets the table to Expiring Soon whatever tab is active, so a
+            # click while it is still loading leaves "Warm air heaters" highlighted over the empty
+            # Expiring Soon data (seen 2026-10-27).
+            page.locator("mat-progress-bar").first.wait_for(state="detached", timeout=60000)
             warm_air = page.locator('app-main-nav-bar a:text-is("Warm air heaters")').first
             warm_air.wait_for(state="visible", timeout=10000)
             warm_air.click()
-            page.wait_for_timeout(2000)
-            # The other (inactive) tabs keep their rows mounted but hidden, so a
-            # bare 'mat-cell.mat-column-name a' matches ~27 hidden anchors and
-            # times out looking for a visible one — which reads like a selector
-            # bug. Read the paginator instead: EBR's Warm air catalogue is
-            # genuinely empty ("0 of 0") on staging.
-            total = None
-            try:
-                import re as _re
-                body = page.locator('body').inner_text()
-                match = _re.search(r'(\d+)\s*(?:of|von|sur)\s*(\d+)', body)
-                if match:
-                    total = int(match.group(2))
-            except Exception:
-                pass
+            page.locator('app-main-nav-bar li.active a:text-is("Warm air heaters")').first.wait_for(
+                state="visible", timeout=10000)
 
-            if total == 0:
-                step("EBR: SKIP - the Warm air heaters marketplace catalogue is empty "
-                     "for this tenant (paginator shows '0 of 0'), so there is no product "
-                     "row to verify (tenant-data gap, not a UI defect)", "pass", page)
+            if api_rows == 0:
+                step("EBR: SKIP - GET /api/marketPlaceAirHeaters returns no rows for this tenant, so "
+                     "the Warm air heaters catalogue is empty (tenant-data gap, not a UI defect)",
+                     "pass", page)
                 return
+
+            # Wait until the paginator reports rows ("1 - 10 of 211"); a real failure if it never does.
+            page.wait_for_function(
+                r"""() => { const l = document.querySelector('mat-paginator .mat-paginator-range-label');
+                     const m = l && l.textContent.match(/(\d+)\s*$/); return !!m && +m[1] > 0; }""",
+                timeout=30000)
+            label = page.locator('mat-paginator .mat-paginator-range-label').first.inner_text().strip()
+            step(f"Warm air heaters tab paginator: '{label}' (API rows {api_rows})", "pass", page)
 
             product = page.locator('mat-cell.mat-column-name a:visible').first
             product.wait_for(state="visible", timeout=15000)

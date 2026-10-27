@@ -151,7 +151,7 @@ def run(headless=True, record_video=False, keep_video=False):
                                 f"{labels or 'none'}", "fail", page)
                     missing.append(f"{frm}->{to}")
 
-                PC.complete_transition(page, to)
+                PC.complete_transition(page, to, tenant=TENANT)
                 PC.reopen(page, project_url)          # the app returns to the board after a transition
                 now = PC.current_phase(page)
                 if now == to:

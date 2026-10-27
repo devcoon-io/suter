@@ -10,9 +10,20 @@ from utils.silo_qa import api
 NO_EQUIPMENT_TEXT = "contain any equipment"  # "The project doesn't contain any equipment. ..."
 ABACUS_ERROR_TEXT = "An Abacus error has occurred"
 
-# Tenants whose Offered -> Ordered move fails on staging with "An Abacus error has occurred":
-# none of E4R's customers has an Abacus id (seen 2026-10-24 and 2026-10-26).
-ABACUS_ORDER_GAP_TENANTS = {"E4R"}
+# Tenants whose Offered -> Ordered move fails on staging with "An Abacus error has occurred", and
+# why. E4R: staging Abacus has no mandant 99200; POST /api/projectChangeStateNext answers 500 with
+# AbaConnect fault 8020 "Could not retrieve the Scope information for mandant : 99200" (Largo,
+# 2026-10-27, docs/artifacts/data-fill-2026-10-27/e4r_ordered_abacus_error.json).
+ABACUS_ORDER_GAP_TENANTS = {
+    "E4R": "staging Abacus has no mandant 99200 (AbaConnect error 8020: 'Could not retrieve the "
+           "Scope information for mandant : 99200')",
+}
+
+
+def abacus_order_gap_reason(tenant):
+    return (f"Offered -> Ordered shows '{ABACUS_ERROR_TEXT}': "
+            f"{ABACUS_ORDER_GAP_TENANTS.get(tenant, 'staging Abacus rejects this tenant')}, "
+            f"so no {tenant} project can be ordered")
 
 
 class TenantDataGap(RuntimeError):
@@ -46,9 +57,7 @@ def raise_if_abacus_order_gap(page, tenant, timeout=4000):
     """After confirming Ordered: raise TenantDataGap when the tenant is a known Abacus gap AND
     the app showed the Abacus error. Other tenants fall through and fail normally."""
     if tenant in ABACUS_ORDER_GAP_TENANTS and abacus_error_shown(page, timeout):
-        raise TenantDataGap(
-            f"Offered -> Ordered shows '{ABACUS_ERROR_TEXT}': no {tenant} customer has an Abacus id "
-            f"on staging, so the project cannot be ordered")
+        raise TenantDataGap(abacus_order_gap_reason(tenant))
 
 
 def customers(page):

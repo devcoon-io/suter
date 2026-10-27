@@ -19,7 +19,8 @@ import time
 from datetime import datetime, UTC
 
 from utils.customer_helper import pick_first_non_red_customer_option
-from utils.data_gaps import TenantDataGap, all_customers_red, no_equipment_warning
+from utils.data_gaps import (ABACUS_ORDER_GAP_TENANTS, TenantDataGap, abacus_error_shown,
+                              abacus_order_gap_reason, all_customers_red, no_equipment_warning)
 from utils.offer_equipment_helper import ensure_step_two_equipment
 from utils.project_devices_helper import product_group_select
 
@@ -327,8 +328,13 @@ def open_transition(page, to_phase):
     return False
 
 
-def complete_transition(page, to_phase):
-    """Tick every checklist box and confirm the transition. Answers the Abacus prompt if it appears."""
+def complete_transition(page, to_phase, tenant=None):
+    """Tick every checklist box and confirm the transition. Answers the Abacus prompt if it appears.
+
+    With `tenant`: raises TenantDataGap when the move to Ordered shows "An Abacus error has
+    occurred" on a tenant whose staging Abacus cannot order (data_gaps.ABACUS_ORDER_GAP_TENANTS:
+    E4R, no mandant 99200). The error is watched for while the old fixed pauses ran, so the timing is unchanged."""
+    abacus_error = False
     cbs = page.locator("mat-pseudo-checkbox")
     for i in range(cbs.count()):
         cb = cbs.nth(i)
@@ -341,7 +347,7 @@ def complete_transition(page, to_phase):
     btn = page.locator(f'button[mat-flat-button]:has-text("{to_phase}")').first
     if btn.count() and not btn.is_disabled():
         btn.click()
-        page.wait_for_timeout(3500)
+        abacus_error = abacus_error_shown(page, timeout=3500) or abacus_error
     # "…do not want to create a project in Abacus?" and similar confirms
     for lbl in ("ok", "Ok", "OK", "yes", "Yes", "confirm", "Confirm"):
         c = page.locator(f'div.cdk-overlay-pane button:has-text("{lbl}"), '
@@ -351,11 +357,13 @@ def complete_transition(page, to_phase):
                 # force + short timeout: a lingering CDK backdrop otherwise intercepts the click
                 # and Playwright blocks for the full 30s default
                 c.click(force=True, timeout=8000)
-                page.wait_for_timeout(3000)
+                abacus_error = abacus_error_shown(page, timeout=3000) or abacus_error
                 break
         except Exception:  # noqa: BLE001
             continue
-    page.wait_for_timeout(3000)
+    abacus_error = abacus_error_shown(page, timeout=3000) or abacus_error
+    if tenant in ABACUS_ORDER_GAP_TENANTS and to_phase == "Ordered" and abacus_error:
+        raise TenantDataGap(abacus_order_gap_reason(tenant))
 
 
 def close_dialog(page):

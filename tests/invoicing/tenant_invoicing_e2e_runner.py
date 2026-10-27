@@ -119,7 +119,7 @@ def run_tenant_invoicing_e2e_test(*, tenant: str, test_file: str, headless: bool
             page.wait_for_function(
                 r"""() => { const t = document.body.innerText;
                      return t.includes('Created Date') || /AbacusIds:\s*\[\s*\d+/.test(t)
-                            || t.includes('Abacus rejected'); }""", timeout=90000)
+                            || t.includes('Abacus rejected') || /\(code:\s*\d+\)/.test(t); }""", timeout=90000)
         except Exception:
             pass
         body = page.locator("body").inner_text()
@@ -136,6 +136,13 @@ def run_tenant_invoicing_e2e_test(*, tenant: str, test_file: str, headless: bool
                                     f"{why.group(1) if why else message}): the time sheet "
                                     f"employee has no employed Abacus person on this tenant")
             raise RuntimeError(f"Abacus rejected the invoice: {message}")
+        # Abacus faults that are not an invoice-line rejection come back as the app's Error
+        # dialog ("... (code: 8005)"); report its whole text instead of "no Created Date".
+        fault = re.search(r"[^\n]*\(code:\s*\d+\)[^\n]*", body)
+        if fault and not ("Created Date" in body or re.search(r"AbacusIds:\s*\[\s*\d+", body)):
+            message = " ".join(fault.group(0).split())
+            print(f"[{tenant}] Abacus error dialog, full message: {message}", flush=True)
+            raise RuntimeError(f"Invoice failed with the app's Abacus error: {message}")
         invoiced = "Created Date" in body or bool(re.search(r"AbacusIds:\s*\[\s*\d+", body))
         return preparation_committed, body if invoiced else ""
 
