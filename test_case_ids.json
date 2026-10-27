@@ -370,9 +370,6 @@
           "tests": {
             "test_pricing_ad10_set.py": "09-01-01",
             "test_pricing_ad10_hag.py": "09-01-19",
-            "test_pricing_ad10_e4r.py": "09-01-20",
-            "test_pricing_ad10_hku.py": "09-01-21",
-            "test_pricing_ad10_ebr.py": "09-01-22",
             "test_pricing_ad15_set.py": "09-01-02",
             "test_pricing_ad22_set.py": "09-01-03",
             "test_pricing_ad55_set.py": "09-01-04",
@@ -511,7 +508,6 @@
         "test_quotation_autosave_set.py": "14-02",
         "test_quotation_document_language_set.py": "14-03",
         "test_quotation_document_language_sur.py": "14-04",
-        "test_quotation_document_language_sud.py": "14-05",
         "test_quotation_document_language_hag.py": "14-06",
         "test_quotation_document_language_e4r.py": "14-07",
         "test_quotation_document_language_hku.py": "14-08",
@@ -528,6 +524,35 @@
         "test_pricelist_enabled_coverage_all_tenants.py": "15-04",
         "test_pricelist_text_replaces_reason_set.py": "15-05",
         "test_pricelist_flags_gate_all_pickers_set.py": "15-06"
+      }
+    }
+  },
+  "retired_test_ids": {
+    "description": "Retired tests. Their IDs stay reserved (never reuse them). The files were deleted; restore one from git history with the 'restore' command if it is needed again.",
+    "tests": {
+      "09-01-20": {
+        "file": "tests/pricelist_validation/dehumidification/test_pricing_ad10_e4r.py",
+        "retired": "2026-10-27",
+        "reason": "E4R has no Dehumidification group 'AD 1.0' and no 'Adsorption dryer 1.0' price class; the test needs SET's AD10 products and price tiers, so it can only skip there. Retired by Roman 2026-10-27 (data-gap analysis).",
+        "restore": "git log --diff-filter=D -- tests/pricelist_validation/dehumidification/test_pricing_ad10_e4r.py"
+      },
+      "09-01-22": {
+        "file": "tests/pricelist_validation/dehumidification/test_pricing_ad10_ebr.py",
+        "retired": "2026-10-27",
+        "reason": "EBR has no Dehumidification group 'AD 1.0' and no 'Adsorption dryer 1.0' price class; the test needs SET's AD10 products and price tiers, so it can only skip there. Retired by Roman 2026-10-27 (data-gap analysis).",
+        "restore": "git log --diff-filter=D -- tests/pricelist_validation/dehumidification/test_pricing_ad10_ebr.py"
+      },
+      "09-01-21": {
+        "file": "tests/pricelist_validation/dehumidification/test_pricing_ad10_hku.py",
+        "retired": "2026-10-27",
+        "reason": "HKU has no Dehumidification group 'AD 1.0' and no 'Adsorption dryer 1.0' price class; the test needs SET's AD10 products and price tiers, so it can only skip there. Retired by Roman 2026-10-27 (data-gap analysis).",
+        "restore": "git log --diff-filter=D -- tests/pricelist_validation/dehumidification/test_pricing_ad10_hku.py"
+      },
+      "14-05": {
+        "file": "tests/quotation_language/test_quotation_document_language_sud.py",
+        "retired": "2026-10-27",
+        "reason": "SUD dropped from the quotation document language matrix by Roman 2026-10-27 (data-gap analysis).",
+        "restore": "git log --diff-filter=D -- tests/quotation_language/test_quotation_document_language_sud.py"
       }
     }
   }

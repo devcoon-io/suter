@@ -24,6 +24,9 @@ from config.credentials import EMAIL, LOGIN_URL, PASSWORD
 from utils.test_case_id import get_test_case_id
 from utils import auth_helper
 from utils.customer_helper import pick_first_non_red_customer_option
+from utils.data_gaps import TenantDataGap
+from utils.offer_equipment_helper import describe as describe_equipment
+from utils.offer_equipment_helper import ensure_step_two_equipment
 
 
 def _slugify(value: str) -> str:
@@ -39,15 +42,9 @@ def _application_label(application: str) -> str:
     }[application]
 
 
-class TenantDataGap(RuntimeError):
-    """The tenant lacks data this flow needs, so the scenario can't be exercised.
-
-    Distinct from a test failure: the application is behaving correctly and a
-    rerun will reach the same conclusion. Verified on staging 2026-07-19 —
-    customer counts per tenant were EBR 0, HKU 1, HAG 2, SUR 4, SUD 4, E4R 10,
-    SET 65, so EBR cannot complete this flow at all, and HKU has a customer but
-    no equipment configured for these applications.
-    """
+# TenantDataGap (utils.data_gaps) means the tenant lacks data this flow needs, so the scenario
+# cannot be exercised: the app behaves correctly and a rerun reaches the same verdict. It is the
+# shared class so the step 2 equipment helper's gap is reported as a SKIP here too.
 
 
 def run_project_creation_test(*, tenant: str, application: str, test_file: str,
@@ -230,6 +227,13 @@ def run_project_creation_test(*, tenant: str, application: str, test_file: str,
             dismiss_dialogs()
             record("Completed proposal details step", "pass", page)
 
+            # Step 2: keep the template's equipment; when it brought none, add one line by
+            # hand (first Category/Group/Price class the add-item dialog offers). Raises
+            # TenantDataGap when that dialog offers nothing. Not retried: a retry would add a
+            # second line.
+            equipment = ensure_step_two_equipment(page)
+            record(describe_equipment(equipment), "pass", page)
+
             page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
             next_buttons = page.locator('button[mat-flat-button]:visible').filter(
                 has_text=re.compile(r"^\s*next\s*$", re.I)
@@ -240,7 +244,7 @@ def run_project_creation_test(*, tenant: str, application: str, test_file: str,
             # The duplicate-address confirm can surface on either Next, so
             # clear it here too — not just after the first one.
             dismiss_dialogs()
-            record("Completed customer step", "pass", page)
+            record("Completed equipment step", "pass", page)
 
             # "Project customer" only exists on the Shipping Details step. If a
             # dialog blocked an earlier Next we are still on step 1 or 2, and

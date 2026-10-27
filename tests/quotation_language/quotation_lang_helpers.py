@@ -17,6 +17,7 @@ from pathlib import Path
 
 from config.credentials import LOGIN_URL, EMAIL, PASSWORD
 from utils.data_gaps import TenantDataGap, no_equipment_warning
+from utils.offer_equipment_helper import ensure_step_two_equipment
 
 # Quotation-language dropdown labels (full names) keyed by ISO-ish code.
 LANG_LABEL = {"de": "Deutsch", "fr": "Français", "en": "English"}
@@ -229,6 +230,11 @@ def create_sales_offer(page, project_name):
         except Exception:
             pass
     retry(next1)
+
+    # step 2: keep the template's equipment; when it brought none (E4R Sales on staging) add one
+    # line by hand. Not retried: a retry would add a second line. Raises TenantDataGap when the
+    # add-item dialog offers nothing.
+    ensure_step_two_equipment(page)
 
     def next2():
         page.evaluate("window.scrollTo(0, document.body.scrollHeight)")

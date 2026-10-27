@@ -20,6 +20,7 @@ from datetime import datetime, UTC
 
 from utils.customer_helper import pick_first_non_red_customer_option
 from utils.data_gaps import TenantDataGap, all_customers_red, no_equipment_warning
+from utils.offer_equipment_helper import ensure_step_two_equipment
 from utils.project_devices_helper import product_group_select
 
 BASE = "https://st.sutertechnologies.com"
@@ -163,6 +164,11 @@ def create_offer_project(page, prefix="Test_PC", application="Warm Air", device_
         except Exception:  # noqa: BLE001
             pass
     retry_step(next_1)
+
+    # step 2: keep the template's equipment; when it brought none (E4R, HKU, EBR on staging) add
+    # one line by hand. Not retried: a retry would add a second line. Raises TenantDataGap when
+    # the add-item dialog offers nothing.
+    ensure_step_two_equipment(page)
 
     # step 2 -> 3
     def next_2():

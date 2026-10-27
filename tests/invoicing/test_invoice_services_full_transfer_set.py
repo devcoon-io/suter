@@ -142,16 +142,27 @@ def run(headless=True, record_video=False, keep_video=False):
             for lbl in SERVICE_NAMES:
                 svc = page.locator(f'span.mat-list-item-content:has-text("{lbl}")').first
                 if svc.count():
+                    # Real waits: is_visible(timeout=...) ignores its timeout and polls once, so the
+                    # switch icon and its confirm were often checked before they had rendered.
+                    svc.click()
+                    sw = page.locator('mat-icon:has-text("switch_access_shortcut_add")').first
                     try:
-                        svc.click(); page.wait_for_timeout(1500)
-                        sw = page.locator('mat-icon:has-text("switch_access_shortcut_add")').first
-                        if sw.is_visible(timeout=3000):
-                            sw.click(); page.wait_for_timeout(1500)
-                            ok = page.locator('button:has-text("ok")').first
-                            if ok.is_visible(timeout=3000):
-                                ok.click(); page.wait_for_timeout(1500)
-                    except Exception:
-                        pass
+                        sw.wait_for(state="visible", timeout=10000)
+                    except Exception:  # noqa: BLE001
+                        step(f"'{lbl}' shows no accumulate (switch_access_shortcut_add) action", "pass", page)
+                        break
+                    sw.click()
+                    ok = page.locator('mat-dialog-container button:has-text("ok")').first
+                    try:
+                        ok.wait_for(state="visible", timeout=8000)
+                    except Exception:  # noqa: BLE001
+                        pass  # no confirm dialog for this accumulation
+                    else:
+                        # Ok triggers GET /api/billingTemplateGenerate (simpleConfirm -> generate).
+                        with page.expect_response(lambda r: "/billingTemplateGenerate" in r.url,
+                                                  timeout=30000):
+                            ok.click()
+                        ok.wait_for(state="hidden", timeout=10000)
                     break
             for lbl in ("Verrechnung", "Billing"):
                 el = page.locator(f'span.mat-list-item-content:has-text("{lbl}"), b:has-text("{lbl}")').first

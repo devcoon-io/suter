@@ -123,16 +123,19 @@ def run_tenant_invoicing_e2e_test(*, tenant: str, test_file: str, headless: bool
         except Exception:
             pass
         body = page.locator("body").inner_text()
-        rejected = re.search(r"Abacus rejected[^\n]*(?:\n[^\n]+){0,6}", body)
+        # The whole rejection block (every consecutive non-empty line), not a capped excerpt:
+        # Abacus lists one reason per line and the useful one is often near the end.
+        rejected = re.search(r"Abacus rejected[^\n]*(?:\n[^\n]*\S[^\n]*)*", body)
         if rejected:
             message = " ".join(rejected.group(0).split())
+            print(f"[{tenant}] Abacus rejection, full message: {message}", flush=True)
             # Staging Abacus has no usable employee for this tenant's time sheet booking.
             if "is not employed" in message or "Person no. is mandatory" in message:
                 why = re.search(r"because:\s*(.+?)\s*(?:Nothing from|$)", message)
                 raise TenantDataGap(f"staging Abacus rejected the invoice line ("
-                                    f"{why.group(1) if why else message[:300]}): the time sheet "
+                                    f"{why.group(1) if why else message}): the time sheet "
                                     f"employee has no employed Abacus person on this tenant")
-            raise RuntimeError(f"Abacus rejected the invoice: {message[:400]}")
+            raise RuntimeError(f"Abacus rejected the invoice: {message}")
         invoiced = "Created Date" in body or bool(re.search(r"AbacusIds:\s*\[\s*\d+", body))
         return preparation_committed, body if invoiced else ""
 

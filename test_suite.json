@@ -2,7 +2,7 @@
   "description": "Test suite configuration - add test paths to run them with run_suite.py",
   "suites": {
     "all": {
-      "description": "All tests across all folders (every test_*.py on disk that takes the standard --headless/--record-video contract -- 327). Excludes the two tests/invoicing/test_silo2177_*.py files: they take a required --phase and their phase maps include book/sign/confirm, which submit to Abacus, so they must never run unattended. The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24).",
+      "description": "All tests across all folders (every test_*.py on disk that takes the standard --headless/--record-video contract -- 323). Excludes the two tests/invoicing/test_silo2177_*.py files: they take a required --phase and their phase maps include book/sign/confirm, which submit to Abacus, so they must never run unattended. The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24). Retired 2026-10-27 and deleted: AD10 pricing for E4R, EBR, HKU and the SUD quotation document language test (see retired_test_ids in test_case_ids.json).",
       "tests": [
         "tests/dashboard_functionality/test_ongoing_projects_set.py",
         "tests/dashboard_functionality/test_ongoing_projects_sur.py",
@@ -123,10 +123,7 @@
         "tests/pricelist_validation/dehumidification/test_pricing_v300_set.py",
         "tests/pricelist_validation/dehumidification/test_pricing_v40_set.py",
         "tests/pricelist_validation/dehumidification/test_pricing_v500_set.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_e4r.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_ebr.py",
         "tests/pricelist_validation/dehumidification/test_pricing_ad10_hag.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_hku.py",
         "tests/pricelist_validation/warm_air_heaters/test_pricing_g200_set.py",
         "tests/pricelist_validation/warm_air_heaters/test_pricing_hz105_set.py",
         "tests/pricelist_validation/warm_air_heaters/test_pricing_s100_set.py",
@@ -205,7 +202,6 @@
         "tests/quotation_language/test_quotation_autosave_set.py",
         "tests/quotation_language/test_quotation_document_language_set.py",
         "tests/quotation_language/test_quotation_document_language_sur.py",
-        "tests/quotation_language/test_quotation_document_language_sud.py",
         "tests/quotation_language/test_quotation_document_language_hag.py",
         "tests/quotation_language/test_quotation_document_language_e4r.py",
         "tests/quotation_language/test_quotation_document_language_hku.py",
@@ -1024,13 +1020,10 @@
       ]
     },
     "pricelist_validation": {
-      "description": "All pricelist validation tests (warm air, warm water, dehumidification)",
+      "description": "All pricelist validation tests (warm air, warm water, dehumidification) (AD10 for E4R, EBR, HKU retired 2026-10-27)",
       "tests": [
         "tests/pricelist_validation/dehumidification/test_pricing_ad10_set.py",
         "tests/pricelist_validation/dehumidification/test_pricing_ad10_hag.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_e4r.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_hku.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_ebr.py",
         "tests/pricelist_validation/dehumidification/test_pricing_ad15_set.py",
         "tests/pricelist_validation/dehumidification/test_pricing_ad22_set.py",
         "tests/pricelist_validation/dehumidification/test_pricing_ad55_set.py",
@@ -1207,7 +1200,7 @@
       ]
     },
     "custom": {
-      "description": "Tenant-expansion tests that currently fail and need investigation. All verified passing tenant-expansion tests are in the all suite.",
+      "description": "Tenant-expansion tests that currently fail and need investigation. All verified passing tenant-expansion tests are in the all suite. (AD10 for E4R, EBR, HKU retired 2026-10-27)",
       "tests": [
         "tests/create_project/dehumidification/test_create_offer_dehum_hku.py",
         "tests/create_project/dehumidification/test_create_offer_dehum_ebr.py",
@@ -1219,9 +1212,6 @@
         "tests/invoicing/test_invoicing_access_hku.py",
         "tests/invoicing/test_invoicing_access_ebr.py",
         "tests/pricelist_validation/dehumidification/test_pricing_ad10_hag.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_e4r.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_hku.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_ebr.py",
         "tests/project_lifecycle/test_project_lifecycle_hku.py",
         "tests/project_lifecycle/test_project_lifecycle_ebr.py",
         "tests/marketplace/test_marketplace_catalog_ebr.py",
@@ -1229,7 +1219,7 @@
       ]
     },
     "new_tenants": {
-      "description": "Tenant expansion coverage: project creation, self-contained invoicing, dashboard, statistics, lifecycle, quotation documents, and AD10 pricing for HAG, E4R, HKU, and EBR",
+      "description": "Tenant expansion coverage: project creation, self-contained invoicing, dashboard, statistics, lifecycle, quotation documents, for HAG, E4R, HKU, and EBR, and AD10 pricing for HAG (AD10 for E4R, HKU, EBR retired 2026-10-27)",
       "tests": [
         "tests/create_project/dehumidification/test_create_offer_dehum_hag.py",
         "tests/create_project/hot_water/test_create_offer_hotwat_hag.py",
@@ -1262,14 +1252,12 @@
         "tests/dashboard_functionality/test_weather_check_e4r.py",
         "tests/statistics/test_calculate_statistics_quantity_total_e4r.py",
         "tests/project_lifecycle/test_project_lifecycle_e4r.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_e4r.py",
         "tests/quotation_language/test_quotation_document_language_e4r.py",
         "tests/marketplace/test_marketplace_transfer_set_to_e4r.py",
         "tests/dashboard_functionality/test_ongoing_projects_hku.py",
         "tests/dashboard_functionality/test_weather_check_hku.py",
         "tests/statistics/test_calculate_statistics_quantity_total_hku.py",
         "tests/project_lifecycle/test_project_lifecycle_hku.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_hku.py",
         "tests/quotation_language/test_quotation_document_language_hku.py",
         "tests/marketplace/test_marketplace_transfer_set_to_hku.py",
         "tests/dashboard_functionality/test_dashboard_health_ebr.py",
@@ -1277,13 +1265,12 @@
         "tests/dashboard_functionality/test_weather_check_ebr.py",
         "tests/statistics/test_calculate_statistics_quantity_total_ebr.py",
         "tests/project_lifecycle/test_project_lifecycle_ebr.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_ebr.py",
         "tests/quotation_language/test_quotation_document_language_ebr.py",
         "tests/marketplace/test_marketplace_catalog_ebr.py"
       ]
     },
     "ebr_all": {
-      "description": "EBR creation, invoicing, dashboard, lifecycle, quotation-language, and AD10 pricing coverage",
+      "description": "EBR creation, invoicing, dashboard, lifecycle, quotation-language coverage (AD10 pricing retired 2026-10-27)",
       "tests": [
         "tests/create_project/dehumidification/test_create_offer_dehum_ebr.py",
         "tests/create_project/hot_water/test_create_offer_hotwat_ebr.py",
@@ -1295,13 +1282,12 @@
         "tests/dashboard_functionality/test_weather_check_ebr.py",
         "tests/statistics/test_calculate_statistics_quantity_total_ebr.py",
         "tests/project_lifecycle/test_project_lifecycle_ebr.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_ebr.py",
         "tests/quotation_language/test_quotation_document_language_ebr.py",
         "tests/marketplace/test_marketplace_catalog_ebr.py"
       ]
     },
     "e4r_all": {
-      "description": "E4R project creation, self-contained invoicing, dashboard, lifecycle, quotation-language, and AD10 pricing coverage",
+      "description": "E4R project creation, self-contained invoicing, dashboard, lifecycle, quotation-language coverage (AD10 pricing retired 2026-10-27)",
       "tests": [
         "tests/create_project/dehumidification/test_create_offer_dehum_e4r.py",
         "tests/create_project/hot_water/test_create_offer_hotwat_e4r.py",
@@ -1312,12 +1298,11 @@
         "tests/dashboard_functionality/test_weather_check_e4r.py",
         "tests/statistics/test_calculate_statistics_quantity_total_e4r.py",
         "tests/project_lifecycle/test_project_lifecycle_e4r.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_e4r.py",
         "tests/quotation_language/test_quotation_document_language_e4r.py"
       ]
     },
     "hku_all": {
-      "description": "HKU project creation, self-contained invoicing, dashboard, lifecycle, quotation-language, and AD10 pricing coverage",
+      "description": "HKU project creation, self-contained invoicing, dashboard, lifecycle, quotation-language coverage (AD10 pricing retired 2026-10-27)",
       "tests": [
         "tests/create_project/dehumidification/test_create_offer_dehum_hku.py",
         "tests/create_project/hot_water/test_create_offer_hotwat_hku.py",
@@ -1328,7 +1313,6 @@
         "tests/dashboard_functionality/test_weather_check_hku.py",
         "tests/statistics/test_calculate_statistics_quantity_total_hku.py",
         "tests/project_lifecycle/test_project_lifecycle_hku.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_hku.py",
         "tests/quotation_language/test_quotation_document_language_hku.py"
       ]
     },
@@ -1355,13 +1339,12 @@
       ]
     },
     "quotation_language": {
-      "description": "Multilingual quotation language tests (QA cases, autosave, DE/FR/EN document matrix across 5 tenants)",
+      "description": "Multilingual quotation language tests (QA cases, autosave, DE/FR/EN document matrix across SET, SUR, HAG, E4R, HKU, EBR (SUD retired 2026-10-27))",
       "tests": [
         "tests/quotation_language/test_quotation_language_multilingual_set.py",
         "tests/quotation_language/test_quotation_autosave_set.py",
         "tests/quotation_language/test_quotation_document_language_set.py",
         "tests/quotation_language/test_quotation_document_language_sur.py",
-        "tests/quotation_language/test_quotation_document_language_sud.py",
         "tests/quotation_language/test_quotation_document_language_hag.py",
         "tests/quotation_language/test_quotation_document_language_e4r.py",
         "tests/quotation_language/test_quotation_document_language_hku.py",
@@ -1369,7 +1352,7 @@
       ]
     },
     "deploy_all": {
-      "description": "Deployment run: identical membership to 'all' (327 tests), reordered so invoicing runs first, then pricelist selection/validation, then everything else. Language-changing tests are still auto-quarantined to the end by the runner. The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24).",
+      "description": "Deployment run: identical membership to 'all' (323 tests), reordered so invoicing runs first, then pricelist selection/validation, then everything else. Language-changing tests are still auto-quarantined to the end by the runner. The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24). Retired 2026-10-27 and deleted: AD10 pricing for E4R, EBR, HKU and the SUD quotation document language test (see retired_test_ids in test_case_ids.json).",
       "tests": [
         "tests/invoicing/test_invoice_energy_set.py",
         "tests/invoicing/test_invoice_material_list_set.py",
@@ -1418,10 +1401,7 @@
         "tests/pricelist_validation/dehumidification/test_pricing_v300_set.py",
         "tests/pricelist_validation/dehumidification/test_pricing_v40_set.py",
         "tests/pricelist_validation/dehumidification/test_pricing_v500_set.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_e4r.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_ebr.py",
         "tests/pricelist_validation/dehumidification/test_pricing_ad10_hag.py",
-        "tests/pricelist_validation/dehumidification/test_pricing_ad10_hku.py",
         "tests/pricelist_validation/warm_air_heaters/test_pricing_g200_set.py",
         "tests/pricelist_validation/warm_air_heaters/test_pricing_hz105_set.py",
         "tests/pricelist_validation/warm_air_heaters/test_pricing_s100_set.py",
@@ -1594,7 +1574,6 @@
         "tests/quotation_language/test_quotation_autosave_set.py",
         "tests/quotation_language/test_quotation_document_language_set.py",
         "tests/quotation_language/test_quotation_document_language_sur.py",
-        "tests/quotation_language/test_quotation_document_language_sud.py",
         "tests/quotation_language/test_quotation_document_language_hag.py",
         "tests/quotation_language/test_quotation_document_language_e4r.py",
         "tests/quotation_language/test_quotation_document_language_hku.py",
