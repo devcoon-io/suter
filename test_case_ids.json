@@ -15,7 +15,8 @@
     "12": "invoicing",
     "13": "statistics",
     "14": "quotation_language",
-    "16": "abacus_transfer"
+    "16": "abacus_transfer",
+    "17": "rental_stop"
   },
   "test_ids": {
     "auth_and_login": {
@@ -535,6 +536,15 @@
         "test_silo2311_payment_term_sent_to_abacus_set.py": "16-02",
         "test_silo2371_ebr_article_text_on_abacus_lines.py": "16-03",
         "test_silo2327_start_date_sync_and_refusal_set.py": "16-04"
+      }
+    },
+    "rental_stop": {
+      "id": "17",
+      "folder_id": "17",
+      "tests": {
+        "test_silo2156_rental_stop_validation_and_roles_set.py": "17-01",
+        "test_silo2156_rental_stop_invoice_set.py": "17-02",
+        "test_silo2156_rental_stop_estimate_sud.py": "17-03"
       }
     }
   },
