@@ -16,7 +16,8 @@
     "13": "statistics",
     "14": "quotation_language",
     "16": "abacus_transfer",
-    "17": "rental_stop"
+    "17": "rental_stop",
+    "18": "delivery_notes"
   },
   "test_ids": {
     "auth_and_login": {
@@ -545,6 +546,16 @@
         "test_silo2156_rental_stop_validation_and_roles_set.py": "17-01",
         "test_silo2156_rental_stop_invoice_set.py": "17-02",
         "test_silo2156_rental_stop_estimate_sud.py": "17-03"
+      }
+    },
+    "delivery_notes": {
+      "id": "18",
+      "folder_id": "18",
+      "tests": {
+        "test_silo2355_hku_delivery_note_page.py": "18-01",
+        "test_silo2318_delete_delivery_restores_storage.py": "18-02",
+        "test_silo2332_correct_delete_delivery_until_invoiced.py": "18-03",
+        "test_silo2192_delivery_note_services.py": "18-04"
       }
     }
   },

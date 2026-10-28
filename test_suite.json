@@ -2,7 +2,7 @@
   "description": "Test suite configuration - add test paths to run them with run_suite.py",
   "suites": {
     "all": {
-      "description": "All tests across all folders (every test_*.py on disk that takes the standard --headless/--record-video contract -- 330). Excludes the two tests/invoicing/test_silo2177_*.py files: they take a required --phase and their phase maps include book/sign/confirm, which submit to Abacus, so they must never run unattended. The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24). Retired 2026-10-27 and deleted: AD10 pricing for E4R, EBR, HKU and the SUD quotation document language test (see retired_test_ids in test_case_ids.json).",
+      "description": "All tests across all folders (every test_*.py on disk that takes the standard --headless/--record-video contract -- 334). Excludes the two tests/invoicing/test_silo2177_*.py files: they take a required --phase and their phase maps include book/sign/confirm, which submit to Abacus, so they must never run unattended. The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24). Retired 2026-10-27 and deleted: AD10 pricing for E4R, EBR, HKU and the SUD quotation document language test (see retired_test_ids in test_case_ids.json).",
       "tests": [
         "tests/dashboard_functionality/test_ongoing_projects_set.py",
         "tests/dashboard_functionality/test_ongoing_projects_sur.py",
@@ -333,7 +333,11 @@
         "tests/abacus_transfer/test_silo2327_start_date_sync_and_refusal_set.py",
         "tests/rental_stop/test_silo2156_rental_stop_validation_and_roles_set.py",
         "tests/rental_stop/test_silo2156_rental_stop_invoice_set.py",
-        "tests/rental_stop/test_silo2156_rental_stop_estimate_sud.py"
+        "tests/rental_stop/test_silo2156_rental_stop_estimate_sud.py",
+        "tests/delivery_notes/test_silo2355_hku_delivery_note_page.py",
+        "tests/delivery_notes/test_silo2318_delete_delivery_restores_storage.py",
+        "tests/delivery_notes/test_silo2332_correct_delete_delivery_until_invoiced.py",
+        "tests/delivery_notes/test_silo2192_delivery_note_services.py"
       ]
     },
     "all_role_logins": {
@@ -1359,7 +1363,7 @@
       ]
     },
     "deploy_all": {
-      "description": "Deployment run: identical membership to 'all' (330 tests), reordered so invoicing runs first, then pricelist selection/validation, then everything else. Language-changing tests are still auto-quarantined to the end by the runner. The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24). Retired 2026-10-27 and deleted: AD10 pricing for E4R, EBR, HKU and the SUD quotation document language test (see retired_test_ids in test_case_ids.json).",
+      "description": "Deployment run: identical membership to 'all' (334 tests), reordered so invoicing runs first, then pricelist selection/validation, then everything else. Language-changing tests are still auto-quarantined to the end by the runner. The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24). Retired 2026-10-27 and deleted: AD10 pricing for E4R, EBR, HKU and the SUD quotation document language test (see retired_test_ids in test_case_ids.json).",
       "tests": [
         "tests/invoicing/test_invoice_energy_set.py",
         "tests/invoicing/test_invoice_material_list_set.py",
@@ -1690,7 +1694,11 @@
         "tests/abacus_transfer/test_silo2327_start_date_sync_and_refusal_set.py",
         "tests/rental_stop/test_silo2156_rental_stop_validation_and_roles_set.py",
         "tests/rental_stop/test_silo2156_rental_stop_invoice_set.py",
-        "tests/rental_stop/test_silo2156_rental_stop_estimate_sud.py"
+        "tests/rental_stop/test_silo2156_rental_stop_estimate_sud.py",
+        "tests/delivery_notes/test_silo2355_hku_delivery_note_page.py",
+        "tests/delivery_notes/test_silo2318_delete_delivery_restores_storage.py",
+        "tests/delivery_notes/test_silo2332_correct_delete_delivery_until_invoiced.py",
+        "tests/delivery_notes/test_silo2192_delivery_note_services.py"
       ]
     },
     "adaptive_validation": {
@@ -1818,6 +1826,15 @@
         "tests/rental_stop/test_silo2156_rental_stop_validation_and_roles_set.py",
         "tests/rental_stop/test_silo2156_rental_stop_invoice_set.py",
         "tests/rental_stop/test_silo2156_rental_stop_estimate_sud.py"
+      ]
+    },
+    "delivery_notes": {
+      "description": "Delivery notes: SILO-2355 HKU/HAG/SUD delivery note page (DE/EN/FR), SILO-2318 delete restores storage (SET), SILO-2332 correct/delete until invoiced per role (SET, ONE invoice per run), SILO-2192 delivery note services (SET + HAG control, ONE invoice per run; fails until the serviceDayCalculation regression of 28.10 is fixed).",
+      "tests": [
+        "tests/delivery_notes/test_silo2355_hku_delivery_note_page.py",
+        "tests/delivery_notes/test_silo2318_delete_delivery_restores_storage.py",
+        "tests/delivery_notes/test_silo2332_correct_delete_delivery_until_invoiced.py",
+        "tests/delivery_notes/test_silo2192_delivery_note_services.py"
       ]
     }
   }
