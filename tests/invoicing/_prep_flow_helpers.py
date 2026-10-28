@@ -75,7 +75,9 @@ def no_equipment_templates(page):
 
 def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", work_hours=None,
                                         application="Warm Air", assign_device=True,
-                                        device_name="S 150", tenant=None):
+                                        device_name="S 150", tenant=None, start_date=None,
+                                        stop_after=None, customer=None, on_step_two=None,
+                                        return_ids=False):
     """Create + drive a project to Active with a signed, confirmed billable timesheet.
 
     ``work_hours`` (optional): a ``(from, till)`` tuple like ``("08:00", "12:00")``. When set,
@@ -95,8 +97,28 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
     used when ``assign_device`` is True; it drives the create-form name/sub-template, the Devices-tab
     filter and the gantt row the physical device is dropped onto.
 
+    ``start_date``: project start (the create form's startMomentDate) as a date/datetime or a
+    "DD.MM.YYYY" string; default today. Deliveries cannot be dated before it.
+    ``stop_after``: "offered", "ordered" (after the device is assigned) or "active" to stop there
+    instead of adding and signing a time sheet. Default None = the full flow.
+    ``customer``: exact customer name to pick (an option "<name>, <zip> <town>"); default the first
+    customer that is not credit-check RED.
+    ``on_step_two``: callback(page) run on wizard step 2 before its Next (payment term, extra lines).
+    ``return_ids``: return {"name": ..., "id": ...} instead of the name.
+
     Returns the generated project name. Raises on hard failure (the caller records it).
     """
+    def _done():
+        return {"name": project_name["v"], "id": project_id["v"]} if return_ids else project_name["v"]
+
+    if start_date is None:
+        start_text = datetime.now().strftime("%d.%m.%Y")
+    elif isinstance(start_date, str):
+        start_text = start_date
+    else:
+        start_text = start_date.strftime("%d.%m.%Y")
+    project_id = {"v": None}
+
     # ── Navigate to Projects > Proposal ────────────────────────────
     def click_projects_menu():
         page.locator('li:has(mat-icon[data-mat-icon-name="kanban"])').first.click()
@@ -191,7 +213,7 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
             raise RuntimeError(f"no '{device_name}' equipment template on this tenant's {application} "
                                f"product (offered: {offered}); this flow needs a tenant-specific device")
         opt.click(); page.wait_for_timeout(1000)
-        today_formatted = datetime.now().strftime("%d.%m.%Y")
+        today_formatted = start_text
         sd = page.locator('input[formcontrolname="startMomentDate"]').first
         sd.wait_for(state="visible", timeout=5000)
         sd.click(click_count=3); page.wait_for_timeout(300)
@@ -245,6 +267,8 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         nb = page.locator('button[mat-flat-button][color="primary"]:has-text("next")').last
         nb.wait_for(state="visible", timeout=10000)
         nb.click(); page.wait_for_timeout(2000)
+    if on_step_two is not None:
+        on_step_two(page)  # not retried: it may add lines
     retry_step(scroll_and_click_next_step2)
 
     def select_customer():
@@ -252,7 +276,15 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         ci = page.locator('input[aria-label="Project customer"]:visible').first
         ci.scroll_into_view_if_needed(); page.wait_for_timeout(1000)
         ci.click(); page.wait_for_timeout(2000)
-        pick_first_non_red_customer_option(page)  # RED credit check -> prepayment project
+        if customer:
+            ci.fill(customer); page.wait_for_timeout(1500)
+            import re as _re
+            opt = page.locator(".mat-autocomplete-panel mat-option").filter(
+                has_text=_re.compile(rf"^\s*{_re.escape(customer)}\s*,")).first
+            opt.wait_for(state="visible", timeout=10000)
+            opt.click()
+        else:
+            pick_first_non_red_customer_option(page)  # RED credit check -> prepayment project
         page.wait_for_timeout(1000)
     retry_step(select_customer)
 
@@ -267,6 +299,9 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         page.wait_for_timeout(2000)
     retry_step(wait_for_offer_number)
     step(f"Created project {project_name['v']}", "pass", page)
+    if stop_after == "offered":
+        project_id["v"] = project_id_from_url(page.url) or project_id["v"]
+        return _done()
 
     # ── Move to Ordered ────────────────────────────────────────────
     def click_overview_tab():
@@ -274,7 +309,7 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         ot.wait_for(state="visible", timeout=10000)
         ot.click(); page.wait_for_timeout(2000)
     retry_step(click_overview_tab)
-    project_id = {"v": project_id_from_url(page.url)}
+    project_id["v"] = project_id_from_url(page.url)
 
     # An invoice issuer is required before a new project can leave Offered.
     # Existing-project flows often hide this prerequisite because their setup
@@ -444,6 +479,9 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
     else:
         step("Skipped device assignment (product without an equipment sub-template)", "pass", page)
 
+    if stop_after == "ordered":
+        return _done()
+
     # ── Move to Ready ──────────────────────────────────────────────
     def click_ready_button():
         rb = page.locator('button[mat-raised-button]:has-text("Ready")').first
@@ -525,6 +563,8 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         link.click(); page.wait_for_timeout(2000)
     retry_step(verify_active_state)
     step("Project reached Active", "pass", page)
+    if stop_after == "active":
+        return _done()
 
     # ── Time Sheet: add billable entry ─────────────────────────────
     def click_time_sheet_tab():
@@ -682,4 +722,4 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
     retry_step(navigate_back_to_project)
     step("Signed + confirmed (approved) the timesheet", "pass", page)
 
-    return project_name["v"]
+    return _done()

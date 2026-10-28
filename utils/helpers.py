@@ -90,7 +90,7 @@ def launch_browser(playwright, headless: bool):
 
 def build_context_options(record_video: bool = False, video_dir=None, browser=None):
     """new_context kwargs that let Playwright use the actual OS window size."""
-    options = {"viewport": {"width": 1920, "height": 1080}}
+    options = {"viewport": {"width": 1920, "height": 1080}, "timezone_id": "Europe/Zurich"}
     if record_video and video_dir is not None:
         options["record_video_dir"] = str(video_dir)
         if browser is not None:

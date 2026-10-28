@@ -14,7 +14,8 @@
     "11": "crm",
     "12": "invoicing",
     "13": "statistics",
-    "14": "quotation_language"
+    "14": "quotation_language",
+    "16": "abacus_transfer"
   },
   "test_ids": {
     "auth_and_login": {
@@ -524,6 +525,16 @@
         "test_pricelist_enabled_coverage_all_tenants.py": "15-04",
         "test_pricelist_text_replaces_reason_set.py": "15-05",
         "test_pricelist_flags_gate_all_pickers_set.py": "15-06"
+      }
+    },
+    "abacus_transfer": {
+      "id": "16",
+      "folder_id": "16",
+      "tests": {
+        "test_silo2313_billing_address_abacus_sync_set.py": "16-01",
+        "test_silo2311_payment_term_sent_to_abacus_set.py": "16-02",
+        "test_silo2371_ebr_article_text_on_abacus_lines.py": "16-03",
+        "test_silo2327_start_date_sync_and_refusal_set.py": "16-04"
       }
     }
   },

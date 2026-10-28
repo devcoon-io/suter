@@ -2,7 +2,7 @@
   "description": "Test suite configuration - add test paths to run them with run_suite.py",
   "suites": {
     "all": {
-      "description": "All tests across all folders (every test_*.py on disk that takes the standard --headless/--record-video contract -- 323). Excludes the two tests/invoicing/test_silo2177_*.py files: they take a required --phase and their phase maps include book/sign/confirm, which submit to Abacus, so they must never run unattended. The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24). Retired 2026-10-27 and deleted: AD10 pricing for E4R, EBR, HKU and the SUD quotation document language test (see retired_test_ids in test_case_ids.json).",
+      "description": "All tests across all folders (every test_*.py on disk that takes the standard --headless/--record-video contract -- 327). Excludes the two tests/invoicing/test_silo2177_*.py files: they take a required --phase and their phase maps include book/sign/confirm, which submit to Abacus, so they must never run unattended. The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24). Retired 2026-10-27 and deleted: AD10 pricing for E4R, EBR, HKU and the SUD quotation document language test (see retired_test_ids in test_case_ids.json).",
       "tests": [
         "tests/dashboard_functionality/test_ongoing_projects_set.py",
         "tests/dashboard_functionality/test_ongoing_projects_sur.py",
@@ -326,7 +326,11 @@
         "tests/project_testing/test_silo2246_pdf_number_format.py",
         "tests/project_testing/test_silo2189_enddate_display_set.py",
         "tests/invoicing/test_silo2242_manual_invoice_change.py",
-        "tests/invoicing/test_billing_arithmetic_audit_set.py"
+        "tests/invoicing/test_billing_arithmetic_audit_set.py",
+        "tests/abacus_transfer/test_silo2313_billing_address_abacus_sync_set.py",
+        "tests/abacus_transfer/test_silo2311_payment_term_sent_to_abacus_set.py",
+        "tests/abacus_transfer/test_silo2371_ebr_article_text_on_abacus_lines.py",
+        "tests/abacus_transfer/test_silo2327_start_date_sync_and_refusal_set.py"
       ]
     },
     "all_role_logins": {
@@ -1352,7 +1356,7 @@
       ]
     },
     "deploy_all": {
-      "description": "Deployment run: identical membership to 'all' (323 tests), reordered so invoicing runs first, then pricelist selection/validation, then everything else. Language-changing tests are still auto-quarantined to the end by the runner. The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24). Retired 2026-10-27 and deleted: AD10 pricing for E4R, EBR, HKU and the SUD quotation document language test (see retired_test_ids in test_case_ids.json).",
+      "description": "Deployment run: identical membership to 'all' (327 tests), reordered so invoicing runs first, then pricelist selection/validation, then everything else. Language-changing tests are still auto-quarantined to the end by the runner. The SET->DIV marketplace transfer test is excluded: the DIV tenant must never be tested (SILO-2339 follow-up, 2026-10-24). Retired 2026-10-27 and deleted: AD10 pricing for E4R, EBR, HKU and the SUD quotation document language test (see retired_test_ids in test_case_ids.json).",
       "tests": [
         "tests/invoicing/test_invoice_energy_set.py",
         "tests/invoicing/test_invoice_material_list_set.py",
@@ -1676,7 +1680,11 @@
         "tests/project_testing/test_silo2246_pdf_number_format.py",
         "tests/project_testing/test_silo2189_enddate_display_set.py",
         "tests/invoicing/test_silo2242_manual_invoice_change.py",
-        "tests/invoicing/test_billing_arithmetic_audit_set.py"
+        "tests/invoicing/test_billing_arithmetic_audit_set.py",
+        "tests/abacus_transfer/test_silo2313_billing_address_abacus_sync_set.py",
+        "tests/abacus_transfer/test_silo2311_payment_term_sent_to_abacus_set.py",
+        "tests/abacus_transfer/test_silo2371_ebr_article_text_on_abacus_lines.py",
+        "tests/abacus_transfer/test_silo2327_start_date_sync_and_refusal_set.py"
       ]
     },
     "adaptive_validation": {
@@ -1787,6 +1795,15 @@
         "tests/crm/test_crm_customers_filters_functionality_set_de.py",
         "tests/crm/test_crm_customers_filters_functionality_set_fr.py",
         "tests/quotation_language/test_quotation_language_multilingual_set.py"
+      ]
+    },
+    "abacus_transfer": {
+      "description": "Abacus transfer fields (SILO-2313 billing address read back from Abacus, SILO-2311 payment term stored and synced, SILO-2371 EBR article on Abacus lines read-only, SILO-2327 start date sync and before-start refusal). 2327 creates ONE SET invoice per run.",
+      "tests": [
+        "tests/abacus_transfer/test_silo2313_billing_address_abacus_sync_set.py",
+        "tests/abacus_transfer/test_silo2311_payment_term_sent_to_abacus_set.py",
+        "tests/abacus_transfer/test_silo2371_ebr_article_text_on_abacus_lines.py",
+        "tests/abacus_transfer/test_silo2327_start_date_sync_and_refusal_set.py"
       ]
     }
   }
