@@ -14,7 +14,8 @@ import time
 from datetime import datetime, UTC
 
 from utils.customer_helper import pick_first_non_red_customer_option
-from config.feature_flags import OWNCLOUD_ENABLED
+from utils.timesheet_sign_helper import describe as describe_signed
+from utils.timesheet_sign_helper import handle_signed_documents_dialog
 from utils.data_gaps import TenantDataGap, raise_if_abacus_order_gap
 from utils.project_nav import open_project_in_state, open_time_sheet_tab, project_id_from_url
 from utils.silo_qa import api
@@ -637,34 +638,10 @@ def build_active_project_with_timesheet(page, step, project_prefix="Test_Prep", 
         ok.click(); page.wait_for_timeout(3000)
     retry_step(click_ok_after_signatures)
 
-    # The signed PDF goes to OwnCloud before the Documents dialog opens. With OwnCloud off the
-    # upload fails and the app drops the error (`if (err) true;` in project-time-sheet.component.ts):
-    # no dialog, no message, no signedDocumentLink. That is an old bug (Largo, Q-20261026-2), so it
-    # is recorded as KNOWN DEFECT, not as correct behaviour.
-    if not OWNCLOUD_ENABLED:
-        dialog_opened = page.locator('mat-dialog-container span:has-text("Documents")').count() > 0
-        step("KNOWN DEFECT: signing showed no Documents dialog and no error because the failed OwnCloud "
-             "upload is ignored; the signed PDF is lost (OwnCloud off on staging)" if not dialog_opened
-             else "Documents dialog opened after signing although OwnCloud is off - re-check the "
-                  "KNOWN DEFECT and the OWNCLOUD_ENABLED flag",
-             "pass" if not dialog_opened else "fail", page)
-    if OWNCLOUD_ENABLED:
-        def wait_for_documents_popup():
-            page.locator('span:has-text("Documents")').first.wait_for(state="visible", timeout=15000)
-            page.wait_for_timeout(1000)
-        retry_step(wait_for_documents_popup)
-
-        def click_send_to_customer():
-            s = page.locator('button:has-text("Send to customer")').first
-            s.wait_for(state="visible", timeout=5000)
-            s.click(); page.wait_for_timeout(2000)
-        retry_step(click_send_to_customer)
-
-        def close_documents_popup():
-            c = page.locator('mat-icon:has-text("close")').first
-            c.wait_for(state="visible", timeout=5000)
-            c.click(); page.wait_for_timeout(2000)
-        retry_step(close_documents_popup)
+    # OwnCloud on: the Documents dialog must open, show the stored signed PDF, and is closed
+    # without sending. OwnCloud off: no dialog is the old KNOWN DEFECT (Largo, Q-20261026-2).
+    signed = handle_signed_documents_dialog(page, project_id=project_id["v"])
+    step(describe_signed(signed), "fail" if (not signed["owncloud"] and signed["opened"]) else "pass", page)
 
     # ── Confirm the timesheet (approve) ────────────────────────────
     def navigate_to_timesheet_page():

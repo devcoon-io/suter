@@ -67,42 +67,57 @@ _KM_SELECT_VALUE_JS = """() => {
 }"""
 
 
+_CLIENT_ERRORS = {}
+
+
+def _client_errors(page):
+    """Console errors (not failed resource loads) and page errors seen on `page` so far."""
+    key = id(page)
+    if key not in _CLIENT_ERRORS:
+        errors = []
+        _CLIENT_ERRORS[key] = errors
+
+        def _on_console(msg):
+            if msg.type == "error" and "Failed to load resource" not in msg.text:
+                errors.append(" ".join(msg.text.split())[:240])
+
+        page.on("console", _on_console)
+        page.on("pageerror", lambda err: errors.append("pageerror: " + " ".join(str(err).split())[:240]))
+    return _CLIENT_ERRORS[key]
+
+
 def open_time_sheet_tab(page, timeout=30000):
     """Open the project's Time Sheet tab and wait until its records have loaded.
 
     "Km from location" is only filled when GET /api/timeSheetsForProject/<id> answers
     (project.locationTimeSheet ||= company.locations[0]); acting before that saves a record
     without a location and reads an empty select (Largo, Q-20261026-3)."""
-    errors = []
-
-    def _on_console(msg):
-        if msg.type == "error" and "locations" in msg.text:
-            errors.append(" ".join(msg.text.split())[:240])
-
-    page.on("console", _on_console)
+    # Client errors are collected for the whole page life, not per call: the caller retries this
+    # step, and the crash that leaves the tab stuck happens on the FIRST click only.
+    errors = _client_errors(page)
+    tab = page.locator(TIME_SHEET_TAB).first
+    tab.wait_for(state="visible", timeout=10000)
+    ts_status = "no new request (tab already open?)"
     try:
-        tab = page.locator(TIME_SHEET_TAB).first
-        tab.wait_for(state="visible", timeout=10000)
-        try:
-            with page.expect_response(lambda r: "/timeSheetsForProject/" in r.url and r.request.method == "GET",
-                                      timeout=timeout):
-                tab.click()
-        except Exception:
-            pass  # tab was already open, so no new request; the loaded check below still applies
-        try:
-            page.wait_for_function(_TIME_SHEET_LOADED_JS, timeout=timeout)
-        except Exception as exc:  # noqa: BLE001
-            # App race seen 2026-10-27 on HAG and HKU, intermittent: project.component sets
-            # project.company from zip(GET /api/company, getAllPeripherals()); when the time sheet
-            # answers first, its subscribe reads project.company.locations of undefined, throws,
-            # and the tab keeps its progress bar for good. Reported, not worked around.
-            if errors:
-                raise RuntimeError(
-                    f"APP DEFECT: the project Time Sheet tab never finished loading (progress bar "
-                    f"stays up); client error: {errors[-1]}") from exc
+        with page.expect_response(lambda r: "/timeSheetsForProject/" in r.url and r.request.method == "GET",
+                                  timeout=timeout) as ts:
+            tab.click()
+        ts_status = f"GET timeSheetsForProject answered {ts.value.status}"
+    except Exception:
+        pass  # tab was already open, so no new request; the loaded check below still applies
+    try:
+        page.wait_for_function(_TIME_SHEET_LOADED_JS, timeout=timeout)
+    except Exception as exc:  # noqa: BLE001
+        # App race seen 2026-10-27/28 on HAG, HKU and SET, intermittent: project.component sets
+        # project.company from zip(GET /api/company, getAllPeripherals()); when the time sheet
+        # answers first, its subscribe reads project.company.locations of undefined, throws, and
+        # the tab keeps its progress bar for good. Reported (Q-20261027-3), not worked around.
+        hits = [e for e in errors if "locations" in e]
+        if hits:
             raise RuntimeError(
-                f"the project Time Sheet tab never finished loading within {timeout // 1000}s "
-                f"(progress bar stays up, no client error captured)") from exc
-    finally:
-        page.remove_listener("console", _on_console)
+                f"APP DEFECT: the project Time Sheet tab never finished loading (progress bar stays "
+                f"up); client error: {hits[-1]}") from exc
+        raise RuntimeError(
+            f"the project Time Sheet tab never finished loading within {timeout // 1000}s (progress "
+            f"bar stays up, {ts_status}); client errors: {errors[-3:] or 'none captured'}") from exc
     return page.evaluate(_KM_SELECT_VALUE_JS)
