@@ -68,8 +68,9 @@ test.describe('offer PDF', () => {
         const at = text.indexOf(label, ours.length);
         return text.slice(at + 1, at + 5).find((t: string) => /\d/.test(t));
       };
-      expect(amountAfter('Nettosumme ohne MWST')).toBe(chf(net));
-      expect(amountAfter('Gesamtsumme inkl. MWST')).toBe(chf(gross));
+      // Totals print with 3 decimals since 15 Dec (qa-2498 fixes).
+      expect(amountAfter('Nettosumme ohne MWST')).toBe(chf(net, 3));
+      expect(amountAfter('Gesamtsumme inkl. MWST')).toBe(chf(gross, 3));
     });
   }
 });

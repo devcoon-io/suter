@@ -4,7 +4,8 @@ import { Api } from '../../src/api';
 import { BASE_URL, TOKEN_KEY } from '../../src/env';
 
 const ROLE = 'head_of_sales';
-const LABEL: Record<string, string> = { en: 'Preferred language', de: 'Sprache', fr: 'Langue' };
+// The picker shows full language names.
+const NAME: Record<string, string> = { en: 'English', de: 'Deutsch', fr: 'Français' };
 const languageSelect = 'mat-select[formcontrolname="preferredLanguage"]';
 
 test.describe('my account (UI)', () => {
@@ -29,11 +30,12 @@ test.describe('my account (UI)', () => {
       await openAs(ROLE, '/myAccount');
       await loaded;
       await page.locator(languageSelect).click();
-      await page.getByRole('option', { name: target.toUpperCase(), exact: true }).click();
+      await page.getByRole('option', { name: NAME[target], exact: true }).click();
       const saved = page.waitForResponse((r) => r.url().endsWith('/api/user') && r.request().method() === 'PUT');
       await page.getByRole('button', { name: 'update', exact: true }).click();
       expect((await saved).status()).toBe(200);
-      await expect(page.getByText(LABEL[target], { exact: true })).toBeVisible();
+      // The field label is translated too, so it no longer reads "Language".
+      await expect(page.getByRole('combobox', { name: new RegExp(`^(?!Language ).+ ${NAME[target]}$`) })).toBeVisible();
     });
 
     await test.step('log in again in a clean browser: the UI is still in the new language', async () => {
@@ -44,8 +46,8 @@ test.describe('my account (UI)', () => {
         await ctx.addInitScript(([k, t]) => window.localStorage.setItem(k, t), [TOKEN_KEY, fresh.token!] as const);
         const p = await ctx.newPage();
         await p.goto(`${BASE_URL}/myAccount`);
-        await expect(p.locator(languageSelect)).toContainText(target.toUpperCase());
-        await expect(p.getByText(LABEL[target], { exact: true })).toBeVisible();
+        await expect(p.locator(languageSelect)).toContainText(NAME[target]);
+        await expect(p.getByRole('combobox', { name: new RegExp(`^(?!Language ).+ ${NAME[target]}$`) })).toBeVisible();
         if (target === 'de') {
           await expect(p.locator('.nav-scroll-wrapper ul.menu-list > li > a > span').getByText('Kunden', { exact: true })).toBeVisible();
         }

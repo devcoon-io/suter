@@ -2,8 +2,8 @@ import { Download, Page } from '@playwright/test';
 import { readFileSync } from 'fs';
 
 /** 1710 -> "1'710.00", as the app's PDFs print amounts. */
-export const chf = (n: number) =>
-  n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+export const chf = (n: number, digits = 2) =>
+  n.toFixed(digits).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
 
 /** Text runs of a jsPDF file (its page streams are not compressed), in drawing order. */
 export function pdfText(path: string): string[] {

@@ -60,8 +60,8 @@ test.describe('CRM (UI)', () => {
     await page.getByRole('combobox', { name: 'Lead source' }).click();
     await page.getByRole('listbox', { name: 'Lead source' }).getByRole('option').first().click();
     await page.keyboard.press('Escape');
-    await page.getByRole('textbox', { name: 'Zip' }).fill('5242');
-    await page.getByRole('textbox', { name: 'Town' }).fill('Lupfig');
+    await page.getByRole('textbox', { name: 'Postcode' }).fill('5242');
+    await page.getByRole('textbox', { name: 'City' }).fill('Lupfig');
     await page.getByRole('textbox', { name: 'Street' }).fill('QA Teststrasse');
     await page.getByRole('textbox', { name: 'Nr.' }).fill('1');
     await page.getByRole('textbox', { name: 'Name (max. 35 characters)' }).fill(name);

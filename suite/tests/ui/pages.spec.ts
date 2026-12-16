@@ -15,10 +15,10 @@ const pages: [string, (p: Page) => Locator][] = [
   ['/admin/company?tab=info', (p) => p.getByRole('columnheader', { name: 'Monday' })],
   ['/admin/costUnits?tab=office', (p) => p.getByRole('columnheader', { name: 'Accounting number' })],
   ['/admin/equipments?tab=silo', (p) => p.getByRole('columnheader', { name: 'Product Group' })],
-  ['/admin/priceList?tab=silo', (p) => p.getByRole('heading', { level: 3 }).first()],
+  ['/admin/priceList?tab=silo', (p) => p.getByRole('button', { name: 'Create Price List' }).first()],
   ['/admin/storages', (p) => p.getByRole('region', { name: 'Map' })],
   ['/admin/suppliers', (p) => p.getByRole('columnheader', { name: 'Company name' })],
-  ['/admin/alarmDLs', (p) => p.getByRole('heading', { name: 'Alarm DLs' })],
+  ['/admin/alarmDLs', (p) => p.getByRole('button', { name: 'Add New Alarm DL' })],
 ];
 
 test.describe('pages load (UI)', () => {

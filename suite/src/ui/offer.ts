@@ -17,8 +17,8 @@ export class OfferWizard {
     await p.getByRole('listbox', { name: 'Lead source' }).getByRole('option').first().click();
     await p.keyboard.press('Escape');
     await expect(p.getByRole('listbox', { name: 'Lead source' })).toBeHidden();
-    await p.getByRole('textbox', { name: 'Zip' }).fill('5242');
-    await p.getByRole('textbox', { name: 'Town' }).fill('Lupfig');
+    await p.getByRole('textbox', { name: 'Postcode' }).fill('5242');
+    await p.getByRole('textbox', { name: 'City' }).fill('Lupfig');
     await p.getByRole('textbox', { name: 'Name (max. 35 characters)' }).fill(opts.subName);
     await p.getByRole('textbox', { name: 'Street' }).fill('QA Teststrasse');
     await p.getByRole('textbox', { name: 'Nr.' }).fill('1');
