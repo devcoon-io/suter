@@ -51,3 +51,34 @@ export async function rentedHeater(api: Api, name: string, cleanup: Cleanup, wor
   const note = await deliver(api, project, 'heaters', [heater], daysAgo(10));
   return { project, heater, note };
 }
+
+/** Project totals as the billing dashboard sees them (per section: total, billed delta). */
+export const projectBilling = (api: Api, project: Project) => api.must<any>('GET', `billingByProject?id=${project._id}`);
+
+/** Invoices everything due, with the payload the billing dashboard's Invoice button sends. */
+export async function invoiceAll(api: Api, project: Project) {
+  await api.must('GET', `billingTemplateGenerate?id=${project._id}`);
+  const p = await projectBilling(api, project);
+  return api.must<any>('POST', 'billing', {
+    project: p,
+    priceWork: p.totalWorkDelta,
+    priceEnergy: p.totalEnergyDelta,
+    priceEquipment: p.totalEquipmentDelta,
+    priceAdditionalServices: p.totalAdditionalServicesDelta,
+    energy: p.billingTemplate?.energy ?? [],
+    equipments: p.billingTemplate?.equipments ?? [],
+    additionalServices: p.additionalServices ?? [],
+    untilDate: new Date(),
+  });
+}
+
+/** Additional service dated yesterday; total = price x (1 - discount%) x quantity when billable. */
+export const addService = (api: Api, project: Project, s: { price: number; quantity: number; discount?: number; billable?: boolean }) =>
+  api.must<any>('POST', 'additionalServices', {
+    project: project._id,
+    date: daysAgo(1),
+    description: 'QA service',
+    discount: 0,
+    billable: true,
+    ...s,
+  });
