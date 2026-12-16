@@ -2,13 +2,16 @@ import { Api } from '../api';
 import { heaters } from './refs';
 import { Project } from './projects';
 
-export type DeviceField = 'heaters' | 'dehumidifications' | 'coolers' | 'peripherals';
+export type DeviceField = 'heaters' | 'dehumidifications' | 'coolers' | 'peripherals' | 'tools' | 'spareParts';
 const REF: Record<DeviceField, string> = {
   heaters: 'heater',
   dehumidifications: 'dehumidification',
   coolers: 'cooler',
   peripherals: 'peripheral',
+  tools: 'tool',
+  spareParts: 'sparePart',
 };
+const STOCKED: DeviceField[] = ['peripherals', 'tools', 'spareParts'];
 const storageOf = (d: any) => d.storage?._id ?? d.storage;
 
 export interface Period {
@@ -17,7 +20,7 @@ export interface Period {
   to: string | null;
 }
 
-export const periods = (api: Api, field: Exclude<DeviceField, 'peripherals'>, id: string) =>
+export const periods = (api: Api, field: 'heaters' | 'dehumidifications' | 'coolers', id: string) =>
   api.must<Period[]>('GET', `devicePeriods/${field}/${id}`);
 
 /**
@@ -36,6 +39,18 @@ export async function freeHeaters(api: Api, worker = 0, limit = 5, keep: (h: any
   // Small pools (e.g. electric only) step by 1 so workers don't share a start.
   const start = (worker * (free.length >= 32 ? 4 : 1)) % Math.max(free.length, 1);
   return [...free.slice(start), ...free.slice(0, start)].slice(0, limit);
+}
+
+/** Coolers or dehumidifiers with no open period, a different slice per worker. */
+export async function freeDevices(api: Api, field: 'coolers' | 'dehumidifications', worker = 0, limit = 1): Promise<any[]> {
+  const all = (await api.must<any[]>('GET', field)).filter((d) => d.state === 'active' && d.serial);
+  const start = (worker * 3) % Math.max(all.length, 1);
+  const free: any[] = [];
+  for (const d of [...all.slice(start), ...all.slice(0, start)]) {
+    if (!(await periods(api, field, d._id)).some((p) => !p.to)) free.push(d);
+    if (free.length === limit) break;
+  }
+  return free;
 }
 
 const ymd = (d = new Date()) => d.toISOString().slice(0, 10);
@@ -84,7 +99,7 @@ export async function createNote(
       spareParts: [],
       [field]: devices.map((d) => ({ [REF[field]]: d._id, quantity: d.qty ?? 1, connection: 1, storage: storageOf(d) })),
       // Returned stock goes back into the note's storage.
-      ...(field === 'peripherals' && state === 'returns' && { storage: storageOf(devices[0]) }),
+      ...(STOCKED.includes(field) && state === 'returns' && { storage: storageOf(devices[0]) }),
     },
   });
   if (!r.ok) return { status: r.status, json: r.json };
