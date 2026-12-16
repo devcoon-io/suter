@@ -27,18 +27,21 @@ export const periods = (api: Api, field: 'heaters' | 'dehumidifications' | 'cool
  * Heaters with no open period on any project. Each worker starts at its own slice of the free list,
  * so parallel workers do not reach for the same heater.
  */
-export async function freeHeaters(api: Api, worker = 0, limit = 5, keep: (h: any) => boolean = () => true): Promise<any[]> {
-  const all = (await heaters(api)).filter((h) => h.state === 'active' && !h.isSlave && h.serial && keep(h));
+const WORKERS = Number(process.env.WORKERS ?? 6);
+const electric = (h: any) => h.heaterGroup?.energySource === 'electricity';
+
+// Each worker owns every WORKERS-th heater, so parallel tests never share one. Electric heaters
+// are few and left out unless asked for; only the Gantt test takes them.
+export async function freeHeaters(api: Api, worker = 0, limit = 5, keep: (h: any) => boolean = (h) => !electric(h)): Promise<any[]> {
+  const all = (await heaters(api)).filter((h) => h.state === 'active' && !h.isSlave && h.serial).sort((a, b) => (a._id < b._id ? -1 : 1));
+  const mine = all.filter((h, i) => keep(h) && (electric(h) || i % WORKERS === worker % WORKERS));
   const held = new Set<string>();
-  for (let i = 0; i < all.length; i += 12) {
-    const batch = all.slice(i, i + 12);
+  for (let i = 0; i < mine.length; i += 12) {
+    const batch = mine.slice(i, i + 12);
     const res = await Promise.all(batch.map((h) => periods(api, 'heaters', h._id)));
     res.forEach((ps, j) => ps.some((p) => !p.to) && held.add(batch[j]._id));
   }
-  const free = all.filter((h) => !held.has(h._id));
-  // Small pools (e.g. electric only) step by 1 so workers don't share a start.
-  const start = (worker * (free.length >= 32 ? 4 : 1)) % Math.max(free.length, 1);
-  return [...free.slice(start), ...free.slice(0, start)].slice(0, limit);
+  return mine.filter((h) => !held.has(h._id)).slice(0, limit);
 }
 
 /** Coolers or dehumidifiers with no open period, a different slice per worker. */
