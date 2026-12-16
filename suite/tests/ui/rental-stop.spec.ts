@@ -1,0 +1,58 @@
+import { test, expect } from '../../src/fixtures';
+import { daysAgo, equipmentBilling, rentedHeater } from '../../src/data/billing';
+import { ProjectPage, dmy } from '../../src/ui/project';
+
+test.describe('rental stop (UI)', () => {
+  test('switch on, add a 50 % stop for 3 days, see it billed, delete it @smoke', async ({ tenant, openAs, uniq, cleanup }, info) => {
+    const api = await tenant('SET');
+    const { project: p, heater, note } = await rentedHeater(api, uniq('Rental stop UI'), cleanup, info.parallelIndex);
+    cleanup('undo delivery', () => api.delete(`materialList/${note._id}/log`));
+    cleanup('switch rental stop off', () => api.put(`rentalSchedule/${p._id}/enabled`, { enabled: false }));
+    const pauseIds: string[] = [];
+    cleanup('remove pauses', async () => {
+      for (const id of pauseIds) await api.delete(`rentalPause/${id}`);
+    });
+    // Pause prices come from the billing template, so build it first.
+    expect((await equipmentBilling(api, p)).total).toBe(11 * 151);
+
+    const page = await openAs('super_user', `/projects/kanbanBoard/${p._id}`, { tenant: 'SET' });
+    const pp = await new ProjectPage(page, p._id).open(p.name);
+    await expect(pp.tab('Rental stop')).toHaveCount(0);
+    await pp.clickAndWait(page.getByText('Rental stop management', { exact: true }), /rentalSchedule\/.+\/enabled/, 'PUT');
+    await pp.tab('Rental stop').click();
+
+    const add = page.getByRole('button', { name: 'Add rental stop' });
+    await expect(add).toBeDisabled();
+    await page.locator('.label-row').filter({ hasText: heater.serial }).locator('mat-checkbox').click();
+    await add.click();
+
+    const dlg = pp.dialog('Add New Rental Stop');
+    await dlg.getByLabel('From').fill(dmy(daysAgo(6)));
+    await dlg.getByLabel('To').fill(dmy(daysAgo(4)));
+    const billable = dlg.getByRole('checkbox', { name: 'Billable' });
+    await expect(dlg.locator('.estimate')).toHaveText(/Estimate for 3 days\s*0\.00/);
+    await expect(billable).toBeEnabled();
+    await dlg.getByText('Billable', { exact: true }).click();
+    await expect(billable).toBeChecked();
+    await dlg.getByLabel('Charge (%)').fill('50');
+    await expect(dlg.locator('.estimate')).toHaveText(/Estimate for 3 days\s*226\.50/);
+    const created = await pp.clickAndWait(dlg.getByRole('button', { name: 'add', exact: true }), 'rentalPause');
+    pauseIds.push(...(await created.json()).map((x: any) => x._id));
+
+    const row = page.getByRole('row').filter({ hasText: heater.serial }).filter({ hasText: '50 %' });
+    await expect(row).toContainText(dmy(daysAgo(6)));
+    await expect(row.getByRole('cell').nth(3)).toHaveText('3');
+    // 11 days on site, 3 of them paused at 50%: 8 x 151 + 3 x 75.50
+    expect((await equipmentBilling(api, p)).total).toBe(8 * 151 + 3 * 75.5);
+
+    await row.getByRole('button').last().click();
+    await pp.clickAndWait(pp.dialog('Delete rental stop').getByRole('button', { name: 'OK' }), /rentalPause\//, 'DELETE');
+    await expect(page.getByText('No rental stops yet.')).toBeVisible();
+    pauseIds.length = 0;
+    expect((await equipmentBilling(api, p)).total).toBe(11 * 151);
+
+    await pp.tab('Overview').click();
+    await pp.clickAndWait(page.getByText('Rental stop management', { exact: true }), /rentalSchedule\/.+\/enabled/, 'PUT');
+    await expect(pp.tab('Rental stop')).toHaveCount(0);
+  });
+});

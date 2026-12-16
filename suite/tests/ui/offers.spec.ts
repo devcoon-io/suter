@@ -1,0 +1,80 @@
+import { test, expect } from '../../src/fixtures';
+import { qaCustomer } from '../../src/data/refs';
+import { deleteProject, getProject } from '../../src/data/projects';
+import { OfferWizard, money } from '../../src/ui/offer';
+
+const round = (n: number) => Math.round(n * 100) / 100;
+
+// One line edited per application; minBefore waits for the template lines to load.
+const edits: Record<string, { row: string; qty: number; amount: string; minBefore: number }> = {
+  'Warm Air': { row: 'Mobile Warmluft-Heizung S 50', qty: 2, amount: "2'460.00", minBefore: 1 }, // 30 days at 41.00
+  Dehumidification: { row: 'Montage / Demontage', qty: 2, amount: '220.00', minBefore: 0 }, // 110.00 an hour, template starts at 0
+};
+
+// Saving runs POST /project (also makes an ownCloud folder) and POST /proposalPostByProject.
+// Discounts stay under 30 %, above that the server mails the high-discount list.
+test.describe('offers (UI)', () => {
+  for (const application of ['Warm Air', 'Hot Water', 'Dehumidification', 'Sales']) {
+    test(`new ${application} offer is priced and saved as an offered project @smoke`, async ({ tenant, openAs, uniq, cleanup }) => {
+      const api = await tenant('SET');
+      const customer = await qaCustomer(api);
+      const subName = uniq(`Offer ${application}`);
+      const page = await openAs('super_user', '/projects/offerRequest', { tenant: 'SET' });
+      const writes: string[] = [];
+      page.on('request', (r) => { if (r.method() !== 'GET' && r.url().includes('/api/')) writes.push(`${r.method()} ${new URL(r.url()).pathname}`); });
+      const wizard = new OfferWizard(page);
+      await wizard.application({ application, subName, customer: customer.name });
+
+      const edit = edits[application];
+      if (edit) {
+        const line = page.getByRole('row').filter({ hasText: edit.row }).first();
+        await expect(line).toBeVisible();
+        await expect.poll(() => wizard.total('Total net (without VAT)')).toBeGreaterThanOrEqual(edit.minBefore);
+        const before = await wizard.total('Total net (without VAT)');
+        const lineBefore = money(await line.getByRole('cell').nth(-2).innerText());
+        await line.getByRole('textbox').first().fill(String(edit.qty));
+        await line.getByRole('textbox').first().press('Tab');
+        await expect(line).toContainText(edit.amount);
+        await expect.poll(() => wizard.total('Total net (without VAT)')).toBe(round(before - lineBefore + money(edit.amount)));
+      }
+      await expect.poll(() => wizard.total('Total net (without VAT)'), { message: 'default template has priced lines' }).toBeGreaterThan(0);
+      const net = await wizard.total('Total net (without VAT)');
+      const vat = await wizard.vat();
+      expect(vat.amount).toBeCloseTo(net * (vat.rate / 100), 2);
+      expect(await wizard.total('Total incl. VAT')).toBeCloseTo(round(net + vat.amount), 2);
+
+      await wizard.toShipping(customer.name);
+      const created = page.waitForResponse((r) => r.request().method() === 'POST' && /\/api\/project$/.test(r.url()));
+      const proposal = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/api/proposalPostByProject'));
+      await page.getByRole('button', { name: 'create' }).click();
+      const project = await (await created).json();
+      cleanup('delete project', () => deleteProject(api, project));
+      expect((await proposal).status()).toBeLessThan(400);
+
+      await expect(page).toHaveURL(new RegExp(`/projects/kanbanBoard/${project._id}`));
+      await expect(page.getByText(subName).first()).toBeVisible();
+      const saved = await getProject(api, project._id);
+      expect(saved.state).toBe('offered');
+      expect(saved.name).toContain(subName);
+      const [p0] = await api.must<any[]>('GET', `proposalsByProject?id=${project._id}`);
+      expect(p0.number, 'offer number').toBeTruthy();
+      expect(writes).toEqual(['POST /api/project', 'POST /api/proposalPostByProject']);
+    });
+  }
+
+  // SET has no default lines for Cooling, so the offer starts empty.
+  test('an offer without equipment cannot be created', async ({ tenant, openAs, uniq }) => {
+    const api = await tenant('SET');
+    const customer = await qaCustomer(api);
+    const page = await openAs('super_user', '/projects/offerRequest', { tenant: 'SET' });
+    const writes: string[] = [];
+    page.on('request', (r) => { if (r.method() !== 'GET' && r.url().includes('/api/')) writes.push(`${r.method()} ${new URL(r.url()).pathname}`); });
+    const wizard = new OfferWizard(page);
+    await wizard.application({ application: 'Cooling', subName: uniq('Offer Empty'), customer: customer.name });
+    expect(await wizard.total('Total net (without VAT)')).toBe(0);
+    await wizard.toShipping(customer.name);
+    await page.getByRole('button', { name: 'create', exact: true }).click();
+    await expect(page.getByText(/doesn.t contain any equipment/)).toBeVisible();
+    expect(writes).toEqual([]);
+  });
+});

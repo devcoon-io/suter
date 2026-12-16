@@ -1,72 +1,51 @@
-# Suter — Playwright Automation
+# Suter staging regression suite
 
-End-to-end Playwright test suite for Suter Technologies (st.sutertechnologies.com).
+Playwright Test + TypeScript in `suite/`. It checks that staging (https://st.sutertechnologies.com) still works after a deploy. Staging only: the suite refuses to run against production.
 
-Adopts the structure of the InsightRX/pharma test framework — single `TestSession`
-context manager, per-test artifact directories under `docs/artifacts/`, and a
-self-hosted dashboard in `docs/` — but targets Suter's Angular login flow and
-the role-based test users defined in `.env`.
+110 tests in 3 projects. A full run takes about 2 minutes with 6 workers.
+
+| Project | Tests | What it checks |
+|---|---|---|
+| `health` | 16 | Every role can log in, main pages load, API is up |
+| `api` | 50 | Role permissions, project states, devices and stock, factories, billing, rental stop, tenant matrix |
+| `ui` | 44 | Project lifecycle, equipment assignment, delivery, invoicing, rental stop, time sheet, offers, CRM, orders, marketplace, statistics, page smokes, DE/FR |
+
+65 tests are tagged `@smoke`. Every test creates its own `QA ...` data and deletes it afterwards.
+
+## Setup
+
+1. Copy `.env.example` to `.env` in this folder and fill in the staging logins (one pair per role, `<ROLE>_TOTP_SECRET` for roles with 2FA). Never commit `.env`.
+2. `cd suite && npm ci && npx playwright install chromium`
+
+## Run
+
+From `suite/`:
+
+```bash
+npm run full                         # everything
+npm run smoke                        # @smoke only
+npm run health | api | ui            # one project
+npx playwright test tests/ui/offers.spec.ts
+WORKERS=3 npm run full               # fewer parallel workers
+npm run report                       # open the last HTML report
+npm run typecheck
+```
+
+Do not run between 01:45 and 06:00 Kyiv: a nightly staging cron runs 02:00–05:30 and makes results untrustworthy.
 
 ## Layout
 
 ```
-suter/
-├── config/credentials.py        URL + role-based credential loading
-├── fixtures/                    Static test data (JSON)
-├── utils/
-│   ├── helpers.py               TestSession + step recorder + video pipeline
-│   ├── auth_helper.py           Login form selectors and primitives
-│   └── test_case_id.py          Filename → test_case_ids.json lookup
-├── scripts/serve_dashboard.py   Local server for docs/ dashboard
-├── docs/                        Dashboard (index.html + css + js + artifacts/)
-├── tests/auth_and_login/        Per-role login tests
-├── test_case_ids.json           Hierarchical ID map (1.01.001 format)
-├── test_suite.json              Named test collections for run_suite.py
-├── run_suite.py                 Suite runner with retries + summary
-└── .env / .env.example          Credentials per role
+suite/
+  playwright.config.ts   projects, workers, retries
+  global-setup.ts        logs every role in once, saves sessions to .auth/
+  src/                   API client, auth, fixtures, test data builders, UI page helpers
+  tests/health|api|ui    the specs
+  tools/                 read-only helpers: capacity probe, old QA data report
+docs/specs/              plan for this suite
 ```
 
-## Setup
+## Skips
 
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-playwright install chromium
-
-cp .env.example .env   # then fill in credentials
-```
-
-## Running tests
-
-Single test:
-
-```bash
-python3 tests/auth_and_login/test_login_super_user.py            # headed
-python3 tests/auth_and_login/test_login_super_user.py --headless
-```
-
-Suite:
-
-```bash
-python3 run_suite.py auth_and_login
-python3 run_suite.py auth_and_login --record-video
-python3 run_suite.py --list
-```
-
-Full suite with live verdicts and a saved log:
-
-```bash
-set -o pipefail
-venv/bin/python -u run_suite.py all --headless --workers 1 2>&1 | tee full-suite.log
-```
-
-The runner prints each test's verdict and a running passed/failed/skipped count.
-The final per-test report is saved to `docs/artifacts/suite_summary.json`.
-
-## Dashboard
-
-```bash
-python3 scripts/serve_dashboard.py
-# open http://localhost:8000
-```
+- Role tests skip when that role's QA account can't log in (for example an expired password).
+- Stock tests skip when a device has fewer than 5 in stock.

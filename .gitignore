@@ -1,55 +1,15 @@
-# Python
-__pycache__/
-**/__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-*.pyc
-env/
-venv/
-.venv/
-ENV/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.claude/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Credentials and secrets
+# Secrets
 .env
-config/google_credentials.json
-config/google_token.json
-
-# Backups
-*.bak
-.env.bak*
-
-# Local run output and exploratory captures
-full-suite.log
-scratch/
-
-# Keep examples
+.env.*
 !.env.example
+
+# Suite output and dependencies
+node_modules/
+suite/.auth/
+suite/test-results/
+suite/reports/
+
+# Local only
+.claude/
+automation/
+.DS_Store
