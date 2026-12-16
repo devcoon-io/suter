@@ -16,3 +16,5 @@ automation/
 
 # Local dashboard preview data (published on the results branch)
 docs/dashboard.json
+
+docs/shots/

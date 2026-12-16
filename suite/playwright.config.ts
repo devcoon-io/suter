@@ -16,6 +16,7 @@ export default defineConfig({
     ['list'],
     ['html', { outputFolder: 'reports/html', open: 'never' }],
     ['json', { outputFile: 'reports/results.json' }],
+    ['./tools/steps-reporter.mjs'],
   ],
   use: {
     baseURL: BASE_URL,
@@ -31,6 +32,6 @@ export default defineConfig({
   projects: [
     { name: 'health', testDir: './tests/health' },
     { name: 'api', testDir: './tests/api' },
-    { name: 'ui', testDir: './tests/ui', use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 1000 } } },
+    { name: 'ui', testDir: './tests/ui', use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 1000 }, screenshot: 'on' } },
   ],
 });
