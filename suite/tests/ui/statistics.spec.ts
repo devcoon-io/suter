@@ -40,4 +40,30 @@ test.describe('statistics (UI)', () => {
     expect(sum(categories.map((r) => money(r[1]))), 'category quantities').toBe(Number(qty));
     expect(sum(categories.map((r) => money(r[2]))), 'category totals').toBeCloseTo(money(total), 1);
   });
+
+  test('probability filter narrows the header totals and survives a reload', async ({ page, openAs }) => {
+    const to = new Date();
+    const from = new Date(to.getTime() - 91 * 864e5);
+    await openAs('super_user', `/statistics/sales?from=${iso(from)}&to=${iso(to)}`, { tenant: 'SET' });
+    const figure = (label: string) => page.getByText(label, { exact: true }).first().locator('xpath=following-sibling::*[1]');
+    await expect(figure('Quantity')).not.toHaveText('0');
+    const allQty = Number(await figure('Quantity').innerText());
+
+    await page.getByRole('button', { name: /^Probability/ }).click();
+    const menu = page.getByRole('dialog', { name: 'Probability' });
+    await menu.getByRole('checkbox').nth(1).click();
+    await menu.getByRole('button', { name: 'Apply' }).click();
+    await expect(page.getByRole('button', { name: 'Probability, 1 selected' })).toBeVisible();
+
+    const qty = Number(await figure('Quantity').innerText());
+    const total = money(await figure('Total').innerText());
+    expect(qty).toBeLessThanOrEqual(allQty);
+    const states = await tableRows(page, 'State');
+    expect(sum(states.map((r) => money(r[1]))), 'state quantities').toBe(qty);
+    expect(sum(states.map((r) => money(r[3]))), 'state totals').toBeCloseTo(total, 1);
+
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Probability, 1 selected' })).toBeVisible();
+    await expect(figure('Quantity')).toHaveText(String(qty));
+  });
 });

@@ -77,4 +77,59 @@ test.describe('offers (UI)', () => {
     await expect(page.getByText(/doesn.t contain any equipment/)).toBeVisible();
     expect(writes).toEqual([]);
   });
+
+  test('an unticked object is left out of the totals and stays unticked after saving', async ({ tenant, openAs, uniq, cleanup }) => {
+    const api = await tenant('SET');
+    const customer = await qaCustomer(api);
+    const page = await openAs('super_user', '/projects/offerRequest', { tenant: 'SET' });
+    const wizard = new OfferWizard(page);
+    await wizard.application({ application: 'Warm Air', subName: uniq('Offer Objects'), customer: customer.name, objects: 2 });
+    await expect(page.getByRole('row', { name: /^Subtotal Object B/ })).toBeVisible();
+    await expect.poll(() => wizard.total('Total net (without VAT)')).toBeGreaterThan(0);
+    const both = await wizard.total('Total net (without VAT)');
+
+    const tick = (name: string) => page.locator(`xpath=//h6[normalize-space()="${name}"]/preceding-sibling::mat-checkbox`);
+    await tick('B').click();
+    await expect.poll(() => wizard.total('Total net (without VAT)')).toBeCloseTo(both / 2, 1);
+    await expect(tick('A').getByRole('checkbox')).toBeDisabled();
+    const net = await wizard.total('Total net (without VAT)');
+    const vat = await wizard.vat();
+    expect(await wizard.total('Total incl. VAT')).toBeCloseTo(round(net + vat.amount), 2);
+
+    await wizard.toShipping(customer.name);
+    const created = page.waitForResponse((r) => r.request().method() === 'POST' && /\/api\/project$/.test(r.url()));
+    await page.getByRole('button', { name: 'create' }).click();
+    const project = await (await created).json();
+    cleanup('delete project', () => deleteProject(api, project));
+    await expect(page).toHaveURL(new RegExp(`/projects/kanbanBoard/${project._id}`));
+    const [saved] = await api.must<any[]>('GET', `proposalsByProject?id=${project._id}`);
+    expect(saved.objects.map((o: any) => !!o.hidden)).toEqual([false, true]);
+  });
+
+  test('an unticked equipment subtotal is saved as hidden while the totals stay the same', async ({ tenant, openAs, uniq, cleanup }) => {
+    const api = await tenant('SET');
+    const customer = await qaCustomer(api);
+    const page = await openAs('super_user', '/projects/offerRequest', { tenant: 'SET' });
+    const wizard = new OfferWizard(page);
+    await wizard.application({ application: 'Warm Air', subName: uniq('Offer Subtotal'), customer: customer.name });
+    await expect.poll(() => wizard.total('Total net (without VAT)')).toBeGreaterThan(0);
+    const net = await wizard.total('Total net (without VAT)');
+
+    const row = page.getByRole('row', { name: /^Subtotal Rental Equipment/ });
+    const box = row.getByRole('checkbox');
+    await expect(box).toBeChecked();
+    await row.locator('mat-checkbox').click();
+    await expect(box).not.toBeChecked();
+    expect(await wizard.total('Total net (without VAT)')).toBe(net);
+
+    await wizard.toShipping(customer.name);
+    const created = page.waitForResponse((r) => r.request().method() === 'POST' && /\/api\/project$/.test(r.url()));
+    await page.getByRole('button', { name: 'create' }).click();
+    const project = await (await created).json();
+    cleanup('delete project', () => deleteProject(api, project));
+    await expect(page).toHaveURL(new RegExp(`/projects/kanbanBoard/${project._id}`));
+    const [saved] = await api.must<any[]>('GET', `proposalsByProject?id=${project._id}`);
+    expect(saved.objects[0].showSubtotalnetequipment).toBe(false);
+    expect(saved.objects[0].showSubtotalnetwork).not.toBe(false);
+  });
 });

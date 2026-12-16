@@ -82,4 +82,43 @@ test.describe('project lifecycle (UI)', () => {
     await expect(page).toHaveURL(/\/projects\/kanbanBoard(\?|$)/);
     expect((await getProject(api, p._id)).state).toBe('prepared');
   });
+
+  test('ordering a project always uses Abacus: the box is ticked and locked', async ({ tenant, openAs, uniq, cleanup }) => {
+    const api = await tenant('SET');
+    const p = await createProject(api, { subName: uniq('Lifecycle') });
+    cleanup('delete project', () => deleteProject(api, p));
+    const page = await openAs('super_user', `/projects/kanbanBoard/${p._id}`, { tenant: 'SET' });
+    const pp = await new ProjectPage(page, p._id).open(p.name);
+    await expect(pp.stateChip()).toHaveText('Offered');
+
+    await pp.stateButton('Ordered').click();
+    const box = pp.dialog('Checklist').getByRole('checkbox', { name: 'Use Abacus' });
+    await expect(box).toBeChecked();
+    await expect(box).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(pp.dialog('Checklist')).toBeHidden();
+    expect((await getProject(api, p._id)).state).toBe('offered');
+  });
+
+  test('removing an offered project needs a reason and who won it, and Double opening is a reason', async ({ tenant, openAs, uniq, cleanup }) => {
+    const api = await tenant('SET');
+    const p = await createProject(api, { subName: uniq('Lifecycle') });
+    cleanup('delete project', () => deleteProject(api, p));
+    const page = await openAs('super_user', `/projects/kanbanBoard/${p._id}`, { tenant: 'SET' });
+    const pp = await new ProjectPage(page, p._id).open(p.name);
+
+    await pp.iconButton(page.locator('body'), 'clear').first().click();
+    const dlg = pp.dialog('Remove Project');
+    const remove = dlg.getByRole('button', { name: 'Remove Project' });
+    await expect(remove).toBeDisabled();
+    await dlg.getByRole('combobox', { name: 'Reason' }).click();
+    await page.getByRole('listbox', { name: 'Reason' }).getByRole('option', { name: 'Double opening' }).click();
+    await expect(remove).toBeDisabled();
+    await dlg.getByRole('combobox', { name: 'Won by' }).click();
+    await page.getByRole('listbox', { name: 'Won by' }).getByRole('option').first().click();
+    await expect(remove).toBeEnabled();
+    await dlg.getByRole('button', { name: 'close dialog' }).click();
+    await expect(dlg).toBeHidden();
+    expect((await getProject(api, p._id)).state).toBe('offered');
+  });
 });
