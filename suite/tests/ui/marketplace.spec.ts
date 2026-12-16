@@ -9,7 +9,7 @@ test.describe('marketplace (UI)', () => {
     const api = await tenant('SET');
     const set = companies.find((c) => c.alias?.toUpperCase() === 'SET')!;
     const sur = companies.find((c) => c.alias?.toUpperCase() === 'SUR')!;
-    const pool = await freeHeaters(api, info.parallelIndex, 10, (h) => ['air', 'water', 'hybrid'].includes(h.heaterClass));
+    const pool = await freeHeaters(api, info.parallelIndex, 10, (h) => !h.heaterGroup?.energySource?.startsWith('electric') && ['air', 'water', 'hybrid'].includes(h.heaterClass));
     let heater: any;
     for (const h of pool) {
       if (!(await api.must<any[]>('GET', `marketPlaceHeaterRecords/${h._id}`)).length) { heater = h; break; }
