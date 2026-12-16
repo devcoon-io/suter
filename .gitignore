@@ -13,3 +13,6 @@ suite/reports/
 .claude/
 automation/
 .DS_Store
+
+# Local dashboard preview data (published on the results branch)
+docs/dashboard.json
