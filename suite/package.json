@@ -1,0 +1,20 @@
+{
+  "name": "suter-suite",
+  "private": true,
+  "description": "Staging regression suite (Playwright Test). Health, API and UI layers; see README.md.",
+  "scripts": {
+    "health": "playwright test --project=health",
+    "api": "playwright test --project=api",
+    "ui": "playwright test --project=ui",
+    "smoke": "playwright test --grep @smoke",
+    "full": "playwright test",
+    "report": "playwright show-report reports/html",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.59.0",
+    "@types/node": "22.20.8",
+    "dotenv": "16.6.1",
+    "typescript": "5.9.3"
+  }
+}
