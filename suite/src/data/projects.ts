@@ -23,6 +23,8 @@ export interface NewProject {
   state?: ProjectState;
   /** Offered equipment lines on the proposal's object (what billing prices deliveries by). */
   equipments?: any[];
+  /** "lat, lng" as the offer wizard geocodes it; what the projects map plots. */
+  gps?: string;
 }
 
 const day = (offset: number) => {
@@ -67,6 +69,7 @@ export async function createProject(api: Api, opts: NewProject): Promise<Project
     opportunity: null,
     objects: [{ name: 'A', startDate, endDate, billingEndDate: endDate, location: {}, silos: [] }],
     ...creditTerms(customer),
+    ...(opts.gps ? { gps: opts.gps } : {}),
   });
 
   await api.must('POST', 'proposal', {
