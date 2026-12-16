@@ -4,7 +4,7 @@
 
 var ICONS = {
   total:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#ed5d2e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="#ef5f17" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
       '<rect x="3" y="3" width="7" height="7" rx="1"/>' +
       '<rect x="14" y="3" width="7" height="7" rx="1"/>' +
       '<rect x="3" y="14" width="7" height="7" rx="1"/>' +
@@ -12,27 +12,27 @@ var ICONS = {
     '</svg>',
 
   pass:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#1f9d6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="#3a963f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>' +
       '<polyline points="22 4 12 14.01 9 11.01"/>' +
     '</svg>',
 
   fail:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#d64545" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="#d32f2f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
       '<circle cx="12" cy="12" r="10"/>' +
       '<line x1="15" y1="9" x2="9" y2="15"/>' +
       '<line x1="9" y1="9" x2="15" y2="15"/>' +
     '</svg>',
 
   notTested:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#d68a1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="#b8900f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
       '<circle cx="12" cy="12" r="10"/>' +
       '<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>' +
       '<line x1="12" y1="17" x2="12.01" y2="17"/>' +
     '</svg>',
 
   clock:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#1a2c54" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="#00366d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
       '<circle cx="12" cy="12" r="10"/>' +
       '<polyline points="12 6 12 12 16 14"/>' +
     '</svg>',

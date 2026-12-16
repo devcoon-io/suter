@@ -228,31 +228,31 @@ function renderStats() {
       '<div class="stat-label">' + ICONS.total + ' Total Tests</div>' +
       '<div class="stat-value">' + d.total_tests + '</div>' +
       '<div class="stat-sub">' + d.ran + ' run</div>' +
-      '<div class="stat-bar"><div class="stat-bar-fill" style="width:100%;background:linear-gradient(90deg,#ed5d2e,#c84818)"></div></div>' +
+      '<div class="stat-bar"><div class="stat-bar-fill" style="width:100%;background:linear-gradient(90deg,#ef5f17,#c94c0e)"></div></div>' +
     '</div>' +
     '<div class="stat-card' + ac('pass') + '" onclick="setStatusFilter(\'pass\')">' +
       '<div class="stat-label">' + ICONS.pass + ' Passed</div>' +
-      '<div class="stat-value" style="color:#157f54">' + d.passed + '</div>' +
+      '<div class="stat-value" style="color:#2e7a32">' + d.passed + '</div>' +
       '<div class="stat-sub">' + pct + '%</div>' +
-      '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + pct + '%;background:linear-gradient(90deg,#1f9d6b,#157f54)"></div></div>' +
+      '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + pct + '%;background:linear-gradient(90deg,#3a963f,#2e7a32)"></div></div>' +
     '</div>' +
     '<div class="stat-card' + ac('fail') + '" onclick="setStatusFilter(\'fail\')">' +
       '<div class="stat-label">' + ICONS.fail + ' Failed</div>' +
-      '<div class="stat-value" style="color:#d64545">' + d.failed + '</div>' +
+      '<div class="stat-value" style="color:#d32f2f">' + d.failed + '</div>' +
       '<div class="stat-sub">' + fpct + '%</div>' +
-      '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + fpct + '%;background:linear-gradient(90deg,#d64545,#b03434)"></div></div>' +
+      '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + fpct + '%;background:linear-gradient(90deg,#d32f2f,#a82424)"></div></div>' +
     '</div>' +
     '<div class="stat-card' + ac('skipped') + '" onclick="setStatusFilter(\'skipped\')">' +
       '<div class="stat-label">' + ICONS.notTested + ' Skipped</div>' +
-      '<div class="stat-value" style="color:#7a6ff0">' + d.skipped + '</div>' +
+      '<div class="stat-value" style="color:#697b8d">' + d.skipped + '</div>' +
       '<div class="stat-sub">' + spct + '%</div>' +
-      '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + spct + '%;background:linear-gradient(90deg,#9b92f5,#7a6ff0)"></div></div>' +
+      '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + spct + '%;background:linear-gradient(90deg,#9aa8b6,#697b8d)"></div></div>' +
     '</div>' +
     '<div class="stat-card' + ac('flaky') + '" onclick="setStatusFilter(\'flaky\')">' +
       '<div class="stat-label">' + ICONS.notTested + ' Flaky</div>' +
-      '<div class="stat-value" style="color:#d68a1f">' + d.flaky + '</div>' +
+      '<div class="stat-value" style="color:#b8900f">' + d.flaky + '</div>' +
       '<div class="stat-sub">' + npct + '%</div>' +
-      '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + npct + '%;background:linear-gradient(90deg,#e8b455,#d68a1f)"></div></div>' +
+      '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + npct + '%;background:linear-gradient(90deg,#efbf17,#b8900f)"></div></div>' +
     '</div>' +
     '<div class="stat-card">' +
       '<div class="stat-label">' + ICONS.clock + ' Total Runtime</div>' +
@@ -479,7 +479,7 @@ function openTestList(topName, subName) {
           '<div class="step-row">' +
             '<div class="step-num ' + step.status + '">' + (si + 1) + '</div>' +
             '<div class="step-info">' +
-              '<div class="step-name" style="white-space:pre-wrap;font-family:JetBrains Mono,monospace;font-size:12px">' + escapeHtml(step.step) + '</div>' +
+              '<div class="step-name" style="white-space:pre-wrap;font-family:ui-monospace,SF Mono,Menlo,monospace;font-size:12px">' + escapeHtml(step.step) + '</div>' +
               (step.screenshot ? '<div class="step-has-screenshot">' + ICONS.camera + ' Screenshot captured</div>' : '') +
             '</div>' +
             (step.screenshot
@@ -489,7 +489,7 @@ function openTestList(topName, subName) {
       });
       detailHtml =
         (test.video ? '<button class="test-video-btn" data-video="' + test.video + '">' + ICONS.play + ' Watch Video</button>' : '') +
-        '<div class="test-description">' + escapeHtml(test.test_description) + '</div>' +
+        (test.test_description ? '<div class="test-description">' + escapeHtml(test.test_description) + '</div>' : '') +
         stepsHtml;
     }
 
@@ -500,7 +500,7 @@ function openTestList(topName, subName) {
       ? ''
       : '<div class="test-chevron">' + ICONS.chevron + '</div>';
     var metaHtml = test.overall_status === 'not_tested'
-      ? '<span style="color:#d68a1f;font-weight:600">Not Tested</span>'
+      ? '<span style="color:#b8900f;font-weight:600">Not Tested</span>'
       : '<span style="display:flex;align-items:center;gap:4px">' + ICONS.time + ' ' + test.duration + '</span>' +
         '<span>' + formatTime(test.started_at) + '</span>';
 
