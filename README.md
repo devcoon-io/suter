@@ -33,6 +33,14 @@ npm run typecheck
 
 Do not run between 01:45 and 06:00 Kyiv: a nightly staging cron runs 02:00–05:30 and makes results untrustworthy.
 
+## Dashboard
+
+https://devcoon-io.github.io/suter/ shows pass, fail, flaky and skipped for the last run, grouped by project and area.
+
+- `npm run dashboard` turns `reports/results.json` into `docs/dashboard.json` for a local look (`python3 -m http.server -d ../docs`).
+- `npm run dashboard:push` commits the same data to the `results` branch, which the page reads. It keeps the last 40 run summaries in `history.json`.
+- Only test titles, statuses, durations and the first lines of each error go out, with emails and tokens masked. No screenshots or traces: the repo is public.
+
 ## Layout
 
 ```

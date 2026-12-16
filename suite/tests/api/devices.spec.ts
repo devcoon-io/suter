@@ -1,6 +1,6 @@
 import { test, expect } from '../../src/fixtures';
 import { createProject, deleteProject, getProject, setState } from '../../src/data/projects';
-import { approve, createNote, deliver, deliveries, freeHeaters, periods, returnDevices } from '../../src/data/devices';
+import { approve, createNote, deliver, deliveries, freeHeaters, periods, planHeater, returnDevices, unplan } from '../../src/data/devices';
 
 test.describe('devices on projects', () => {
   test('a heater on one project cannot be delivered to another', async ({ tenant, uniq, cleanup }, info) => {
@@ -79,5 +79,42 @@ test.describe('devices on projects', () => {
     expect(r.status).toBe(409);
     expect(r.json.code).toBe('RETURN_EXCEEDS_ON_SITE');
     expect(await deliveries(api, p)).toHaveLength(0);
+  });
+
+  test('creating, approving and deleting a delivery note shows in the project activities', async ({ tenant, uniq, cleanup }, info) => {
+    const api = await tenant('SET');
+    const p = await createProject(api, { subName: uniq('Device'), state: 'active' });
+    cleanup('delete project', () => deleteProject(api, p));
+    const [heater] = await freeHeaters(api, info.parallelIndex, 1);
+
+    const note = await deliver(api, p, 'heaters', [heater]);
+    let undone = false;
+    cleanup('undo delivery', () => (undone ? Promise.resolve() : api.delete(`materialList/${note._id}/log`)));
+    await api.must('DELETE', `materialList/${note._id}/log`);
+    undone = true;
+
+    const log = (await api.must<any[]>('GET', `projectHistoryStates?id=${p._id}`)).filter((h) => h.group === 'materialList');
+    expect(log.map((h) => h.materialListAction)).toEqual(expect.arrayContaining(['created', 'approved', 'deleted']));
+    for (const h of log) {
+      expect(String(h.materialList)).toBe(note._id);
+      expect(h.user?._id ?? h.user).toBe(api.claims._id);
+    }
+    const deleted = log.find((h) => h.materialListAction === 'deleted');
+    expect(JSON.stringify(deleted)).toContain(heater.serial);
+  });
+
+  test('board search finds a project by the serial of a planned heater', async ({ tenant, uniq, cleanup }, info) => {
+    const api = await tenant('SET');
+    const p = await createProject(api, { subName: uniq('Device'), state: 'active' });
+    cleanup('delete project', () => deleteProject(api, p));
+    const [heater] = await freeHeaters(api, info.parallelIndex, 1);
+    await planHeater(api, p, heater);
+    cleanup('unplan', () => unplan(api, p));
+
+    const find = async (q: string) =>
+      (await api.must<{ projects: any[] }>('GET', `projectsByStateByQuery?state=active&${q}&search=${encodeURIComponent(heater.serial)}`)).projects.map((x) => x._id);
+    expect(await find('type=equipment')).toContain(p._id);
+    expect(await find('type=')).toContain(p._id);
+    expect(await find('type=customer')).not.toContain(p._id);
   });
 });

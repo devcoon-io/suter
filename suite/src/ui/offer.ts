@@ -7,7 +7,7 @@ export const money = (s: string) => Number(s.replace(/[^\d.-]/g, ''));
 export class OfferWizard {
   constructor(readonly page: Page) {}
 
-  async application(opts: { application: string; subName: string; customer: string }) {
+  async application(opts: { application: string; subName: string; customer: string; objects?: number }) {
     const p = this.page;
     await p.getByRole('combobox', { name: 'Application' }).click();
     await p.getByRole('option', { name: opts.application, exact: true }).click();
@@ -24,6 +24,7 @@ export class OfferWizard {
     await p.getByRole('textbox', { name: 'Nr.' }).fill('1');
     await p.getByRole('combobox', { name: 'Project customer' }).fill(opts.customer);
     await p.getByRole('option', { name: opts.customer }).first().click();
+    for (let i = 1; i < (opts.objects ?? 1); i++) await p.locator('mat-icon', { hasText: /^\s*add_circle\s*$/ }).first().click();
     await p.getByRole('tabpanel').filter({ has: p.getByRole('combobox', { name: 'Project customer' }) }).getByRole('button', { name: 'next' }).click();
     // Test projects share one address, so the duplicate-address warning is expected.
     const dup = p.getByRole('dialog', { name: 'Are you sure?' });

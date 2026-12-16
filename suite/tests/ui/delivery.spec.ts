@@ -60,4 +60,39 @@ test.describe('delivery (UI)', () => {
     expect(await deliveries(api, p)).toHaveLength(0);
     expect((await periods(api, 'heaters', heater._id)).some((x) => !x.to)).toBe(false);
   });
+
+  test('delivery list ignores Esc and outside clicks and keeps an unsaved draft', async ({ tenant, openAs, uniq, cleanup }, info) => {
+    const api = await tenant('SET');
+    const p = await createProject(api, { subName: uniq('Delivery UI'), state: 'active' });
+    cleanup('delete project', () => deleteProject(api, p));
+    const [heater] = await freeHeaters(api, info.parallelIndex, 1);
+    await planHeater(api, p, heater);
+    cleanup('unplan', () => unplan(api, p));
+
+    const page = await openAs('super_user', `/projects/kanbanBoard/${p._id}`, { tenant: 'SET' });
+    const pp = await new ProjectPage(page, p._id).open(p.name);
+    await pp.tab('Material list').click();
+    const truck = pp.iconButton(page.locator('body'), 'local_shipping').first();
+    await truck.click();
+
+    const dlg = pp.dialog('Material list');
+    await expect(dlg).toContainText(heater.serial);
+    await page.keyboard.press('Escape');
+    await page.mouse.click(5, 5);
+    await expect(dlg).toBeVisible();
+
+    await dlg.getByRole('combobox', { name: 'Responsible' }).click();
+    await page.getByRole('listbox', { name: 'Responsible' }).getByRole('option').first().click();
+    await expect(dlg.getByText(/Draft saved at \d\d:\d\d/)).toBeVisible({ timeout: 5000 });
+    await dlg.getByRole('button', { name: 'close dialog' }).click();
+    await expect(dlg).toBeHidden();
+
+    await truck.click();
+    const ask = pp.dialog('Continue your draft?');
+    await expect(ask).toContainText('unsaved material list');
+    await ask.getByRole('button', { name: 'Continue' }).click();
+    await expect(dlg).toBeVisible();
+    await expect(dlg.getByRole('combobox', { name: 'Responsible' })).not.toHaveText(/^\s*$/);
+    expect(await deliveries(api, p)).toHaveLength(0);
+  });
 });

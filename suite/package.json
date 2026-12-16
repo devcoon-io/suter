@@ -9,7 +9,9 @@
     "smoke": "playwright test --grep @smoke",
     "full": "playwright test",
     "report": "playwright show-report reports/html",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "dashboard": "node tools/publish-dashboard.mjs",
+    "dashboard:push": "node tools/publish-dashboard.mjs --push"
   },
   "devDependencies": {
     "@playwright/test": "1.59.0",
