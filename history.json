@@ -1,0 +1,14 @@
+[
+ {
+  "started": "2026-12-17T13:08:12.901Z",
+  "duration_ms": 314881,
+  "workers": 6,
+  "summary": {
+   "total": 181,
+   "passed": 180,
+   "flaky": 1,
+   "failed": 0,
+   "skipped": 0
+  }
+ }
+]
