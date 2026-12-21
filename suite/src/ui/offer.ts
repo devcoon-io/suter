@@ -7,8 +7,15 @@ export const money = (s: string) => Number(s.replace(/[^\d.-]/g, ''));
 export class OfferWizard {
   constructor(readonly page: Page) {}
 
+  /** Google's route warning stacks over the wizard buttons; route lookup has its own test, so clicks pass through warnings here. */
+  async clickThroughWarnings() {
+    const pane = '.cdk-overlay-pane:has(.toast--warning)';
+    await this.page.addStyleTag({ content: `${pane}, ${pane} * { pointer-events: none !important; }` });
+  }
+
   async application(opts: { application: string; subName: string; customer: string; objects?: number }) {
     const p = this.page;
+    await this.clickThroughWarnings();
     await p.getByRole('combobox', { name: 'Application' }).click();
     await p.getByRole('option', { name: opts.application, exact: true }).click();
     // The combobox takes its picked value as its name.

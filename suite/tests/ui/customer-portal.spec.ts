@@ -70,7 +70,7 @@ test.describe('customer portal (UI)', () => {
         }
 
     await openAs('customer', '/dashboard');
-    await page.getByText('In operations').click();
+    await page.getByText('Go to equipment').click();
     const rows = page.locator('.last-projects-table-row');
     await expect(rows.first()).toBeVisible();
 

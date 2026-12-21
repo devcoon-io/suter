@@ -13,11 +13,14 @@ export { daysAgo };
  * Proposal line that bills a heater's group at a flat daily price (unit day, no tiers, no seasons),
  * so the expected amount is qty x days x price.
  */
+const groupOf = (h: any) => h.heaterGroup?._id ?? h.heaterGroup;
+const priceGroups = async (api: Api) => (await api.must<any[]>('GET', 'priceLists')).flat(3);
+const dailyList = (group: any) => group?.priceLists.find((x: any) => x.unit === 'day' && !['cummulating', 'daytime'].includes(x.graduation));
+
 export async function dailyLine(api: Api, heater: any, price: number, discount = 0) {
-  const groupId = heater.heaterGroup?._id ?? heater.heaterGroup;
-  const groups = (await api.must<any[]>('GET', 'priceLists')).flat(3);
-  const group = groups.find((g: any) => g._id === groupId);
-  const pl = group?.priceLists.find((x: any) => x.unit === 'day' && !['cummulating', 'daytime'].includes(x.graduation));
+  const groupId = groupOf(heater);
+  const group = (await priceGroups(api)).find((g: any) => g._id === groupId);
+  const pl = dailyList(group);
   if (!pl) throw new Error(`no daily price list for heater group ${groupId}`);
   return {
     typeGroup: 'equipment',
@@ -44,7 +47,8 @@ type Cleanup = (label: string, fn: () => Promise<unknown>) => void;
 
 /** Active project (started 12 days ago) with one free heater delivered 10 days ago, billed daily at `price`. */
 export async function rentedHeater(api: Api, name: string, cleanup: Cleanup, worker: number, opts: { price?: number; discount?: number } = {}) {
-  const [heater] = await freeHeaters(api, worker, 1);
+  const daily = new Set((await priceGroups(api)).filter(dailyList).map((g: any) => g._id));
+  const [heater] = await freeHeaters(api, worker, 1, (h) => h.heaterGroup?.energySource !== 'electricity' && daily.has(groupOf(h)));
   const line = await dailyLine(api, heater, opts.price ?? 151, opts.discount ?? 0);
   const project = await createProject(api, { subName: name, state: 'active', startOffset: -12, equipments: [line] });
   cleanup('delete project', () => deleteProject(api, project));
