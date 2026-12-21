@@ -24,7 +24,7 @@ const workQuantities = async (api: Api, projectId: string) =>
 const eightHours = { fromTime: 7 * H, toTime: 15 * H, workTime: 8 * H, workTotalTime: 8 * H };
 
 test.describe('approved time sheets', () => {
-  test('only super admin, admin and accounting may edit or delete an approved time sheet', async ({ tenant, as, uniq, cleanup }) => {
+  test('only super admin, admin and accounting may edit or delete an approved time sheet', { annotation: { type: 'description', description: 'An 11 hour time sheet (07:00 to 18:00) is approved on an active test project in SET. The project lead, head of operations and key user logins each try to change it to 8 hours and to delete it, and every attempt must be refused as forbidden. The sheet must still be approved with 11 hours and its edit log must stay empty.' } }, async ({ tenant, as, uniq, cleanup }) => {
     const api = await tenant('SET');
     const { p, sheet } = await approvedSheet(api, uniq('TS Roles'));
     cleanup('delete project', () => deleteProject(api, p));
@@ -41,7 +41,7 @@ test.describe('approved time sheets', () => {
     expect(await api.must<any[]>('GET', `timesheetEditLog?id=${sheet._id}`)).toEqual([]);
   });
 
-  test('a super admin edit changes the billed hours and is logged with its reason', async ({ tenant, uniq, cleanup }) => {
+  test('a super admin edit changes the billed hours and is logged with its reason', { annotation: { type: 'description', description: 'An approved 11 hour time sheet on an active test project in SET bills 11 hours of work. The super user changes it to 07:00 to 15:00 with a reason: billing must then show 8 hours, and the edit log must hold one entry with that reason, 11 hours before, 8 hours after, and the super user as the editor.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const { p, sheet } = await approvedSheet(api, uniq('TS Edit'));
     cleanup('delete project', () => deleteProject(api, p));
@@ -57,7 +57,7 @@ test.describe('approved time sheets', () => {
     expect(log[0].changedBy?._id ?? log[0].changedBy).toBe(api.claims._id);
   });
 
-  test('deleting an approved time sheet needs a reason and is logged', async ({ tenant, uniq, cleanup }) => {
+  test('deleting an approved time sheet needs a reason and is logged', { annotation: { type: 'description', description: 'Deleting an approved time sheet on a test project in SET without a reason, or with a blank reason, must be refused. Deleting it with a reason must succeed, leave no work hours to bill, and list the sheet with that reason among the deleted time sheets of the project.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const { p, sheet } = await approvedSheet(api, uniq('TS Delete'));
     cleanup('delete project', () => deleteProject(api, p));
@@ -71,7 +71,7 @@ test.describe('approved time sheets', () => {
     expect(deleted.map((l) => [String(l.timesheetId), l.reason])).toEqual([[sheet._id, 'QA: booked twice']]);
   });
 
-  test('an invoiced time sheet can no longer be edited or deleted', async ({ tenant, uniq, cleanup }) => {
+  test('an invoiced time sheet can no longer be edited or deleted', { annotation: { type: 'description', description: 'An approved 11 hour time sheet on a test project in SET is invoiced (the work amount must be above 0). Editing it must then be refused with an "already invoiced" message, deleting it must be refused too, and billing must still show 11 hours.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const { p, sheet } = await approvedSheet(api, uniq('TS Invoiced'));
     cleanup('delete project', () => deleteProject(api, p));

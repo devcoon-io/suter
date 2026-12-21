@@ -3,7 +3,7 @@ import { createProject, deleteProject, getProject, setState } from '../../src/da
 import { approve, createNote, deliver, deliveries, freeHeaters, periods, planHeater, returnDevices, unplan } from '../../src/data/devices';
 
 test.describe('devices on projects', () => {
-  test('a heater on one project cannot be delivered to another', async ({ tenant, uniq, cleanup }, info) => {
+  test('a heater on one project cannot be delivered to another', { annotation: { type: 'description', description: 'Two new active test projects are created in SET and a free heater is delivered to the first one. Trying to deliver the same heater to the second project must be refused with the message that the device is on another project, and the second project must have no delivery.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const a = await createProject(api, { subName: uniq('Device'), state: 'active' });
     cleanup('delete project A', () => deleteProject(api, a));
@@ -20,7 +20,7 @@ test.describe('devices on projects', () => {
     expect(await deliveries(api, b)).toHaveLength(0);
   });
 
-  test('a delivery is only approved while the project is active', async ({ tenant, uniq, cleanup }, info) => {
+  test('a delivery is only approved while the project is active', { annotation: { type: 'description', description: 'A new test project in SET is left in the prepared state and a delivery note for a free heater is created. Approving the note must be refused because the project is not active, the note must stay unapproved and the heater must not be booked on the project.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Device'), state: 'prepared' });
     cleanup('delete project', () => deleteProject(api, p));
@@ -34,7 +34,7 @@ test.describe('devices on projects', () => {
     expect((await periods(api, 'heaters', heater._id)).some((x) => x.project._id === p._id)).toBe(false);
   });
 
-  test('a delivery cannot be approved twice', async ({ tenant, uniq, cleanup }, info) => {
+  test('a delivery cannot be approved twice', { annotation: { type: 'description', description: 'A free heater is delivered to a new active test project in SET and the delivery is approved. Approving the same delivery note a second time must be refused with an already approved message.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Device'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));
@@ -47,7 +47,7 @@ test.describe('devices on projects', () => {
     expect(again.json.message).toMatch(/already approved/);
   });
 
-  test('a return closes the heater period and frees the project @smoke', async ({ tenant, uniq, cleanup }, info) => {
+  test('a return closes the heater period and frees the project @smoke', { annotation: { type: 'description', description: 'A free heater is delivered to a new active test project in SET, so the project shows 1 heater on site. After the heater is returned, the return must be approved, the heater rental period on this project must have an end date, the project must show no heaters on site, and the project can be set back to prepared.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Device'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));
@@ -69,7 +69,7 @@ test.describe('devices on projects', () => {
     expect((await setState(api, p, 'prepared')).status).toBe(200);
   });
 
-  test('cannot return a heater that is not on site', async ({ tenant, uniq, cleanup }, info) => {
+  test('cannot return a heater that is not on site', { annotation: { type: 'description', description: 'A new active test project in SET has no heaters on site. Creating a return note for a free heater must be refused because more would be returned than is on site, and no note may be added to the project.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Device'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));
@@ -81,7 +81,7 @@ test.describe('devices on projects', () => {
     expect(await deliveries(api, p)).toHaveLength(0);
   });
 
-  test('creating, approving and deleting a delivery note shows in the project activities', async ({ tenant, uniq, cleanup }, info) => {
+  test('creating, approving and deleting a delivery note shows in the project activities', { annotation: { type: 'description', description: 'A free heater is delivered to a new active test project in SET and the delivery is then deleted. The project activity history must show the delivery note as created, approved and deleted, each entry by the logged-in user, and the deleted entry must name the heater serial number.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Device'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));
@@ -103,7 +103,7 @@ test.describe('devices on projects', () => {
     expect(JSON.stringify(deleted)).toContain(heater.serial);
   });
 
-  test('board search finds a project by the serial of a planned heater', async ({ tenant, uniq, cleanup }, info) => {
+  test('board search finds a project by the serial of a planned heater', { annotation: { type: 'description', description: 'A free heater is planned (not delivered) on a new active test project in SET. Searching the active board for the heater serial number must find the project when searching by equipment or by everything, but not when searching by customer.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Device'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));

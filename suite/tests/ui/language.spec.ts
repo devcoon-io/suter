@@ -9,7 +9,7 @@ const NAME: Record<string, string> = { en: 'English', de: 'Deutsch', fr: 'Franç
 const languageSelect = 'mat-select[formcontrolname="preferredLanguage"]';
 
 test.describe('my account (UI)', () => {
-  test('a language change is kept after logging in again', async ({ page, browser, openAs, as, cleanup }) => {
+  test('a language change is kept after logging in again', { annotation: { type: 'description', description: 'Signs in as the head of sales test account and opens My Account. Changes the language to German (or to French if it already was German) and clicks Update. Passes when the form switches to the new language, and after logging in again in a fresh browser the new language is still selected (in German the menu shows "Kunden"). The old language is restored afterwards.' } }, async ({ page, browser, openAs, as, cleanup }) => {
     const api = await as(ROLE);
     const me = await api.must<any>('GET', `user?id=${api.claims._id}`);
     const original = me.preferredLanguage ?? '';

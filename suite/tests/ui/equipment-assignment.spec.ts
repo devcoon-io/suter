@@ -4,7 +4,7 @@ import { freeHeaters, unplan } from '../../src/data/devices';
 import { ProjectPage } from '../../src/ui/project';
 
 test.describe('equipment assignment (UI)', () => {
-  test('drag a free heater onto the object in the edit Gantt chart and save @smoke', async ({ tenant, openAs, uniq, cleanup }, info) => {
+  test('drag a free heater onto the object in the edit Gantt chart and save @smoke', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET with a new ordered project. Opens the project, edits its details, goes to Devices, searches a free electric heater by serial number and drags it onto object A in the planning chart, then saves. Passes when the heater shows under "Equipments without silo", the save succeeds and the project has the heater planned.' } }, async ({ tenant, openAs, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Assign UI'), state: 'ordered' });
     cleanup('delete project', () => deleteProject(api, p));

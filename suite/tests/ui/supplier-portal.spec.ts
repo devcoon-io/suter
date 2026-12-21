@@ -3,7 +3,7 @@ import { test, expect } from '../../src/fixtures';
 const idOf = (v: any): string | undefined => (v && typeof v === 'object' ? v._id : v) ?? undefined;
 
 test.describe('supplier portal (UI)', () => {
-  test('supplier user sees its silos and orders and nothing else @smoke', async ({ page, openAs, as, tenant }) => {
+  test('supplier user sees its silos and orders and nothing else @smoke', { annotation: { type: 'description', description: 'Signs in as the supplier user test account. Passes when the sidebar shows only Dashboard, Silos/Tanks and Orders, the Silos/Tanks list and the Orders list (Open, Confirmed, Delivered) load without errors, the app only asks for this supplier\'s own data, and supplier user management shows permission denied. It also checks whether the supplier can read another supplier\'s orders in the background and adds a \'known bug\' note if so.' } }, async ({ page, openAs, as, tenant }) => {
     const s = await as('supplier_user');
     const own = s.claims.supplier as string;
     const failures: string[] = [];

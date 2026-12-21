@@ -5,7 +5,7 @@ import { freeHeaters } from '../../src/data/devices';
 // A record whose start date has come moves the device to the other tenant, so it starts in
 // ~200 days and is deleted in the same test.
 test.describe('marketplace (UI)', () => {
-  test('planned rental shows on the heater and is deleted @smoke', async ({ tenant, openAs, companies, cleanup }, info) => {
+  test('planned rental shows on the heater and is deleted @smoke', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET. A planned marketplace rental of a free SET heater to tenant SUR is set up, starting in about 200 days. Opens the heater\'s marketplace page (Rental tab), where the SUR row shows as planned, deletes it and confirms. Passes when the row disappears, the heater has no marketplace rentals left, it still belongs to its own tenant, and nothing else was saved.' } }, async ({ tenant, openAs, companies, cleanup }, info) => {
     const api = await tenant('SET');
     const set = companies.find((c) => c.alias?.toUpperCase() === 'SET')!;
     const sur = companies.find((c) => c.alias?.toUpperCase() === 'SUR')!;

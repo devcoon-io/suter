@@ -8,7 +8,7 @@ const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 
 
 // Our projects have no abacusId, so POST billing stays in the DB. Project delete removes time sheets and billings.
 test.describe('billing lines', () => {
-  test('work is billed only once the time sheet is approved', async ({ tenant, uniq, cleanup }) => {
+  test('work is billed only once the time sheet is approved', { annotation: { type: 'description', description: 'A new active test project in SET gets an open time sheet for one employee working 07:00 to 18:00. While the time sheet is not approved, nothing is due for work. After it is approved, the work billing must show one line of 11 hours, and the work total, amount due and project total must all equal 11 hours x hourly price minus discount.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Billing work'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));
@@ -33,7 +33,7 @@ test.describe('billing lines', () => {
     expect(b.totalAll).toBeCloseTo(expected, 2);
   });
 
-  test('additional services: discount applies, non-billable ones are left out', async ({ tenant, uniq, cleanup }) => {
+  test('additional services: discount applies, non-billable ones are left out', { annotation: { type: 'description', description: 'A new active test project in SET gets three additional services: 2 x 120 CHF with 10% discount, 3 x 50 CHF, and one non-billable service of 999 CHF. The project billing must show 366 CHF for additional services (216 + 150), all of it still due, and the non-billable 999 CHF must not be counted.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Billing services'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));
@@ -52,7 +52,7 @@ test.describe('billing lines', () => {
     expect(b.totalAll).toBeCloseTo(b.totalPriceWork + b.totalPriceEnergy + b.totalPriceEquipment + 366, 2);
   });
 
-  test('every section adds up to the project total and invoicing clears what is due', async ({ tenant, uniq, cleanup }, info) => {
+  test('every section adds up to the project total and invoicing clears what is due', { annotation: { type: 'description', description: 'A test project in SET has a heater delivered 10 days ago (11 billable days at 151 CHF a day), an additional service of 2 x 100 CHF and an approved 11-hour time sheet. Before invoicing, equipment must be 1661 CHF, services 200 CHF, work above zero, and the project total and amount due must equal the sum of all sections. After invoicing everything, the invoice must carry the same amounts, the whole total must show as billed and nothing must be left due in any section.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const { project: p, note } = await rentedHeater(api, uniq('Billing all'), cleanup, info.parallelIndex);
     cleanup('undo delivery', () => undoDelivery(api, note));
@@ -82,7 +82,7 @@ test.describe('billing lines', () => {
     expect([after.totalWorkDelta, after.totalEquipmentDelta, after.totalAdditionalServicesDelta, after.totalDelta]).toEqual([0, 0, 0, 0]);
   });
 
-  test('a second invoice only bills the days since the first', async ({ tenant, uniq, cleanup }, info) => {
+  test('a second invoice only bills the days since the first', { annotation: { type: 'description', description: 'A heater is delivered to a new test project in SET 10 days ago and everything is invoiced (1661 CHF = 11 days x 151 CHF). Right after, nothing is due. Looking 3 days ahead, the equipment total must be 2114 CHF (14 days x 151 CHF), 1661 CHF already billed and only 453 CHF (3 days x 151 CHF) due.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const { project: p, note } = await rentedHeater(api, uniq('Billing again'), cleanup, info.parallelIndex);
     cleanup('undo delivery', () => undoDelivery(api, note));
@@ -97,7 +97,7 @@ test.describe('billing lines', () => {
     expect([later.total, later.totalBilling, later.accumulated]).toEqual([14 * 151, 1661, 3 * 151]);
   });
 
-  test('an invoiced additional service is not billed again, and is due again once the invoice is deleted', async ({ tenant, uniq, cleanup }) => {
+  test('an invoiced additional service is not billed again, and is due again once the invoice is deleted', { annotation: { type: 'description', description: 'A new active test project in SET gets one additional service of 80 CHF, which is then invoiced. After invoicing, the service total stays 80 CHF with nothing due. Once that invoice is deleted, the 80 CHF must be due again.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Billing rebill'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));

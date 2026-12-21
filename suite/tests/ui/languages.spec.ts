@@ -10,7 +10,7 @@ const rawKey = /^[a-z][a-zA-Z]*(\.[a-zA-Z]+)+$/;
 
 test.describe('languages (UI)', () => {
   for (const lang of ['de', 'fr'] as const) {
-    test(`app renders in ${lang} with no raw translation keys @smoke`, async ({ page, openAs }) => {
+    test(`app renders in ${lang} with no raw translation keys @smoke`, { annotation: { type: 'description', description: `Signs in as super user on tenant SET with the app language set to ${lang === 'de' ? 'German' : 'French'} and opens the dashboard. Passes when the dashboard shows "${dashboard[lang]}", the menu shows ${menu[lang].join(', ')}, and the Dashboard and Customers pages contain no untranslated text keys (like "project.graph.title").` } }, async ({ page, openAs }) => {
       await page.addInitScript((l) => localStorage.setItem('locale', l), lang);
       await openAs('super_user', '/dashboard', { tenant: 'SET' });
 

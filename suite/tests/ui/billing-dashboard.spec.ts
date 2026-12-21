@@ -6,7 +6,7 @@ import { dmy } from '../../src/ui/project';
 // Never clicked: Preparation (emails the reminder list) and Refresh (Abacus sync).
 // Projects without billings are in the "initial" phase, invoiced ones move to "recurring".
 test.describe('billing dashboard (UI)', () => {
-  test('a due project is invoiced from the dashboard and moves to recurring', async ({ tenant, openAs, uniq, cleanup }, info) => {
+  test('a due project is invoiced from the dashboard and moves to recurring', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET with a test project that has one heater on site for 11 days at CHF 151 a day, marked as prepared for invoicing. On the billing dashboard (Initial) the project row shows Prepared, total costs 1\'661.00, reported 0.00 and accumulated 1\'661.00; the user ticks the row, clicks Invoice and confirms. Passes when one invoice of 1\'661.00 for equipment is saved and nothing else, the project leaves Initial, and under Recurring it shows today\'s date, 1\'661.00 total, 1\'661.00 reported and 0.00 accumulated.' } }, async ({ tenant, openAs, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const name = uniq('Dashboard');
     const { project: p, note } = await rentedHeater(api, name, cleanup, info.parallelIndex);

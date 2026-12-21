@@ -33,7 +33,7 @@ const onSite = async (api: Api, projectId: string) =>
   ((await getProject(api, projectId)) as any).materialList?.peripherals?.reduce((n: number, x: any) => n + Number(x.quantity), 0) ?? 0;
 
 test.describe('peripheral stock', () => {
-  test('delivery takes stock out, undoing it puts it back @smoke', async ({ tenant, uniq, cleanup }) => {
+  test('delivery takes stock out, undoing it puts it back @smoke', { annotation: { type: 'description', description: 'In SUR, 2 units of the QA peripheral are delivered to a new active test project. The stock in its storage must drop by 2 and the project must show 2 on site; undoing the delivery must bring the stock back to where it started. Skipped if fewer than 5 are in stock.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SUR');
     const { peripheral, storage, inStock: before } = await stockItem(api);
     test.skip(before < 5, `${PERIPHERAL} has only ${before} in stock`);
@@ -51,7 +51,7 @@ test.describe('peripheral stock', () => {
     await expect.poll(() => inStock(api, storage)).toBe(before);
   });
 
-  test('a return puts stock back; more than on site is refused', async ({ tenant, uniq, cleanup }) => {
+  test('a return puts stock back; more than on site is refused', { annotation: { type: 'description', description: 'In SUR, 3 units of the QA peripheral are delivered to a new active test project and 1 is returned. The stock must end 2 lower than at the start and the project must show 2 on site; a return of 3 must then be refused because only 2 are on site.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SUR');
     const { peripheral, storage, inStock: before } = await stockItem(api);
     test.skip(before < 5, `${PERIPHERAL} has only ${before} in stock`);
@@ -74,7 +74,7 @@ test.describe('peripheral stock', () => {
 
   // Known bug: the note is accepted and approving it skips the stock decrement. The note is never approved
   // here, because undoing an approved over-delivery adds the full quantity back to stock.
-  test('a delivery larger than the stock is refused', async ({ tenant, uniq, cleanup }) => {
+  test('a delivery larger than the stock is refused', { annotation: { type: 'description', description: 'In SUR, a delivery note for 5 more units of the QA peripheral than the storage holds must be refused. Known bug: the app accepts it today; the test then removes the note, records the bug and checks that the stock did not change.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SUR');
     const { peripheral, storage, inStock: before } = await stockItem(api);
     const p = await surProject(api, uniq('Stock'));

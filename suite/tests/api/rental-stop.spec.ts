@@ -18,7 +18,7 @@ const pause = (api: Api, projectId: string, heaterId: string, from: Date | null,
 
 // Rental stop: the project lead pauses billing for a device that stays on site.
 test.describe('rental stop', () => {
-  test('can only be switched on for an active project', async ({ tenant, uniq, cleanup }) => {
+  test('can only be switched on for an active project', { annotation: { type: 'description', description: 'On a prepared (not yet active) test project, switching on rental stop must be refused with the "project is not active" message.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Rental stop'), state: 'prepared' });
     cleanup('delete project', () => deleteProject(api, p));
@@ -27,7 +27,7 @@ test.describe('rental stop', () => {
     expect([r.status, r.json?.message]).toEqual([409, 'rentalPause.errorNotActive']);
   });
 
-  test('pause rules: switched on, dates, percent, device on site, no overlap', async ({ tenant, uniq, cleanup }, info) => {
+  test('pause rules: switched on, dates, percent, device on site, no overlap', { annotation: { type: 'description', description: 'A heater has been on site of an active test project for 10 days. A pause is refused while rental stop is off. With rental stop on, a pause is refused without a device, without a start date, with the end before the start, with a charge over 100 %, or for days before the heater arrived; a valid pause from 6 to 4 days ago is accepted, a second pause overlapping it is refused, and rental stop cannot be switched off while the pause exists.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const { project: p, heater, note } = await rentedHeater(api, uniq('Rental stop'), cleanup, info.parallelIndex);
     cleanup('undo delivery', () => api.delete(`materialList/${note._id}/log`));
@@ -63,7 +63,7 @@ test.describe('rental stop', () => {
     expect([switchOff.status, switchOff.json?.message], 'switch off with pauses').toEqual([409, 'rentalPause.errorSwitchOffWithPauses']);
   });
 
-  test('paused days are billed at the pause percent @smoke', async ({ tenant, uniq, cleanup }, info) => {
+  test('paused days are billed at the pause percent @smoke', { annotation: { type: 'description', description: 'A heater was delivered 10 days ago to an active test project at 151 CHF per day, and is paused from 6 to 4 days ago at 50 %. The equipment billing must be 1434.50 CHF (8 full days x 151 CHF plus 3 paused days x 75.50 CHF). After the pause is removed the total must be 1661 CHF (11 days x 151 CHF).' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const { project: p, heater, note } = await rentedHeater(api, uniq('Rental stop'), cleanup, info.parallelIndex);
     cleanup('undo delivery', () => api.delete(`materialList/${note._id}/log`));

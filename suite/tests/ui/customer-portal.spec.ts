@@ -21,7 +21,7 @@ async function myProjects(c: Api) {
 }
 
 test.describe('customer portal (UI)', () => {
-  test('customer sees only its own projects @smoke', async ({ page, openAs, as, tenant }) => {
+  test('customer sees only its own projects @smoke', { annotation: { type: 'description', description: 'Signs in as the customer test account. First checks in the background that the customer gets only its own projects, even when it asks for another customer\'s projects (a \'known bug\' note is added if it can still open another customer\'s project by id). Then in the portal: the sidebar has only Dashboard, My projects lists exactly the customer\'s own projects, and opening one shows the customer project page with Overview and Project Manager.' } }, async ({ page, openAs, as, tenant }) => {
     const c = await as('customer');
     const mine = await myProjects(c);
     const mineIds = new Set(mine.map((p) => p._id));
@@ -58,7 +58,7 @@ test.describe('customer portal (UI)', () => {
     });
   });
 
-  test('customer equipment lists only equipment on its projects', async ({ page, openAs, as }) => {
+  test('customer equipment lists only equipment on its projects', { annotation: { type: 'description', description: 'Signs in as the customer test account, opens the dashboard and clicks "Go to equipment". Passes when every serial number in the list is equipment planned on one of the customer\'s own projects, no row links to another customer\'s project, and clicking the first row opens that project with the same serial number visible.' } }, async ({ page, openAs, as }) => {
     const c = await as('customer');
     const mine = await myProjects(c);
     const mineIds = new Set(mine.map((p) => p._id));

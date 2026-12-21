@@ -3,7 +3,7 @@ import { createProject, deleteProject } from '../../src/data/projects';
 import { bookableEmployee, createTimeSheet, deleteTimeSheet } from '../../src/data/timeSheets';
 
 test.describe('time sheets', () => {
-  test('hours cannot be booked for an employee without an Abacus id', async ({ tenant, uniq, cleanup }) => {
+  test('hours cannot be booked for an employee without an Abacus id', { annotation: { type: 'description', description: 'In SET, booking 1 hour on a new active test project for an active employee who has no Abacus id must be refused with an error that names the employee, and no time sheet may be saved. Skipped if staging has no such employee.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const staff = await api.must<any[]>('GET', 'employeeUsersAvailableCompany');
     const noId = staff.find((u) => u.active && !u.abacusId);
@@ -20,7 +20,7 @@ test.describe('time sheets', () => {
     expect(await api.must<any[]>('GET', `timeSheetsForProject/${p._id}`)).toHaveLength(0);
   });
 
-  test('editing a record to add an employee without an Abacus id is refused', async ({ tenant, uniq, cleanup }) => {
+  test('editing a record to add an employee without an Abacus id is refused', { annotation: { type: 'description', description: 'A time sheet is booked for a normal employee on a new active test project in SET. Editing it to add an employee who has no Abacus id must be refused with the same error, and the saved sheet must still list only the original employee. Skipped if staging has no such employee.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const staff = await api.must<any[]>('GET', 'employeeUsersAvailableCompany');
     const noId = staff.find((u) => u.active && !u.abacusId);

@@ -3,7 +3,7 @@ import { createProject, deleteProject, FORWARD, getProject, nextState, setState 
 import { createNote, deliver, freeHeaters } from '../../src/data/devices';
 
 test.describe('project states', () => {
-  test('walks offered -> archived one step at a time @smoke', async ({ tenant, uniq, cleanup }) => {
+  test('walks offered -> archived one step at a time @smoke', { annotation: { type: 'description', description: 'A new test project in SET is moved one step at a time from offered through ordered, prepared, active, post processing (invoicing) to archived. Every step must succeed, the original end date must be saved when the project reaches prepared, and the project must read back as archived at the end.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     let p = await createProject(api, { subName: uniq('State') });
     cleanup('delete project', () => deleteProject(api, p));
@@ -16,7 +16,7 @@ test.describe('project states', () => {
     expect((await getProject(api, p._id)).state).toBe('archived');
   });
 
-  test('steps back and cancels freely while nothing is on site', async ({ tenant, uniq, cleanup }) => {
+  test('steps back and cancels freely while nothing is on site', { annotation: { type: 'description', description: 'An active test project in SET with no equipment on site is set back to prepared, then cancelled with a reason, then reopened as offered. Every change must succeed: the cancel must save the reason and a cancellation date, and reopening must clear that date again.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('State'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));
@@ -36,7 +36,7 @@ test.describe('project states', () => {
     expect(reopened.json.dateOfDeletion).toBeNull();
   });
 
-  test('refuses a state that does not exist', async ({ tenant, uniq, cleanup }) => {
+  test('refuses a state that does not exist', { annotation: { type: 'description', description: 'A new offered test project in SET is set to a made-up state ("banana"). The app must refuse it and the project must still be offered.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('State') });
     cleanup('delete project', () => deleteProject(api, p));
@@ -46,7 +46,7 @@ test.describe('project states', () => {
     expect((await getProject(api, p._id)).state).toBe('offered');
   });
 
-  test('back from postProcessing to active reopens final invoicing', async ({ tenant, uniq, cleanup }) => {
+  test('back from postProcessing to active reopens final invoicing', { annotation: { type: 'description', description: 'A test project in post processing (the invoicing phase) is set back to active. This must succeed and the "final invoice done" mark must be cleared.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('State'), state: 'postProcessing' });
     cleanup('delete project', () => deleteProject(api, p));
@@ -56,7 +56,7 @@ test.describe('project states', () => {
     expect(r.json).toMatchObject({ state: 'active', finalInvoiceDone: false });
   });
 
-  test('final invoice cannot be marked outside postProcessing or without an invoice', async ({ tenant, uniq, cleanup }) => {
+  test('final invoice cannot be marked outside postProcessing or without an invoice', { annotation: { type: 'description', description: 'On an active test project, marking the final invoice as done must be refused with "not in the invoicing phase". After the project moves to post processing it must still be refused with "no invoice yet", because nothing has been invoiced, and the project must not be marked as final invoiced.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('State'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));
@@ -72,7 +72,7 @@ test.describe('project states', () => {
     expect((await getProject(api, p._id)).finalInvoiceDone).not.toBe(true);
   });
 
-  test('an open delivery note blocks stepping back', async ({ tenant, uniq, cleanup }, info) => {
+  test('an open delivery note blocks stepping back', { annotation: { type: 'description', description: 'A delivery note for one free heater is created on an active test project but not approved. Setting the project back to prepared must be refused because it has equipment: nothing on site yet, but 1 open delivery.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('State'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));
@@ -86,7 +86,7 @@ test.describe('project states', () => {
     expect(r.json).toMatchObject({ code: 'PROJECT_HAS_EQUIPMENT', equipmentOnSite: false, openDeliveries: 1 });
   });
 
-  test('equipment on site blocks cancel and a back step through the edit form', async ({ tenant, uniq, cleanup }, info) => {
+  test('equipment on site blocks cancel and a back step through the edit form', { annotation: { type: 'description', description: 'One free heater is delivered to an active test project. Cancelling the project must be refused because equipment is on site, saving the project as prepared through the edit form must also be refused, and the project must stay active.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('State'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));

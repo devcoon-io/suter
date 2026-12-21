@@ -20,7 +20,7 @@ test.describe.serial('construction board (API)', () => {
   const column = async (api: Api, phase: string, name: string, extra = '') =>
     (await api.must<{ projects: any[] }>('GET', `constructionProjects?phase=${phase}&limit=0&search=${enc(name)}${extra}`)).projects.filter((p) => p.name === name);
 
-  test('a project moves through every phase and shows in one board column at a time @smoke', async ({ tenant, cleanup }, info) => {
+  test('a project moves through every phase and shows in one board column at a time @smoke', { annotation: { type: 'description', description: 'A reusable QA construction project in SET is moved through every phase: offered, ordered, detail planning, production and commissioning. After each move it must appear in exactly one construction board column, the one for its phase, and the ordered date must be set when it is ordered. Moving it to an unknown phase done, or opening a done column, must be refused.' } }, async ({ tenant, cleanup }, info) => {
     const api = await tenant('SET');
     const cp = await suiteConstructionProject(api, info.parallelIndex);
     cleanup('back to offered', () => api.must('PUT', `constructionProject/${cp._id}/phase`, { phase: 'offered' }));
@@ -38,7 +38,7 @@ test.describe.serial('construction board (API)', () => {
     expect((await api.call('GET', 'constructionProjects?phase=done')).status).toBe(400);
   });
 
-  test('the first project manager in the team is the one the board shows and filters by', async ({ tenant, cleanup }, info) => {
+  test('the first project manager in the team is the one the board shows and filters by', { annotation: { type: 'description', description: 'A reusable QA construction project in SET gets a team of a supply chain member, the logged-in user as project manager, and one member with an unknown role. The unknown role must be dropped, the project manager must be shown as the responsible employee, and filtering the board by that person must find the project while filtering by the other person must not. An invalid team must be refused.' } }, async ({ tenant, cleanup }, info) => {
     const api = await tenant('SET');
     const cp = await suiteConstructionProject(api, info.parallelIndex);
     const me = api.claims._id;
@@ -57,7 +57,7 @@ test.describe.serial('construction board (API)', () => {
     expect((await api.call('PUT', `constructionProject/${cp._id}/team`, { team: 'x' })).status).toBe(400);
   });
 
-  test('the sales region comes from the site zip and filters the board', async ({ tenant }, info) => {
+  test('the sales region comes from the site zip and filters the board', { annotation: { type: 'description', description: 'A reusable QA construction project in SET gets a site in 5242 Lupfig. Filtering the construction board by the sales region that covers zip 5242 must find the project with its sales region set, and filtering by a different region must not find it.' } }, async ({ tenant }, info) => {
     const api = await tenant('SET');
     const cp = await suiteConstructionProject(api, info.parallelIndex);
     await api.must('PUT', `constructionProject/${cp._id}`, site);
@@ -69,7 +69,7 @@ test.describe.serial('construction board (API)', () => {
     expect(await column(api, 'offered', cp.name, `&salesRegions=${enc(other.name)}`)).toHaveLength(0);
   });
 
-  test('a project needs a name and a customer', async ({ tenant }) => {
+  test('a project needs a name and a customer', { annotation: { type: 'description', description: 'Creating a construction project in SET without a customer, or without a name, must be refused. Nothing is created.' } }, async ({ tenant }) => {
     const api = await tenant('SET');
     expect((await api.call('POST', 'constructionProject', { name: 'QA no customer' })).status).toBe(400);
     expect((await api.call('POST', 'constructionProject', { customer: '5809e2045125821091a1643c' })).status).toBe(400);
@@ -78,7 +78,7 @@ test.describe.serial('construction board (API)', () => {
 
 // Opportunities and their comments are plain records: no mail, Abacus or ownCloud.
 test.describe('opportunities (API)', () => {
-  test('created, found, re-rated, archived, restored and deleted @smoke', async ({ tenant, uniq, cleanup }) => {
+  test('created, found, re-rated, archived, restored and deleted @smoke', { annotation: { type: 'description', description: 'A new test opportunity is created in SET. It must be listed under active opportunities and found once by the duplicate address check (a slightly different street finds none). Its rating is changed to 3, then it is archived (gets an archive date and leaves the active list), restored (archive date cleared, back in the list) and deleted (gone everywhere).' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const name = uniq('Opp');
     const opp = await createOpportunity(api, name);
@@ -104,7 +104,7 @@ test.describe('opportunities (API)', () => {
     expect(await active()).toEqual([]);
   });
 
-  test('comments on an opportunity are listed, searched, edited and deleted', async ({ tenant, uniq, cleanup }) => {
+  test('comments on an opportunity are listed, searched, edited and deleted', { annotation: { type: 'description', description: 'A new test opportunity in SET gets one phone comment. The comment must be listed, found by its subject and not found by a different subject, its edited text must be saved, and after deleting it the opportunity must have no comments.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const opp = await createOpportunity(api, uniq('OppCmt'));
     cleanup('delete opportunity', () => api.must('DELETE', `opportunity/${opp._id}`));
@@ -130,7 +130,7 @@ test.describe('opportunities (API)', () => {
 });
 
 test.describe('project planning (API)', () => {
-  test('a project comment is listed and filtered; with a follow-up date it also books a to-do', async ({ tenant, uniq, cleanup }) => {
+  test('a project comment is listed and filtered; with a follow-up date it also books a to-do', { annotation: { type: 'description', description: 'A new test project in SET gets a site visit comment without a follow-up: it must be listed, found by the site type filter but not the phone filter, and no to-do may be created. A second phone comment with a follow-up date one week ahead must create exactly one to-do on that date with the comment text, set the project follow-up date, and the newest comment must be listed first.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Comment') });
     cleanup('delete project', () => deleteProject(api, p));
@@ -161,7 +161,7 @@ test.describe('project planning (API)', () => {
     expect(await list('?sort=newest').then((l) => l.map((c) => c._id))).toEqual([id2, id]);
   });
 
-  test('state changes are written to the project activity history', async ({ tenant, uniq, cleanup }) => {
+  test('state changes are written to the project activity history', { annotation: { type: 'description', description: 'A new test project in SET is moved from offered to ordered and then set back to offered. The project activity history must show exactly these two state changes, offered to ordered and ordered to offered, both by the logged-in user.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     let p = await createProject(api, { subName: uniq('History') });
     cleanup('delete project', () => deleteProject(api, p));
@@ -178,7 +178,7 @@ test.describe('project planning (API)', () => {
     ]);
   });
 
-  test('the board column search and its application and region filters find the project', async ({ tenant, uniq, cleanup }) => {
+  test('the board column search and its application and region filters find the project', { annotation: { type: 'description', description: 'A new offered warm-air (WL) test project in SET with a site in 5242 Lupfig is searched by name on the project board. It must be found in the offered column, also with the WL application filter and the sales region covering 5242, but not with the EN application, another sales region, or in the active column.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const name = uniq('Board');
     const p = await createProject(api, { subName: name });
@@ -198,7 +198,7 @@ test.describe('project planning (API)', () => {
     expect((await api.must<any>('GET', `projectsByStateByQuery?state=active&page=1&limit=20&search=${enc(name)}`)).projects).toEqual([]);
   });
 
-  test('only projects with a GPS position and the chosen application are on the map', async ({ tenant, uniq, cleanup }) => {
+  test('only projects with a GPS position and the chosen application are on the map', { annotation: { type: 'description', description: 'Two new offered warm-air (WL) test projects are created in SET, one with a GPS position and one without. The projects map for offered WL projects must show the one with a GPS position and not the one without, and the project must not appear on the map for the EN application or for active projects.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const withGps = await createProject(api, { subName: uniq('Map'), gps: '47.4417, 8.2048' });
     cleanup('delete project', () => deleteProject(api, withGps));

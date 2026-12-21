@@ -17,7 +17,7 @@ const sum = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) * 100) / 
 
 // Read-only: the page is one GET /statisticsProjectSale.
 test.describe('statistics (UI)', () => {
-  test('sales totals by state and by category add up to the header @smoke', async ({ page, openAs }) => {
+  test('sales totals by state and by category add up to the header @smoke', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET and opens Sales statistics for the last 3 months (read only). Passes when the header Quantity is above 0, the table by state includes Offered and Won, and the quantities and totals by state and by category both add up to the header Quantity and Total.' } }, async ({ page, openAs }) => {
     const to = new Date();
     const from = new Date(to.getTime() - 91 * 864e5);
     const loaded = page.waitForResponse((r) => r.url().includes('/api/statisticsProjectSale'));
@@ -41,7 +41,7 @@ test.describe('statistics (UI)', () => {
     expect(sum(categories.map((r) => money(r[2]))), 'category totals').toBeCloseTo(money(total), 1);
   });
 
-  test('probability filter narrows the header totals and survives a reload', async ({ page, openAs }) => {
+  test('probability filter narrows the header totals and survives a reload', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET and opens Sales statistics for the last 3 months. Filters Probability to one value: the header Quantity must not go up, and the quantities and totals by state must add up to the new header figures. Passes when after a reload the filter is still set ("Probability, 1 selected") with the same Quantity.' } }, async ({ page, openAs }) => {
     const to = new Date();
     const from = new Date(to.getTime() - 91 * 864e5);
     await openAs('super_user', `/statistics/sales?from=${iso(from)}&to=${iso(to)}`, { tenant: 'SET' });

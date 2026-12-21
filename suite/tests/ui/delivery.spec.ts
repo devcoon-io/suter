@@ -4,7 +4,7 @@ import { deliveries, freeHeaters, periods, planHeater, undoDelivery, unplan } fr
 import { ProjectPage } from '../../src/ui/project';
 
 test.describe('delivery (UI)', () => {
-  test('deliver a planned heater, confirm and approve the note, then delete it @smoke', async ({ tenant, openAs, uniq, cleanup }, info) => {
+  test('deliver a planned heater, confirm and approve the note, then delete it @smoke', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET with a new active project that has one free heater planned on it. On the Material list tab the user opens the delivery dialog (the heater is listed; Save stays disabled until a responsible person is picked), picks one and saves. Passes when one open delivery note is listed with 1 item, confirming it with a vehicle and then approving it puts the heater on site at the project, and deleting the note removes it and sends the heater back to storage.' } }, async ({ tenant, openAs, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Delivery UI'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));
@@ -61,7 +61,7 @@ test.describe('delivery (UI)', () => {
     expect((await periods(api, 'heaters', heater._id)).some((x) => !x.to)).toBe(false);
   });
 
-  test('delivery list ignores Esc and outside clicks and keeps an unsaved draft', async ({ tenant, openAs, uniq, cleanup }, info) => {
+  test('delivery list ignores Esc and outside clicks and keeps an unsaved draft', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET with a new active project that has one heater planned on it. Opens the delivery dialog on the Material list tab: Esc and a click outside must not close it. After a responsible person is picked the dialog shows "Draft saved at ..."; closing and reopening it asks to continue the unsaved material list, and Continue brings the picked person back, while no delivery has been saved.' } }, async ({ tenant, openAs, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Delivery UI'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));

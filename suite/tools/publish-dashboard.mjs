@@ -71,6 +71,8 @@ function collect(suite, file, prefix, out) {
       const err = results.map((r) => r.error?.message ?? r.errors?.[0]?.message).filter(Boolean).pop();
       const skip = (t.annotations ?? []).find((a) => a.type === 'skip' || a.type === 'fixme');
       const rec = stepsByKey[stepKey(t.projectName, f, spec.line, spec.column)] ?? {};
+      const notes = [...(t.annotations ?? []), ...results.flatMap((r) => r.annotations ?? [])];
+      const desc = notes.find((a) => a.type === 'description');
       out.push({
         project: PROJECT[t.projectName] ?? t.projectName,
         area: area(f),
@@ -83,6 +85,9 @@ function collect(suite, file, prefix, out) {
         steps: collapse(rec.steps ?? []),
         shots: rec.screenshots ?? [],
         error: t.status === 'unexpected' || t.status === 'flaky' ? firstLines(err, 14, 2500) : '',
+        description: redact(desc?.description ?? ''),
+        notes: [...new Set(notes.filter((a) => !['description', 'skip', 'fixme'].includes(a.type))
+          .map((a) => `${a.type}: ${redact(a.description ?? '')}`))],
         skip_reason: t.status === 'skipped' ? redact(skip?.description ?? '') : '',
       });
     }

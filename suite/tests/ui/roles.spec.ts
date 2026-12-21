@@ -80,7 +80,7 @@ test.describe('roles (UI)', () => {
   for (const role of ROLES) {
     // super_user has no company in its own tenant; in SET it acts as an administrator.
     const roleId = role === 'super_user' ? 2 : ACCOUNT_ROLE[role];
-    test(`${role} sees only its menus and is blocked elsewhere @smoke`, async ({ page, openAs }) => {
+    test(`${role} sees only its menus and is blocked elsewhere @smoke`, { annotation: { type: 'description', description: `Signs in as the ${role.replace(/_/g, ' ')} test account${role === 'super_user' ? ' on tenant SET' : ''}. Passes when the sidebar shows exactly the menus this role should have, and each protected page (inbox, marketplace, orders, sales regions, customers, silos, sales statistics, users, supplier silos, supplier users) either opens or shows the permission denied page, as the role allows. Skipped if the account cannot log in.` } }, async ({ page, openAs }) => {
       const s = sessionFor(role);
       test.skip(s.status !== 'ok', `${role} cannot log in (${s.detail ?? s.status})`);
       await checkRole(page, openAs, role, roleId);

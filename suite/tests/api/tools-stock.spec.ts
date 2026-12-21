@@ -14,7 +14,7 @@ for (const item of ITEMS) {
   test.describe(`${item.field} stock`, () => {
     test.describe.configure({ mode: 'serial' });
 
-    test(`delivering and returning ${item.name} moves its storage stock`, async ({ tenant, uniq, cleanup }) => {
+    test(`delivering and returning ${item.name} moves its storage stock`, { annotation: { type: 'description', description: `In SET, 2 units of the QA ${item.field === 'tools' ? 'tool' : 'spare part'} ${item.name} are delivered to a new active test project. The stock in its storage must drop by 2 and the project must show 2 on site${item.field === 'tools' ? ', with the tool marked as in use and the project listed in its history' : ''}. A return of 3 must be refused because only 2 are on site; returning the 2 must restore the stock and leave nothing on site${item.field === 'tools' ? ', and the tool must go back to active' : ''}.` } }, async ({ tenant, uniq, cleanup }) => {
       const api = await tenant('SET');
       const thing = (await api.must<any[]>('GET', item.list)).find((x) => x.description === item.name);
       test.skip(!thing, `${item.name} not in SET`);
@@ -58,7 +58,7 @@ for (const item of ITEMS) {
   });
 }
 
-test('a spare part delivery beyond stock never takes stock below zero', async ({ tenant, uniq, cleanup }) => {
+test('a spare part delivery beyond stock never takes stock below zero', { annotation: { type: 'description', description: 'In SET, a delivery of the QA spare part QA-SP-2 for 5 more than its storage holds is created on a new active test project and approved. The storage stock must never go below zero. If the app accepts and approves the delivery, that is recorded as a known gap.' } }, async ({ tenant, uniq, cleanup }) => {
   const api = await tenant('SET');
   const part = (await api.must<any[]>('GET', 'spareParts')).find((x) => x.description === 'QA-SP-2');
   test.skip(!part, 'QA-SP-2 not in SET');
