@@ -63,6 +63,22 @@ test.describe('offers (UI)', () => {
   }
 
   // SET has no default lines for Cooling, so the offer starts empty.
+  test('the offer address gets a Google route with distance and driving time', async ({ openAs }) => {
+    const page = await openAs('super_user', '/projects/offerRequest', { tenant: 'SET' });
+    await page.getByRole('combobox', { name: 'Application' }).click();
+    await page.getByRole('option', { name: 'Warm Air', exact: true }).click();
+    await page.getByRole('textbox', { name: 'Postcode' }).fill('5242');
+    await page.getByRole('textbox', { name: 'City' }).fill('Lupfig');
+    await page.getByRole('textbox', { name: 'Street' }).fill('QA Teststrasse');
+    await page.getByRole('textbox', { name: 'Nr.' }).fill('1');
+    await page.keyboard.press('Tab');
+    const warning = page.locator('.toast').filter({ hasText: 'Google route unsuccessful' });
+    // Distance and driving time are disabled inputs filled from the route.
+    const route = async () =>
+      (await warning.count()) ? 'Google route unsuccessful' : (await page.locator('input[disabled]').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))).filter(Boolean).join(' | ');
+    await expect.poll(route, { timeout: 20_000 }).toMatch(/km.*\|.*(min|hour)/);
+  });
+
   test('an offer without equipment cannot be created', async ({ tenant, openAs, uniq }) => {
     const api = await tenant('SET');
     const customer = await qaCustomer(api);

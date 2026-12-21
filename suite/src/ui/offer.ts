@@ -7,8 +7,15 @@ export const money = (s: string) => Number(s.replace(/[^\d.-]/g, ''));
 export class OfferWizard {
   constructor(readonly page: Page) {}
 
+  /** Google's route warning stacks over the wizard buttons; route lookup has its own test, so clicks pass through warnings here. */
+  async clickThroughWarnings() {
+    const pane = '.cdk-overlay-pane:has(.toast--warning)';
+    await this.page.addStyleTag({ content: `${pane}, ${pane} * { pointer-events: none !important; }` });
+  }
+
   async application(opts: { application: string; subName: string; customer: string; objects?: number }) {
     const p = this.page;
+    await this.clickThroughWarnings();
     await p.getByRole('combobox', { name: 'Application' }).click();
     await p.getByRole('option', { name: opts.application, exact: true }).click();
     // The combobox takes its picked value as its name.
@@ -17,8 +24,8 @@ export class OfferWizard {
     await p.getByRole('listbox', { name: 'Lead source' }).getByRole('option').first().click();
     await p.keyboard.press('Escape');
     await expect(p.getByRole('listbox', { name: 'Lead source' })).toBeHidden();
-    await p.getByRole('textbox', { name: 'Zip' }).fill('5242');
-    await p.getByRole('textbox', { name: 'Town' }).fill('Lupfig');
+    await p.getByRole('textbox', { name: 'Postcode' }).fill('5242');
+    await p.getByRole('textbox', { name: 'City' }).fill('Lupfig');
     await p.getByRole('textbox', { name: 'Name (max. 35 characters)' }).fill(opts.subName);
     await p.getByRole('textbox', { name: 'Street' }).fill('QA Teststrasse');
     await p.getByRole('textbox', { name: 'Nr.' }).fill('1');

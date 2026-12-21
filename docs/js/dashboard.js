@@ -9,6 +9,7 @@
 var DATA = null;
 var activeStatusFilter = null;
 var modalContext = null; // { top, sub } — tracks current modal drill-down
+var SHOTS_BASE = '';
 var SOURCES = [
   'dashboard.json',
   'https://raw.githubusercontent.com/devcoon-io/suter/results/dashboard.json',
@@ -40,7 +41,10 @@ async function fetchResults() {
   for (const src of SOURCES) {
     try {
       const res = await fetch(src + '?t=' + Date.now(), { cache: 'no-store' });
-      if (res.ok) return await res.json();
+      if (res.ok) {
+        SHOTS_BASE = src.replace(/dashboard\.json$/, '');
+        return await res.json();
+      }
     } catch {}
   }
   throw new Error('No results published yet');
@@ -50,8 +54,6 @@ function buildData(run) {
   const groups = {};
   const tests = (run.tests || []).map(r => {
     const sec = Math.round((r.duration_ms || 0) / 1000);
-    const steps = [];
-    if (r.error) steps.push({ step: r.error, status: r.status === 'flaky' ? 'pass' : 'fail' });
     return {
       test_name:        r.title,
       test_description: r.status === 'skipped'
@@ -64,7 +66,10 @@ function buildData(run) {
       duration:         formatDuration(sec),
       duration_sec:     sec,
       overall_status:   r.status,
-      steps:            steps,
+      error:            r.error || '',
+      file:             r.file || '',
+      steps:            r.steps || [],
+      shots:            (r.shots || []).map(s => SHOTS_BASE + s),
     };
   });
 
@@ -473,24 +478,7 @@ function openTestList(topName, subName) {
           ? '<div class="not-tested-path">' + ICONS.file + ' ' + test.source_path + '</div>'
           : '');
     } else {
-      var stepsHtml = '';
-      test.steps.forEach(function (step, si) {
-        stepsHtml +=
-          '<div class="step-row">' +
-            '<div class="step-num ' + step.status + '">' + (si + 1) + '</div>' +
-            '<div class="step-info">' +
-              '<div class="step-name" style="white-space:pre-wrap;font-family:ui-monospace,SF Mono,Menlo,monospace;font-size:12px">' + escapeHtml(step.step) + '</div>' +
-              (step.screenshot ? '<div class="step-has-screenshot">' + ICONS.camera + ' Screenshot captured</div>' : '') +
-            '</div>' +
-            (step.screenshot
-              ? '<button class="step-screenshot-btn" data-src="' + step.screenshot + '" data-cap="' + step.step.replace(/"/g, '&quot;') + '">' + ICONS.image + ' View</button>'
-              : '') +
-          '</div>';
-      });
-      detailHtml =
-        (test.video ? '<button class="test-video-btn" data-video="' + test.video + '">' + ICONS.play + ' Watch Video</button>' : '') +
-        (test.test_description ? '<div class="test-description">' + escapeHtml(test.test_description) + '</div>' : '') +
-        stepsHtml;
+      detailHtml = renderTestDetail(test);
     }
 
     var headerOnclick = test.overall_status === 'not_tested'
@@ -518,6 +506,12 @@ function openTestList(topName, subName) {
     body.appendChild(row);
   });
 
+  body.querySelectorAll('.shot-thumb').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      openScreenshot(this.getAttribute('data-src'), this.getAttribute('data-cap'));
+    });
+  });
   body.querySelectorAll('.step-screenshot-btn').forEach(function (btn) {
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -533,6 +527,44 @@ function openTestList(topName, subName) {
 
   document.getElementById('modal-overlay').classList.add('active');
   document.body.style.overflow = 'hidden';
+}
+
+function renderTestDetail(test) {
+  var checks = test.steps.filter(function (s) { return s.kind === 'check'; }).length;
+  var html = '';
+  if (test.test_description) html += '<div class="test-description">' + escapeHtml(test.test_description) + '</div>';
+  html += '<div class="detail-meta">' +
+    (test.file ? '<span class="detail-file">' + ICONS.file + ' ' + escapeHtml(test.file) + '</span>' : '') +
+    (test.steps.length ? '<span>' + (test.steps.length - checks) + ' actions · ' + checks + ' checks</span>' : '') +
+  '</div>';
+  if (test.error) {
+    html += '<div class="detail-label">' + (test.overall_status === 'flaky' ? 'First attempt failed with' : 'Failed with') + '</div>' +
+      '<pre class="detail-error">' + escapeHtml(test.error) + '</pre>';
+  }
+  if (test.shots.length) {
+    html += '<div class="detail-label">Screenshots</div><div class="shot-list">' +
+      test.shots.map(function (src, i) {
+        var cap = test.test_name + (test.shots.length > 1 ? ' (' + (i + 1) + ')' : '');
+        return '<button class="shot-thumb" data-src="' + escapeHtml(src) + '" data-cap="' + escapeHtml(cap) + '">' +
+          '<img src="' + escapeHtml(src) + '" alt="Screenshot" loading="lazy"></button>';
+      }).join('') + '</div>';
+  }
+  if (test.steps.length) {
+    html += '<div class="detail-label">What it did</div><ol class="step-list">' +
+      test.steps.map(function (s) {
+        return '<li class="step-item ' + s.kind + (s.failed ? ' failed' : '') + '">' +
+          '<span class="step-kind">' + (s.kind === 'check' ? 'CHECK' : s.kind === 'step' ? 'STEP' : 'ACTION') + '</span>' +
+          '<div class="step-body">' +
+            '<div class="step-title">' + escapeHtml(s.title) + (s.count > 1 ? ' <span class="step-count">×' + s.count + '</span>' : '') + '</div>' +
+            (s.code ? '<code class="step-code">' + escapeHtml(s.code) + '</code>' : '') +
+          '</div>' +
+          '<span class="step-ms">' + (s.ms >= 1000 ? (s.ms / 1000).toFixed(1) + ' s' : s.ms + ' ms') + '</span>' +
+        '</li>';
+      }).join('') + '</ol>';
+  } else if (test.overall_status !== 'skipped') {
+    html += '<div class="detail-label">No step details in this run.</div>';
+  }
+  return html;
 }
 
 function closeModal() {

@@ -27,8 +27,15 @@ test.describe('rental stop (UI)', () => {
     await add.click();
 
     const dlg = pp.dialog('Add New Rental Stop');
-    await dlg.getByLabel('From').fill(dmy(daysAgo(6)));
-    await dlg.getByLabel('To').fill(dmy(daysAgo(4)));
+    const from = dlg.getByRole('textbox', { name: 'From', exact: true });
+    const to = dlg.getByRole('textbox', { name: 'To', exact: true });
+    // The dialog's auto-focus can land mid-typing and send the text to the wrong date, so refill until both hold.
+    await expect(async () => {
+      await from.fill(dmy(daysAgo(6)));
+      await to.fill(dmy(daysAgo(4)));
+      await expect(from).toHaveValue(dmy(daysAgo(6)), { timeout: 1_000 });
+      await expect(to).toHaveValue(dmy(daysAgo(4)), { timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
     const billable = dlg.getByRole('checkbox', { name: 'Billable' });
     await expect(dlg.locator('.estimate')).toHaveText(/Estimate for 3 days\s*0\.00/);
     await expect(billable).toBeEnabled();

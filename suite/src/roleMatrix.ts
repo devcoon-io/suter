@@ -177,4 +177,8 @@ export const PROBES: Probe[] = [
     safeWhenAllowed: true,
     known: 'no role check: tenant-wide billing figures',
   },
+  // Found 16 Dec 2026: the customer and supplier accounts read whole tenant lists.
+  { name: 'list all customers', method: 'GET', path: 'customers?size=1', deny: OUTSIDERS, safeWhenAllowed: true, known: 'no role check: customer and supplier accounts get every customer of the tenant' },
+  { name: 'list all projects', method: 'GET', path: 'projects?size=1', deny: OUTSIDERS, safeWhenAllowed: true, known: 'no role check: customer and supplier accounts get every project of the tenant' },
+  { name: 'list all heaters', method: 'GET', path: 'heaters?size=1', deny: OUTSIDERS, safeWhenAllowed: true, known: 'no role check: customer and supplier accounts get every heater of the tenant' },
 ];
