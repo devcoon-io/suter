@@ -8,7 +8,7 @@ import { chf, downloadPdf } from '../../src/ui/pdf';
 // Never clicked: print, ownCloud upload, DocuSign, order confirmation.
 test.describe('offer PDF', () => {
   for (const hideRental of [false, true]) {
-    test(`PDF shows the offer's lines and totals${hideRental ? ', without the hidden rental subtotal' : ''}`, async ({ tenant, openAs, uniq, cleanup }) => {
+    test(`PDF shows the offer's lines and totals${hideRental ? ', without the hidden rental subtotal' : ''}`, { annotation: { type: 'description', description: `Signs in as super user on tenant SET and creates a Warm Air offer for a QA test customer with 2 x "Mobile Warmluft-Heizung S 50" (2'460.00)${hideRental ? ', with the Rental equipment subtotal unticked' : ''}, then downloads the offer PDF from the project. Passes when the file is named SET_OF_...pdf and shows the offer number, the project name, every rental line with its days, daily price and amount, ${hideRental ? 'no rental equipment subtotal' : 'the rental equipment subtotal'}, and the same net and gross totals as the offer form.` } }, async ({ tenant, openAs, uniq, cleanup }) => {
       const api = await tenant('SET');
       const customer = await qaCustomer(api);
       const page = await openAs('super_user', '/projects/offerRequest', { tenant: 'SET' });

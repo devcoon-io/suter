@@ -23,7 +23,7 @@ const pages: [string, (p: Page) => Locator][] = [
 
 test.describe('pages load (UI)', () => {
   for (const [path, marker] of pages) {
-    test(`${path.split('?')[0]} loads @smoke`, async ({ page, openAs }) => {
+    test(`${path.split('?')[0]} loads @smoke`, { annotation: { type: 'description', description: `Signs in as super user on tenant SET and opens ${path.split('?')[0]}. Passes when the page shows its main content (a known column, button or map) and no data request fails and no script error happens while it loads.` } }, async ({ page, openAs }) => {
       const failures: string[] = [];
       page.on('response', (r) => { if (r.url().includes('/api/') && r.status() >= 400) failures.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`); });
       page.on('pageerror', (e) => failures.push(`page error: ${e.message}`));

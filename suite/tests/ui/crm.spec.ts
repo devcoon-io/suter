@@ -10,7 +10,7 @@ function recordWrites(page: Page) {
 
 // Comments and opportunities are plain records: no mail, Abacus or ownCloud.
 test.describe('CRM (UI)', () => {
-  test('customer search finds the customer and opens its page @smoke', async ({ tenant, openAs }) => {
+  test('customer search finds the customer and opens its page @smoke', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET and opens Customers. Searches for a QA test customer by name and clicks the result. Passes when the customer\'s page opens with the customer name as its heading.' } }, async ({ tenant, openAs }) => {
     const api = await tenant('SET');
     const customer = await qaCustomer(api);
     const page = await openAs('super_user', '/customers', { tenant: 'SET' });
@@ -23,7 +23,7 @@ test.describe('CRM (UI)', () => {
   });
 
   // Also sets the customer's follow-up date; the test keeps the one the form proposes.
-  test('comment is added to a customer and found by its subject', async ({ tenant, openAs, uniq, cleanup }) => {
+  test('comment is added to a customer and found by its subject', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET and opens the Comments tab of a QA test customer. Adds a Phone comment with a unique subject and the text "QA call notes" (the follow-up date is filled in by the form). Passes when the comment is saved for that customer as type Phone and nothing else is saved, and searching by the subject shows the comment and its text.' } }, async ({ tenant, openAs, uniq, cleanup }) => {
     const api = await tenant('SET');
     const customer = await qaCustomer(api);
     const subject = uniq('Comment');
@@ -47,7 +47,7 @@ test.describe('CRM (UI)', () => {
     expect(writes).toEqual(['POST /api/comment']);
   });
 
-  test('opportunity is created, listed and opened @smoke', async ({ tenant, openAs, uniq, cleanup }) => {
+  test('opportunity is created, listed and opened @smoke', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET and fills the new opportunity form: application Warm Air, a lead source, the test address QA Teststrasse 1, 5242 Lupfig, a unique name, a QA test customer as contact and status 25%. Passes when the opportunity is saved, the list finds it by name, and its page shows the name and the status "25% Rather not (Lead)".' } }, async ({ tenant, openAs, uniq, cleanup }) => {
     const api = await tenant('SET');
     const customer = await qaCustomer(api);
     const name = uniq('Opportunity');

@@ -15,7 +15,7 @@ const edits: Record<string, { row: string; qty: number; amount: string; minBefor
 // Discounts stay under 30 %, above that the server mails the high-discount list.
 test.describe('offers (UI)', () => {
   for (const application of ['Warm Air', 'Hot Water', 'Dehumidification', 'Sales']) {
-    test(`new ${application} offer is priced and saved as an offered project @smoke`, async ({ tenant, openAs, uniq, cleanup }) => {
+    test(`new ${application} offer is priced and saved as an offered project @smoke`, { annotation: { type: 'description', description: `Signs in as super user on tenant SET and fills the new offer form for ${application} with a QA test customer.${edits[application] ? ` Changes the quantity of "${edits[application].row}" to ${edits[application].qty}: the line must show ${edits[application].amount} and the net total must change by the same difference.` : ''} Passes when the net total is above 0, VAT and the total incl. VAT add up, and Create saves the project as Offered with an offer number and nothing else.` } }, async ({ tenant, openAs, uniq, cleanup }) => {
       const api = await tenant('SET');
       const customer = await qaCustomer(api);
       const subName = uniq(`Offer ${application}`);
@@ -63,7 +63,7 @@ test.describe('offers (UI)', () => {
   }
 
   // SET has no default lines for Cooling, so the offer starts empty.
-  test('the offer address gets a Google route with distance and driving time', async ({ openAs }) => {
+  test('the offer address gets a Google route with distance and driving time', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET, opens the new offer form, picks Warm Air and enters the test address QA Teststrasse 1, 5242 Lupfig. Passes when the distance (km) and driving time fields fill in from the Google route within 20 seconds; it fails if the "Google route unsuccessful" warning appears.' } }, async ({ openAs }) => {
     const page = await openAs('super_user', '/projects/offerRequest', { tenant: 'SET' });
     await page.getByRole('combobox', { name: 'Application' }).click();
     await page.getByRole('option', { name: 'Warm Air', exact: true }).click();
@@ -79,7 +79,7 @@ test.describe('offers (UI)', () => {
     await expect.poll(route, { timeout: 20_000 }).toMatch(/km.*\|.*(min|hour)/);
   });
 
-  test('an offer without equipment cannot be created', async ({ tenant, openAs, uniq }) => {
+  test('an offer without equipment cannot be created', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET and fills the new offer form for Cooling, which has no default lines, so the net total is 0. Passes when Create shows the message that the offer does not contain any equipment and nothing is saved.' } }, async ({ tenant, openAs, uniq }) => {
     const api = await tenant('SET');
     const customer = await qaCustomer(api);
     const page = await openAs('super_user', '/projects/offerRequest', { tenant: 'SET' });
@@ -94,7 +94,7 @@ test.describe('offers (UI)', () => {
     expect(writes).toEqual([]);
   });
 
-  test('an unticked object is left out of the totals and stays unticked after saving', async ({ tenant, openAs, uniq, cleanup }) => {
+  test('an unticked object is left out of the totals and stays unticked after saving', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET and fills a Warm Air offer with two objects, A and B. Unticking object B halves the net total, object A cannot be unticked, and VAT and the total incl. VAT still add up. Passes when the saved offer has object A shown and object B hidden.' } }, async ({ tenant, openAs, uniq, cleanup }) => {
     const api = await tenant('SET');
     const customer = await qaCustomer(api);
     const page = await openAs('super_user', '/projects/offerRequest', { tenant: 'SET' });
@@ -122,7 +122,7 @@ test.describe('offers (UI)', () => {
     expect(saved.objects.map((o: any) => !!o.hidden)).toEqual([false, true]);
   });
 
-  test('an unticked equipment subtotal is saved as hidden while the totals stay the same', async ({ tenant, openAs, uniq, cleanup }) => {
+  test('an unticked equipment subtotal is saved as hidden while the totals stay the same', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET and fills a Warm Air offer, then unticks the Rental equipment subtotal: the net total must stay the same. Passes when the saved offer has the rental equipment subtotal hidden and the work subtotal still shown.' } }, async ({ tenant, openAs, uniq, cleanup }) => {
     const api = await tenant('SET');
     const customer = await qaCustomer(api);
     const page = await openAs('super_user', '/projects/offerRequest', { tenant: 'SET' });

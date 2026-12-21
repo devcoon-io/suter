@@ -4,30 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Suter Test Dashboard</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+  <link rel="icon" href="img/suter-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=4">
+  <link rel="stylesheet" href="css/styles.css?v=5">
 </head>
 <body>
 
   <header class="header">
-    <h1><span class="logo">SUTER</span> Test Dashboard</h1>
+    <div class="brand">
+      <img class="brand-mark" src="img/suter-mark.svg" alt="Suter">
+      <div class="brand-text">
+        <h1>Test Dashboard</h1>
+        <div class="brand-sub" id="run-sub">Staging · st.sutertechnologies.com</div>
+      </div>
+    </div>
     <div class="header-right">
-      <div class="clock-group">
-        <div class="clock">
-          <div class="clock-label"><span style="font-size:11px">🇨🇭</span> Switzerland</div>
-          <div class="clock-time" id="clock-sf">--:--:--</div>
-        </div>
-        <div class="clock">
-          <div class="clock-label"><span style="font-size:11px">🇺🇦</span> Ukraine</div>
-          <div class="clock-time" id="clock-kyiv">--:--:--</div>
-        </div>
-        <div class="last-run">
-          <div class="last-run-label">Last Test</div>
-          <div class="last-run-time" id="last-run">--</div>
-        </div>
+      <div class="clock">
+        <div class="clock-label">Switzerland</div>
+        <div class="clock-time" id="clock-sf">--:--:--</div>
+      </div>
+      <div class="clock">
+        <div class="clock-label">Ukraine</div>
+        <div class="clock-time" id="clock-kyiv">--:--:--</div>
+      </div>
+      <div class="clock last-run">
+        <div class="clock-label">Last run</div>
+        <div class="clock-time" id="last-run">--</div>
       </div>
     </div>
   </header>
@@ -36,49 +40,41 @@
     <section class="stats" id="stats"></section>
 
     <div class="toolbar">
-      <input type="text" class="search" id="search" placeholder="Search by test name...">
+      <label class="search-box">
+        <span class="search-ico"></span>
+        <input type="text" class="search" id="search" placeholder="Search tests by name or description">
+      </label>
     </div>
 
     <section class="groups-grid" id="groups-grid"></section>
   </main>
 
-  <!-- Group Detail Modal -->
+  <!-- Group / test list modal -->
   <div class="modal-overlay" id="modal-overlay">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-header">
-        <h2 id="modal-title"></h2>
+        <div class="modal-title-row">
+          <span id="modal-back-slot"></span>
+          <h2 id="modal-title"></h2>
+          <button class="icon-btn modal-close" onclick="closeModal()" title="Close"></button>
+        </div>
         <div class="modal-header-meta" id="modal-meta"></div>
-        <button class="modal-close" onclick="closeModal()">✕</button>
       </div>
       <div class="modal-body" id="modal-body"></div>
     </div>
   </div>
 
-  <!-- Screenshot Overlay -->
+  <!-- Screenshot viewer -->
   <div class="screenshot-overlay" id="screenshot-overlay">
-    <button class="overlay-close" onclick="closeScreenshot()">✕</button>
-    <img id="screenshot-img" src="" alt="Test screenshot">
-    <div class="caption" id="screenshot-caption"></div>
+    <button class="icon-btn overlay-close" onclick="closeScreenshot()" title="Close"></button>
+    <figure class="shot-figure">
+      <img id="screenshot-img" src="" alt="Test screenshot">
+      <figcaption class="caption" id="screenshot-caption"></figcaption>
+    </figure>
   </div>
 
-  <!-- Video Overlay -->
-  <div class="video-overlay" id="video-overlay">
-    <button class="overlay-close" onclick="closeVideo()">✕</button>
-    <div class="video-container">
-      <video id="video-player" controls></video>
-      <div class="video-controls">
-        <span class="speed-label">Speed</span>
-        <button onclick="setSpeed(0.5, this)">0.5×</button>
-        <button class="active" onclick="setSpeed(1, this)">1×</button>
-        <button onclick="setSpeed(1.5, this)">1.5×</button>
-        <button onclick="setSpeed(2, this)">2×</button>
-        <button onclick="setSpeed(3, this)">3×</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="js/icons.js?v=4"></script>
-  <script src="js/dashboard.js?v=4"></script>
+  <script src="js/icons.js?v=5"></script>
+  <script src="js/dashboard.js?v=5"></script>
 
 </body>
 </html>

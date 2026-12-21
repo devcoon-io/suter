@@ -6,7 +6,7 @@ const SILO = 'QA2473 Interner Tank';
 test.describe('silo filling level', () => {
   test.describe.configure({ mode: 'serial' });
 
-  test('lowering the level estimates the run time, refilling clears it', async ({ tenant, cleanup }) => {
+  test('lowering the level estimates the run time, refilling clears it', { annotation: { type: 'description', description: 'Uses the QA internal tank in SET (it has no supplier, so no reminder mail goes out). Setting the level to 80 % gives no run time estimate; lowering it to 60 % a moment later must estimate the remaining run time at about 3 times the time that passed; refilling to 90 % must clear the estimate and the level must read back as 90 %. The original level is restored afterwards.' } }, async ({ tenant, cleanup }) => {
     const api = await tenant('SET');
     const silo = (await api.must<any[]>('GET', 'silos')).find((s) => s.serial === SILO);
     test.skip(!silo, `${SILO} not in SET`);

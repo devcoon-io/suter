@@ -4,7 +4,7 @@ import { deliver, freeHeaters, periods, undoDelivery } from '../../src/data/devi
 
 // Checks the data factories themselves, so every later test can trust them.
 test.describe('data factories', () => {
-  test('project walks offered -> active and is deleted afterwards @smoke', async ({ tenant, uniq, cleanup }) => {
+  test('project walks offered -> active and is deleted afterwards @smoke', { annotation: { type: 'description', description: 'Checks the test data setup itself. A new test project in SET must start as offered with exactly one offer, and after stepping it forward it must be active when read back.' } }, async ({ tenant, uniq, cleanup }) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Factory') });
     cleanup('delete project', () => deleteProject(api, p));
@@ -16,7 +16,7 @@ test.describe('data factories', () => {
     expect((await getProject(api, p._id)).state).toBe('active');
   });
 
-  test('heater delivery opens a period and blocks setting the project back @smoke', async ({ tenant, uniq, cleanup }, info) => {
+  test('heater delivery opens a period and blocks setting the project back @smoke', { annotation: { type: 'description', description: 'Checks the test data setup itself. A free heater is delivered to a new active test project in SET: the delivery must be approved and the heater must have exactly one open rental period, on this project. Setting the project back to prepared must be refused while the heater is on site, and after the delivery is undone the open period must be gone.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('Factory'), state: 'active' });
     cleanup('delete project', () => deleteProject(api, p));

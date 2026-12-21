@@ -4,7 +4,7 @@ import { daysAgo, equipmentBilling, rentedHeater } from '../../src/data/billing'
 
 // Equipment rental: qty x days x daily price, the delivery day counts as a full day.
 test.describe('equipment billing', () => {
-  test('heater on site for 11 days bills 11 x daily price @smoke', async ({ tenant, uniq, cleanup }, info) => {
+  test('heater on site for 11 days bills 11 x daily price @smoke', { annotation: { type: 'description', description: 'A heater is delivered to a new test project in SET 10 days ago, at a daily price of 151 CHF (the delivery day counts as a full day). The equipment billing must show 1 heater x 11 days and a total of 1661 CHF (11 x 151 CHF), with nothing billed yet and the full 1661 CHF due.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const { project: p, note } = await rentedHeater(api, uniq('Billing'), cleanup, info.parallelIndex);
     cleanup('undo delivery', () => api.delete(`materialList/${note._id}/log`));
@@ -17,7 +17,7 @@ test.describe('equipment billing', () => {
     expect(b.accumulated).toBe(b.total - b.totalBilling);
   });
 
-  test('billing stops on the return date and counts up to a past date', async ({ tenant, uniq, cleanup }, info) => {
+  test('billing stops on the return date and counts up to a past date', { annotation: { type: 'description', description: 'A heater is delivered to a new test project in SET 10 days ago at 151 CHF a day and returned 4 days ago. The rental total must be 1057 CHF (7 days x 151 CHF, delivery and return day both counted), and looking back to 6 days ago it must be 755 CHF (5 days x 151 CHF).' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const { project: p, heater, note } = await rentedHeater(api, uniq('Billing'), cleanup, info.parallelIndex);
     let returned = false;
@@ -29,7 +29,7 @@ test.describe('equipment billing', () => {
     expect((await equipmentBilling(api, p, daysAgo(6))).total).toBe(5 * 151);
   });
 
-  test('line discount comes off the rental', async ({ tenant, uniq, cleanup }, info) => {
+  test('line discount comes off the rental', { annotation: { type: 'description', description: 'A heater is delivered to a new test project in SET 10 days ago at 151 CHF a day, with a 10% discount on the offer line. The rental total must be 1494.90 CHF (11 days x 151 CHF minus 10%).' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const { project: p, note } = await rentedHeater(api, uniq('Billing'), cleanup, info.parallelIndex, { discount: 10 });
     cleanup('undo delivery', () => api.delete(`materialList/${note._id}/log`));

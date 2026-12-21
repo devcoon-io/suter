@@ -19,7 +19,7 @@ const clearBoardFilters = (page: Page) =>
   page.evaluate(() => Object.keys(localStorage).filter((k) => /^(kanban|construction)/.test(k)).forEach((k) => localStorage.removeItem(k)));
 
 test.describe('planning boards (UI)', () => {
-  test('construction board shows the project in the column of its phase and opens it', async ({ tenant, openAs, cleanup }, info) => {
+  test('construction board shows the project in the column of its phase and opens it', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET. A reused test construction project ("QA Suite Construction" plus a number) is set to phase Production. Opens the Construction Board with no filters and searches it by name. Passes when its card is only in the Production column (not in Offer) and clicking it opens the project. The project goes back to Offered afterwards.' } }, async ({ tenant, openAs, cleanup }, info) => {
     const api = await tenant('SET');
     const cp = await suiteConstructionProject(api, 10 + info.parallelIndex);
     await api.must('PUT', `constructionProject/${cp._id}/phase`, { phase: 'production' });
@@ -39,7 +39,7 @@ test.describe('planning boards (UI)', () => {
     await expect(page.getByText(cp.name).first()).toBeVisible();
   });
 
-  test('kanban search finds a new project in Offered, and the Application filter survives a reload @smoke', async ({ tenant, openAs, uniq, cleanup }) => {
+  test('kanban search finds a new project in Offered, and the Application filter survives a reload @smoke', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET with a new offered project. Opens the projects board with no filters and searches it by name: the card is in Offered, not in Active. Filtering Application to Hot Water hides the card, and after a reload the filter is still set ("Application, 1 selected"); switching the filter to Warm Air shows the card again.' } }, async ({ tenant, openAs, uniq, cleanup }) => {
     const api = await tenant('SET');
     const name = uniq('Kanban');
     const p = await createProject(api, { subName: name });
@@ -82,7 +82,7 @@ test.describe('planning boards (UI)', () => {
     await clearBoardFilters(page);
   });
 
-  test('the Activities tab lists each state change with who made it', async ({ tenant, openAs, uniq, cleanup }) => {
+  test('the Activities tab lists each state change with who made it', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET with a new project that was moved from Offered to Ordered and back to Offered. Opens the project\'s Activities tab. Passes when it lists one "State changed from Offered To Ordered" and one "State changed from Ordered To Offered" entry, and the second shows the name of the user who made it.' } }, async ({ tenant, openAs, uniq, cleanup }) => {
     const api = await tenant('SET');
     let p = await createProject(api, { subName: uniq('Activity') });
     cleanup('delete project', () => deleteProject(api, p));
@@ -99,7 +99,7 @@ test.describe('planning boards (UI)', () => {
     if (me) await expect(back.getByRole('heading')).toContainText(me);
   });
 
-  test('a comment added on the project page is listed and found by the comment search', async ({ tenant, openAs, uniq, cleanup }) => {
+  test('a comment added on the project page is listed and found by the comment search', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET with a new project and opens its Comments tab. Adds a Site comment with a unique subject and the text "QA site notes". Passes when exactly that one comment is saved on the project and listed on the page, a search that does not match hides it, and searching the subject shows it again.' } }, async ({ tenant, openAs, uniq, cleanup }) => {
     const api = await tenant('SET');
     const p = await createProject(api, { subName: uniq('UiComment') });
     cleanup('delete project', () => deleteProject(api, p));

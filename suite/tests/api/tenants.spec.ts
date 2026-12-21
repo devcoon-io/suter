@@ -3,7 +3,7 @@ import { createProject, deleteProject } from '../../src/data/projects';
 
 // super_user can switch tenants, so these check what one tenant's session shows of another tenant's data.
 test.describe('tenant isolation', () => {
-  test('a project shows only in its own tenant @smoke', async ({ tenant, uniq, cleanup }) => {
+  test('a project shows only in its own tenant @smoke', { annotation: { type: 'description', description: 'A new offered test project is created in SET. Searching for it by name must find it in SET and find nothing in SUR, and opening it directly from SUR must be refused. If SUR can still open it, that is recorded as a known bug.' } }, async ({ tenant, uniq, cleanup }) => {
     const set = await tenant('SET');
     const sur = await tenant('SUR');
     const subName = uniq('Tenant');

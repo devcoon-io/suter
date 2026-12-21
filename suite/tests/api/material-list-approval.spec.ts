@@ -14,7 +14,7 @@ const queue = async (api: Api, name: string) =>
 const ids = (refs: any) => refs?._id ?? refs;
 
 test.describe('material list approval', () => {
-  test('a note is confirmed, reopened, edited and approved, and every step is logged', async ({ tenant, uniq, cleanup }, info) => {
+  test('a note is confirmed, reopened, edited and approved, and every step is logged', { annotation: { type: 'description', description: 'A delivery note for a free heater is created on a new active test project in SET and appears as open in the material list approval queue. It is confirmed, reopened, its date moved to yesterday, confirmed again and approved; each step must be saved, and once approved it must leave the queue and the heater must be on the project. The project activity history must list created, confirmed, reopened, updated, confirmed, approved in that order, each by the logged-in user and naming the heater serial number.' } }, async ({ tenant, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const name = uniq('Material List');
     const p = await createProject(api, { subName: name, state: 'active' });

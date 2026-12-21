@@ -32,7 +32,7 @@ async function runProbes(api: Api, roleId: number) {
 }
 
 test.describe('roles', () => {
-  test('menu permissions match the agreed table @smoke', async ({ as }) => {
+  test('menu permissions match the agreed table @smoke', { annotation: { type: 'description', description: 'Reads the menu permissions saved for every role on staging and compares them with the agreed role table. It passes only if no role has lost a menu, gained a menu, or has a menu that is not in the table.' } }, async ({ as }) => {
     const cfg = await (await as('super_user')).must<any>('GET', 'config');
     const diff: string[] = [];
     for (const [roleId, menus] of Object.entries<Record<string, boolean>>(cfg.menuPermissions)) {
@@ -48,7 +48,7 @@ test.describe('roles', () => {
   });
 
   for (const role of ROLES) {
-    test(`${role} has role ${ACCOUNT_ROLE[role]} and its menus in the token`, async ({ as }) => {
+    test(`${role} has role ${ACCOUNT_ROLE[role]} and its menus in the token`, { annotation: { type: 'description', description: `The ${role} login signs in and must have role number ${ACCOUNT_ROLE[role]}, and the menus it is given at login must be exactly the ones the agreed role table lists for that role. Skipped if the ${role} login does not work on staging.` } }, async ({ as }) => {
       needLogin(role);
       const api = await as(role);
       expect(api.claims.roleId).toBe(ACCOUNT_ROLE[role]);
@@ -56,14 +56,14 @@ test.describe('roles', () => {
       expect(trueKeys(api.claims.menuPermissions)).toEqual(want);
     });
 
-    test(`${role} gets 403 on routes its role may not use`, async ({ as }) => {
+    test(`${role} gets 403 on routes its role may not use`, { annotation: { type: 'description', description: `Signed in as ${role}, the test tries a list of protected actions (for example creating a heater, silo or user, deleting a manufacturer, undoing a delivery note, changing two-factor settings), aimed at records that do not exist so nothing changes. Every action the ${role} role is not allowed must be refused as forbidden (403) and allowed ones must not be; open known bugs are noted instead of failing the test.` } }, async ({ as }) => {
       needLogin(role);
       const api = await as(role);
       await runProbes(api, api.claims.roleId);
     });
   }
 
-  test('super_user switched into SET acts as admin (role 2)', async ({ tenant }) => {
+  test('super_user switched into SET acts as admin (role 2)', { annotation: { type: 'description', description: 'The super user switched into the SET tenant must act as an administrator (role 2), and the same list of protected actions must be allowed or refused exactly as for an administrator.' } }, async ({ tenant }) => {
     const api = await tenant('SET');
     expect(api.claims.roleId).toBe(2);
     await runProbes(api, 2);

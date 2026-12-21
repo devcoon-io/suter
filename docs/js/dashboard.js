@@ -21,14 +21,15 @@ async function init() {
   startClocks();
   setupEventListeners();
 
-  document.getElementById('groups-grid').innerHTML =
-    '<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-secondary)">' +
-      '<div style="font-size:32px;margin-bottom:12px;opacity:.4">⏳</div>' +
-      '<div style="font-size:15px;font-weight:600">Loading test results...</div>' +
-    '</div>';
+  document.querySelector('.search-ico').innerHTML = ICONS.search;
+  document.querySelector('.modal-close').innerHTML = ICONS.close;
+  document.querySelector('.overlay-close').innerHTML = ICONS.close;
+  document.getElementById('groups-grid').innerHTML = emptyState(ICONS.clock, 'Loading test results...', '');
 
   try {
     DATA = buildData(await fetchResults());
+    document.getElementById('run-sub').textContent = 'Staging · ' + DATA.total_tests + ' tests' +
+      (DATA.workers ? ' · ' + DATA.workers + ' in parallel' : '') + (DATA.latest_time_iso ? ' · ' + formatTime(DATA.latest_time_iso) : '');
     renderStats();
     renderGroups();
   } catch (err) {
@@ -56,9 +57,10 @@ function buildData(run) {
     const sec = Math.round((r.duration_ms || 0) / 1000);
     return {
       test_name:        r.title,
-      test_description: r.status === 'skipped'
-        ? 'Skipped' + (r.skip_reason ? ': ' + r.skip_reason : '')
-        : r.status === 'flaky' ? 'Failed first, passed on retry.' : '',
+      test_description: r.description || '',
+      skip_reason:      r.skip_reason || '',
+      notes:            r.notes || [],
+      smoke:            !!r.smoke,
       test_case_id:     '',
       top:              r.project,
       sub:              r.area,
@@ -128,12 +130,7 @@ function buildData(run) {
 }
 
 function showLoadError(err) {
-  document.getElementById('groups-grid').innerHTML =
-    '<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-secondary)">' +
-      '<div style="font-size:48px;margin-bottom:16px;opacity:.4">⚠️</div>' +
-      '<div style="font-size:16px;font-weight:600;margin-bottom:6px">Could not load test data</div>' +
-      '<div style="font-size:13px;opacity:.7">' + escapeHtml(err.message) + '</div>' +
-    '</div>';
+  document.getElementById('groups-grid').innerHTML = emptyState(ICONS.flaky, 'Could not load test data', escapeHtml(err.message));
 }
 
 
@@ -159,11 +156,8 @@ function setupEventListeners() {
   document.getElementById('screenshot-overlay').addEventListener('click', function (e) {
     if (e.target === this) closeScreenshot();
   });
-  document.getElementById('video-overlay').addEventListener('click', function (e) {
-    if (e.target === this) closeVideo();
-  });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { closeVideo(); closeScreenshot(); closeModal(); }
+    if (e.key === 'Escape') { if (document.getElementById('screenshot-overlay').classList.contains('active')) closeScreenshot(); else closeModal(); }
   });
 }
 
@@ -175,7 +169,7 @@ function testMatchesActiveFilters(t) {
   var matchesStatus = !activeStatusFilter || t.overall_status === activeStatusFilter;
   var matchesSearch = !searchText
     || t.test_name.toLowerCase().indexOf(searchText) !== -1
-    || (t.test_case_id || '').toLowerCase().indexOf(searchText) !== -1;
+    || t.test_description.toLowerCase().indexOf(searchText) !== -1;
   return matchesStatus && matchesSearch;
 }
 
@@ -199,7 +193,11 @@ function getFilteredSubgroupTests(groupName, subName) {
     .sort(compareTestIds);
 }
 
+var STATUS_ORDER = { fail: 0, flaky: 1, skipped: 2, pass: 3 };
+
 function compareTestIds(a, b) {
+  var rank = (STATUS_ORDER[a.overall_status] ?? 4) - (STATUS_ORDER[b.overall_status] ?? 4);
+  if (rank) return rank;
   var partsA = (a.test_case_id || '').split('.').map(Number);
   var partsB = (b.test_case_id || '').split('.').map(Number);
   for (var i = 0; i < Math.max(partsA.length, partsB.length); i++) {
@@ -219,292 +217,173 @@ function setStatusFilter(status) {
 
 /* ── Stats ── */
 
+var STATUS = {
+  pass:    { label: 'PASS',    cls: 'pass' },
+  fail:    { label: 'FAIL',    cls: 'fail' },
+  flaky:   { label: 'FLAKY',   cls: 'flaky' },
+  skipped: { label: 'SKIPPED', cls: 'skipped' },
+};
+var GROUP_ICONS = { Health: 'health', API: 'api', UI: 'ui' };
+
+function emptyState(iconHtml, title, sub) {
+  return '<div class="empty">' + iconHtml + '<div class="empty-title">' + title + '</div>' +
+    (sub ? '<div>' + sub + '</div>' : '') + '</div>';
+}
+
+function statCard(filter, iconHtml, label, value, valueCls, sub, pct, barCls) {
+  var cls = 'stat-card' + (filter === undefined ? ' static' : activeStatusFilter === filter ? ' active' : '');
+  var click = filter === undefined ? '' : ' onclick="setStatusFilter(' + (filter ? "'" + filter + "'" : 'null') + ')"';
+  return '<div class="' + cls + '"' + click + '>' +
+    '<div class="stat-label"><span class="' + valueCls + '">' + iconHtml + '</span>' + label + '</div>' +
+    '<div class="stat-value ' + (barCls ? valueCls : 'small') + '">' + value + '</div>' +
+    '<div class="stat-sub">' + sub + '</div>' +
+    (barCls ? '<div class="stat-bar"><div class="stat-bar-fill ' + barCls + '" style="width:' + pct + '%"></div></div>' : '') +
+  '</div>';
+}
+
 function renderStats() {
   var d = DATA;
-  var pct  = d.total_tests > 0 ? Math.round(d.passed     / d.total_tests * 100) : 0;
-  var fpct = d.total_tests > 0 ? Math.round(d.failed     / d.total_tests * 100) : 0;
-  var npct = d.total_tests > 0 ? Math.round(d.flaky / d.total_tests * 100) : 0;
-  var spct = d.total_tests > 0 ? Math.round((d.skipped || 0) / d.total_tests * 100) : 0;
-  var a = activeStatusFilter;
-  function ac(s) { return a === s ? ' active' : ''; }
-
+  function pct(n) { return d.total_tests ? Math.round(n / d.total_tests * 100) : 0; }
   document.getElementById('stats').innerHTML =
-    '<div class="stat-card' + ac(null) + '" onclick="setStatusFilter(null)">' +
-      '<div class="stat-label">' + ICONS.total + ' Total Tests</div>' +
-      '<div class="stat-value">' + d.total_tests + '</div>' +
-      '<div class="stat-sub">' + d.ran + ' run</div>' +
-      '<div class="stat-bar"><div class="stat-bar-fill" style="width:100%;background:linear-gradient(90deg,#ef5f17,#c94c0e)"></div></div>' +
-    '</div>' +
-    '<div class="stat-card' + ac('pass') + '" onclick="setStatusFilter(\'pass\')">' +
-      '<div class="stat-label">' + ICONS.pass + ' Passed</div>' +
-      '<div class="stat-value" style="color:#2e7a32">' + d.passed + '</div>' +
-      '<div class="stat-sub">' + pct + '%</div>' +
-      '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + pct + '%;background:linear-gradient(90deg,#3a963f,#2e7a32)"></div></div>' +
-    '</div>' +
-    '<div class="stat-card' + ac('fail') + '" onclick="setStatusFilter(\'fail\')">' +
-      '<div class="stat-label">' + ICONS.fail + ' Failed</div>' +
-      '<div class="stat-value" style="color:#d32f2f">' + d.failed + '</div>' +
-      '<div class="stat-sub">' + fpct + '%</div>' +
-      '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + fpct + '%;background:linear-gradient(90deg,#d32f2f,#a82424)"></div></div>' +
-    '</div>' +
-    '<div class="stat-card' + ac('skipped') + '" onclick="setStatusFilter(\'skipped\')">' +
-      '<div class="stat-label">' + ICONS.notTested + ' Skipped</div>' +
-      '<div class="stat-value" style="color:#697b8d">' + d.skipped + '</div>' +
-      '<div class="stat-sub">' + spct + '%</div>' +
-      '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + spct + '%;background:linear-gradient(90deg,#9aa8b6,#697b8d)"></div></div>' +
-    '</div>' +
-    '<div class="stat-card' + ac('flaky') + '" onclick="setStatusFilter(\'flaky\')">' +
-      '<div class="stat-label">' + ICONS.notTested + ' Flaky</div>' +
-      '<div class="stat-value" style="color:#b8900f">' + d.flaky + '</div>' +
-      '<div class="stat-sub">' + npct + '%</div>' +
-      '<div class="stat-bar"><div class="stat-bar-fill" style="width:' + npct + '%;background:linear-gradient(90deg,#efbf17,#b8900f)"></div></div>' +
-    '</div>' +
-    '<div class="stat-card">' +
-      '<div class="stat-label">' + ICONS.clock + ' Total Runtime</div>' +
-      '<div class="stat-value" style="font-size:22px">' + d.total_duration + '</div>' +
-      '<div class="stat-sub">' + (d.workers ? d.workers + ' in parallel' : 'all tests') + '</div>' +
-    '</div>';
+    statCard(null, ICONS.total, 'Total', d.total_tests, 'c-orange', d.ran + ' ran', 100, 'bg-orange') +
+    statCard('pass', ICONS.pass, 'Passed', d.passed, 'c-green', pct(d.passed) + '%', pct(d.passed), 'bg-green') +
+    statCard('fail', ICONS.fail, 'Failed', d.failed, 'c-red', pct(d.failed) + '%', pct(d.failed), 'bg-red') +
+    statCard('skipped', ICONS.skipped, 'Skipped', d.skipped, 'c-grey', pct(d.skipped) + '%', pct(d.skipped), 'bg-grey') +
+    statCard('flaky', ICONS.flaky, 'Flaky', d.flaky, 'c-amber', pct(d.flaky) + '%', pct(d.flaky), 'bg-amber') +
+    statCard(undefined, ICONS.clock, 'Runtime', d.total_duration, 'c-orange', d.workers ? d.workers + ' in parallel' : 'all tests');
 }
 
 
-/* ── Groups Grid ── */
+/* ── Cards ── */
 
-function statusBadgeFor(failed, notTested, skipped) {
-  if (failed > 0)        return { cls: 'fail',       html: ICONS.xSmall + ' ' + failed + ' Failed' };
-  if (notTested > 0)     return { cls: 'not-tested', html: ICONS.notTestedSmall + ' ' + notTested + ' Flaky' };
-  if (skipped > 0)       return { cls: 'skipped',    html: ICONS.notTestedSmall + ' ' + skipped + ' Skipped' };
-  return                        { cls: 'pass',       html: ICONS.checkSmall + ' All Passed' };
+function countStatuses(tests) {
+  var c = { pass: 0, fail: 0, flaky: 0, skipped: 0 };
+  tests.forEach(function (t) { if (c[t.overall_status] !== undefined) c[t.overall_status]++; });
+  return c;
+}
+
+function statusPill(c) {
+  if (c.fail)    return '<span class="pill fail">' + ICONS.xSmall + c.fail + ' failed</span>';
+  if (c.flaky)   return '<span class="pill flaky">' + ICONS.notTestedSmall + c.flaky + ' flaky</span>';
+  if (c.skipped) return '<span class="pill skipped">' + ICONS.minusSmall + c.skipped + ' skipped</span>';
+  return '<span class="pill pass">' + ICONS.checkSmall + 'All passed</span>';
+}
+
+function groupCard(name, iconHtml, tests, metaHtml, extraCls, onclick) {
+  var card = document.createElement('div');
+  card.className = 'group-card' + (extraCls ? ' ' + extraCls : '');
+  card.onclick = onclick;
+  card.innerHTML =
+    '<div class="group-top">' +
+      '<div class="group-icon">' + iconHtml + '</div>' +
+      '<div class="group-name">' + escapeHtml(name) + '</div>' +
+      '<span class="badge">' + tests.length + '</span>' +
+    '</div>' +
+    '<div class="group-meta">' + metaHtml + '</div>' +
+    statusPill(countStatuses(tests));
+  return card;
 }
 
 function renderGroups() {
   var grid = document.getElementById('groups-grid');
   grid.innerHTML = '';
-  var hasResults = false;
-
   Object.keys(DATA.groups).forEach(function (groupName) {
-    var group    = DATA.groups[groupName];
+    var group = DATA.groups[groupName];
     var filtered = getFilteredTopGroupTests(groupName);
     if (!filtered.length) return;
-
-    hasResults = true;
-    var failed = 0, notTested = 0, skipped = 0;
-    filtered.forEach(function (t) {
-      if (t.overall_status === 'fail')            failed++;
-      else if (t.overall_status === 'flaky') notTested++;
-      else if (t.overall_status === 'skipped')    skipped++;
-    });
-
-    var status = statusBadgeFor(failed, notTested, skipped);
-    var subCount = Object.keys(group.subgroups).length;
-    var hasNesting = subCount > 1 || (subCount === 1 && Object.keys(group.subgroups)[0] !== '');
-    var subHint = hasNesting ? '<div class="group-meta">' + ICONS.file + ' ' + subCount + ' folder' + (subCount === 1 ? '' : 's') + '</div>' : '';
-
-    var card = document.createElement('div');
-    card.className = 'group-card';
-    card.onclick = function () { openGroup(groupName); };
-    card.innerHTML =
-      '<div class="group-name">' + escapeHtml(group.name) + '</div>' +
-      (group.group_id ? '<div class="group-id">' + group.group_id + '</div>' : '') +
-      subHint +
-      '<div class="group-meta">' + ICONS.time + ' ' + group.duration + '</div>' +
-      '<div class="group-status ' + status.cls + '">' + status.html + '</div>' +
-      '<div class="badge">' + filtered.length + '</div>';
-    grid.appendChild(card);
+    var areas = Object.keys(group.subgroups).length;
+    grid.appendChild(groupCard(group.name, ICONS[GROUP_ICONS[groupName]] || ICONS.folder, filtered,
+      '<span>' + ICONS.folder + areas + ' area' + (areas === 1 ? '' : 's') + '</span>' +
+      '<span>' + ICONS.time + group.duration + '</span>',
+      '', function () { openGroup(groupName); }));
   });
 
-  if (!hasResults) {
-    var label;
-    if (activeStatusFilter === 'fail')            label = 'No failed tests found';
-    else if (activeStatusFilter === 'pass')       label = 'No passed tests found';
-    else if (activeStatusFilter === 'flaky')      label = 'No flaky tests';
-    else if (document.getElementById('search').value)
-      label = 'No tests matching "' + escapeHtml(document.getElementById('search').value) + '"';
-    else
-      label = 'No test results published yet.';
-    grid.innerHTML =
-      '<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-secondary)">' +
-        '<div style="font-size:48px;margin-bottom:16px;opacity:.4">📋</div>' +
-        '<div style="font-size:16px;font-weight:600;margin-bottom:6px">' + label + '</div>' +
-        '<div style="font-size:13px;opacity:.7">' +
-          (activeStatusFilter ? 'Click the filter again to clear it' : '') +
-        '</div>' +
-      '</div>';
+  if (!grid.children.length) {
+    var q = document.getElementById('search').value;
+    var label = activeStatusFilter ? 'No ' + activeStatusFilter + ' tests' :
+      q ? 'No tests matching "' + escapeHtml(q) + '"' : 'No test results published yet.';
+    grid.innerHTML = emptyState(ICONS.search, label, activeStatusFilter ? 'Click the filter again to clear it' : '');
   }
 }
 
 
-/* ── Group Modal ── */
+/* ── Modal ── */
 
 function openGroup(name) {
   var group = DATA.groups[name];
   if (!group) return;
   var subNames = Object.keys(group.subgroups);
-  var hasNesting = subNames.length > 1 || (subNames.length === 1 && subNames[0] !== '');
-  if (hasNesting) {
-    openSubgroupList(name);
-  } else {
-    openTestList(name, subNames[0] || '');
-  }
+  if (subNames.length > 1) openSubgroupList(name);
+  else openTestList(name, subNames[0] || '');
 }
 
-function openSubgroupList(topName) {
-  var group = DATA.groups[topName];
-  if (!group) return;
-  modalContext = { top: topName, sub: null };
-
-  document.getElementById('modal-title').innerHTML = escapeHtml(group.name);
-  document.getElementById('modal-meta').innerHTML =
-    (group.group_id ? '<span class="modal-id">' + escapeHtml(group.group_id) + '</span>' : '') +
-    ICONS.time + ' ' + group.duration +
-    ' &middot; ' + Object.keys(group.subgroups).length + ' folders' +
-    ' &middot; ' + group.total + ' tests';
-
-  var body = document.getElementById('modal-body');
-  body.innerHTML = '';
-
-  var subgrid = document.createElement('div');
-  subgrid.className = 'subgroups-grid';
-
-  Object.keys(group.subgroups).sort(function (a, b) {
-    var sa = group.subgroups[a].group_id || a;
-    var sb = group.subgroups[b].group_id || b;
-    return sa.localeCompare(sb, undefined, { numeric: true });
-  }).forEach(function (subName) {
-    var filtered = getFilteredSubgroupTests(topName, subName);
-    if (!filtered.length) return;
-    var sg = group.subgroups[subName];
-    var failed = 0, notTested = 0, skipped = 0;
-    filtered.forEach(function (t) {
-      if (t.overall_status === 'fail')            failed++;
-      else if (t.overall_status === 'flaky') notTested++;
-      else if (t.overall_status === 'skipped')    skipped++;
-    });
-    var status = statusBadgeFor(failed, notTested, skipped);
-
-    var card = document.createElement('div');
-    card.className = 'group-card subgroup-card';
-    card.onclick = function () { openTestList(topName, subName); };
-    card.innerHTML =
-      '<div class="group-name">' + escapeHtml(sg.name || '(root)') + '</div>' +
-      (sg.group_id ? '<div class="group-id">' + escapeHtml(sg.group_id) + '</div>' : '') +
-      '<div class="group-meta">' + ICONS.time + ' ' + sg.duration + '</div>' +
-      '<div class="group-status ' + status.cls + '">' + status.html + '</div>' +
-      '<div class="badge">' + filtered.length + '</div>';
-    subgrid.appendChild(card);
-  });
-
-  body.appendChild(subgrid);
+function showModal(title, backHtml, metaHtml) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-back-slot').innerHTML = backHtml || '';
+  document.getElementById('modal-meta').innerHTML = metaHtml;
+  document.getElementById('modal-body').scrollTop = 0;
   document.getElementById('modal-overlay').classList.add('active');
   document.body.style.overflow = 'hidden';
 }
 
-function escapeHtml(s) {
-  return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+function openSubgroupList(topName) {
+  var group = DATA.groups[topName];
+  modalContext = { top: topName, sub: null };
+  var body = document.getElementById('modal-body');
+  body.innerHTML = '';
+  var grid = document.createElement('div');
+  grid.className = 'subgroups-grid';
+  Object.keys(group.subgroups).sort().forEach(function (subName) {
+    var filtered = getFilteredSubgroupTests(topName, subName);
+    if (!filtered.length) return;
+    grid.appendChild(groupCard(subName || '(root)', ICONS.folder, filtered,
+      '<span>' + ICONS.time + group.subgroups[subName].duration + '</span>',
+      'subgroup-card', function () { openTestList(topName, subName); }));
+  });
+  body.appendChild(grid);
+  showModal(group.name, '',
+    '<span>' + ICONS.folder + Object.keys(group.subgroups).length + ' areas</span>' +
+    '<span>' + ICONS.list + group.total + ' tests</span>' +
+    '<span>' + ICONS.time + group.duration + '</span>');
 }
 
 function openTestList(topName, subName) {
   var group = DATA.groups[topName];
-  if (!group) return;
-  var sub = group.subgroups[subName];
+  var sub = group && group.subgroups[subName];
   if (!sub) return;
   var tests = getFilteredSubgroupTests(topName, subName);
   if (!tests.length) return;
-
   modalContext = { top: topName, sub: subName };
 
-  var subNames = Object.keys(group.subgroups);
-  var hasNesting = subNames.length > 1 || (subNames.length === 1 && subNames[0] !== '');
-  var displayName = hasNesting ? group.name + ' / ' + (sub.name || '(root)') : group.name;
-  var displayId   = sub.group_id || group.group_id || '';
-  var backBtn = hasNesting
-    ? '<button class="modal-back" onclick="openSubgroupList(\'' + topName.replace(/'/g, "\\'") + '\')" title="Back to folders">&larr;</button>'
+  var nested = Object.keys(group.subgroups).length > 1;
+  var back = nested
+    ? '<button class="icon-btn" title="Back to areas" onclick="openSubgroupList(\'' + topName.replace(/'/g, "\\'") + '\')">' + ICONS.back + '</button>'
     : '';
-
-  var passed = 0, failed = 0, notTested = 0, skipped = 0;
-  tests.forEach(function (t) {
-    if (t.overall_status === 'pass')            passed++;
-    else if (t.overall_status === 'fail')       failed++;
-    else if (t.overall_status === 'flaky') notTested++;
-      else if (t.overall_status === 'skipped')    skipped++;
-  });
-
-  var headerStatusClass, headerStatusText;
-  if (failed > 0) {
-    headerStatusClass = 'fail';
-    headerStatusText  = failed + ' Failed';
-  } else if (notTested > 0) {
-    headerStatusClass = 'not-tested';
-    headerStatusText  = notTested + ' Flaky';
-  } else if (skipped > 0) {
-    headerStatusClass = 'skipped';
-    headerStatusText  = skipped + ' Skipped';
-  } else {
-    headerStatusClass = 'pass';
-    headerStatusText  = 'All Passed';
-  }
-
-  document.getElementById('modal-title').innerHTML = backBtn + escapeHtml(displayName);
-  document.getElementById('modal-meta').innerHTML =
-    (displayId ? '<span class="modal-id">' + escapeHtml(displayId) + '</span>' : '') +
-    ICONS.time + ' ' + sub.duration +
-    ' <span class="group-status ' + headerStatusClass + '">' + headerStatusText + '</span> ' +
-    tests.length + ' tests';
 
   var body = document.getElementById('modal-body');
   body.innerHTML = '';
+  var list = document.createElement('div');
+  list.className = 'test-list';
 
   tests.forEach(function (test, idx) {
+    var st = STATUS[test.overall_status] || { label: '?', cls: '' };
     var row = document.createElement('div');
-    row.className = 'test-row';
-    if (test.overall_status === 'not_tested') row.className += ' not-tested';
+    row.className = 'test-row ' + st.cls;
     row.id = 'test-row-' + idx;
-
-    var badgeLabel, badgeClass;
-    if (test.overall_status === 'pass')            { badgeLabel = 'PASS';    badgeClass = 'pass'; }
-    else if (test.overall_status === 'fail')       { badgeLabel = 'FAIL';    badgeClass = 'fail'; }
-    else if (test.overall_status === 'skipped')    { badgeLabel = 'SKIPPED'; badgeClass = 'skipped'; }
-    else if (test.overall_status === 'flaky')      { badgeLabel = 'FLAKY';   badgeClass = 'not-tested'; }
-    else                                           { badgeLabel = 'UNKNOWN'; badgeClass = ''; }
-
-    var detailHtml;
-    if (test.overall_status === 'not_tested') {
-      detailHtml =
-        '<div class="test-description">' + test.test_description + '</div>' +
-        (test.source_path
-          ? '<div class="not-tested-path">' + ICONS.file + ' ' + test.source_path + '</div>'
-          : '');
-    } else {
-      detailHtml = renderTestDetail(test);
-    }
-
-    var headerOnclick = test.overall_status === 'not_tested'
-      ? ''
-      : ' onclick="toggleTest(' + idx + ')"';
-    var chevronHtml = test.overall_status === 'not_tested'
-      ? ''
-      : '<div class="test-chevron">' + ICONS.chevron + '</div>';
-    var metaHtml = test.overall_status === 'not_tested'
-      ? '<span style="color:#b8900f;font-weight:600">Not Tested</span>'
-      : '<span style="display:flex;align-items:center;gap:4px">' + ICONS.time + ' ' + test.duration + '</span>' +
-        '<span>' + formatTime(test.started_at) + '</span>';
-
     row.innerHTML =
-      '<div class="test-row-header"' + headerOnclick + '>' +
-        '<div class="test-badge ' + badgeClass + '">' + badgeLabel + '</div>' +
+      '<div class="test-row-header" onclick="toggleTest(' + idx + ')">' +
+        '<span class="test-badge ' + st.cls + '">' + st.label + '</span>' +
         '<div class="test-info">' +
-          '<div class="name">' + escapeHtml(test.test_name) + '</div>' +
-                  '</div>' +
-        '<div class="test-meta">' + metaHtml + '</div>' +
-        chevronHtml +
+          '<div class="name">' + escapeHtml(test.test_name) + (test.smoke ? '<span class="tag-smoke">SMOKE</span>' : '') + '</div>' +
+          (test.test_description ? '<div class="summary">' + escapeHtml(test.test_description) + '</div>' : '') +
+        '</div>' +
+        '<div class="test-meta">' + ICONS.time + test.duration + '</div>' +
+        '<div class="test-chevron">' + ICONS.chevron + '</div>' +
       '</div>' +
-      '<div class="test-detail">' + detailHtml + '</div>';
-
-    body.appendChild(row);
+      '<div class="test-detail">' + renderTestDetail(test) + '</div>';
+    list.appendChild(row);
   });
+  body.appendChild(list);
 
   body.querySelectorAll('.shot-thumb').forEach(function (btn) {
     btn.addEventListener('click', function (e) {
@@ -512,59 +391,172 @@ function openTestList(topName, subName) {
       openScreenshot(this.getAttribute('data-src'), this.getAttribute('data-cap'));
     });
   });
-  body.querySelectorAll('.step-screenshot-btn').forEach(function (btn) {
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      openScreenshot(this.getAttribute('data-src'), this.getAttribute('data-cap'));
-    });
-  });
-  body.querySelectorAll('.test-video-btn').forEach(function (btn) {
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      openVideo(this.getAttribute('data-video'));
-    });
-  });
 
-  document.getElementById('modal-overlay').classList.add('active');
-  document.body.style.overflow = 'hidden';
+  // A single failing test opens straight away.
+  if (tests.length === 1 || (activeStatusFilter === 'fail' && tests.length < 4)) {
+    list.querySelectorAll('.test-row').forEach(function (r) { r.classList.add('open'); });
+  }
+
+  showModal(nested ? group.name + ' / ' + (sub.name || '(root)') : group.name, back,
+    statusPill(countStatuses(tests)) +
+    '<span>' + ICONS.list + tests.length + ' tests</span>' +
+    '<span>' + ICONS.time + sub.duration + '</span>');
 }
 
+
+/* ── Test detail ── */
+
+var HTTP_MEANING = {
+  400: 'the server rejected the request as invalid',
+  401: 'the user was not signed in (session expired or login failed)',
+  403: 'the user is not allowed to do this',
+  404: 'the record or page was not found',
+  409: 'the request clashed with existing data',
+  500: 'the server crashed while handling it',
+  502: 'the server was down or restarting',
+  503: 'the server was down or restarting',
+  504: 'the server took too long to answer',
+};
+
+function shortValue(v) {
+  v = String(v || '').trim();
+  return v.length > 160 ? v.slice(0, 160) + '…' : v;
+}
+
+function describeTarget(text) {
+  var m = text.match(/getBy(Role|Text|Label|Placeholder|TestId|Title)\(([^)]*)\)/);
+  if (m) {
+    var what = { Role: '', Text: 'the text ', Label: 'the field ', Placeholder: 'the field ', TestId: 'the element ', Title: 'the element ' }[m[1]];
+    var role = m[1] === 'Role' ? m[2].match(/^'(\w+)'/) : null;
+    var name = m[2].match(/name:\s*'([^']+)'/) || m[2].match(/'([^']+)'/);
+    if (role) return 'the ' + role[1] + (name && name[1] !== role[1] ? ' "' + name[1] + '"' : '');
+    return what + (name ? '"' + name[1] + '"' : m[2]);
+  }
+  m = text.match(/locator\('([^']+)'\)/);
+  return m ? 'the element ' + m[1] : '';
+}
+
+/** Turns a Playwright error into one plain sentence. */
+function explainError(test) {
+  var err = test.error || '';
+  var api = err.match(/(GET|POST|PUT|DELETE|PATCH) (\/api\/\S+) -> (\d{3}):?\s*([^\n]*)/);
+  if (api) {
+    var meaning = HTTP_MEANING[api[3]] || 'the server returned an error';
+    return 'The app\'s server answered <b>' + api[3] + '</b> to ' + api[1] + ' ' + escapeHtml(api[2]) +
+      ': ' + meaning + '.' + (api[4] ? ' Server message: "' + escapeHtml(shortValue(api[4])) + '".' : '');
+  }
+  var exp = err.match(/Expected(?: pattern| value| string| substring)?:\s*([^\n]+)/);
+  var rec = err.match(/Received(?: string| value| array| object)?:\s*([^\n]+)/);
+  var target = describeTarget(err);
+  if (/toBeVisible|toBeAttached/.test(err) || (/waiting for/.test(err) && target && !exp)) {
+    var secs = (err.match(/Timeout:? (\d+)\s?ms/i) || err.match(/(\d+)ms exceeded/) || [])[1];
+    return 'Expected ' + escapeHtml(target || 'an element') + ' on the page, but it did not show up' +
+      (secs ? ' within ' + Math.round(secs / 1000) + ' s' : '') + '.';
+  }
+  if (exp && rec) {
+    return 'The test expected <b>' + escapeHtml(shortValue(exp[1])) + '</b>' +
+      (target ? ' in ' + escapeHtml(target) : '') + ', but the app gave <b>' + escapeHtml(shortValue(rec[1])) + '</b>.';
+  }
+  var timeout = err.match(/(\d+)ms exceeded/);
+  if (timeout) {
+    return (target ? 'Could not reach ' + escapeHtml(target) : 'A step did not finish') +
+      ' within ' + Math.round(timeout[1] / 1000) + ' s. The page was probably slow, stuck, or the element changed.';
+  }
+  var first = err.split('\n').find(function (l) { return l.trim(); }) || 'Unknown error';
+  return escapeHtml(first.replace(/^Error:\s*/, ''));
+}
+
+function isApiCall(s) { return s.kind === 'action' && /^(GET|POST|PUT|DELETE|PATCH) /.test(s.title); }
+
+function plainStep(s) {
+  if (s.kind === 'check') {
+    var m = s.title.match(/^Expect "(?:poll )?(\w+)"/);
+    return m ? 'Check ' + m[1].replace(/^to/, '').replace(/([A-Z])/g, ' $1').trim().toLowerCase() : s.title;
+  }
+  return s.title.replace(/^(Click|Fill|Navigate to|Press|Select option|Check|Wait for)\b/, '$1');
+}
+
+function fmtMs(ms) { return ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : ms + ' ms'; }
+
 function renderTestDetail(test) {
-  var checks = test.steps.filter(function (s) { return s.kind === 'check'; }).length;
+  var st = test.overall_status;
+  var failedStep = test.steps.filter(function (s) { return s.failed; }).pop();
+  var flow = test.steps.filter(function (s) { return !isApiCall(s); });
+  var calls = test.steps.filter(isApiCall);
+  var checks = test.steps.filter(function (s) { return s.kind === 'check'; });
   var html = '';
-  if (test.test_description) html += '<div class="test-description">' + escapeHtml(test.test_description) + '</div>';
-  html += '<div class="detail-meta">' +
-    (test.file ? '<span class="detail-file">' + ICONS.file + ' ' + escapeHtml(test.file) + '</span>' : '') +
-    (test.steps.length ? '<span>' + (test.steps.length - checks) + ' actions · ' + checks + ' checks</span>' : '') +
+
+  html += '<div><div class="section-label">' + ICONS.info + 'What this test checks</div>' +
+    (test.test_description
+      ? '<div class="test-description">' + escapeHtml(test.test_description) + '</div>'
+      : '<div class="test-description missing">No description yet. Title: ' + escapeHtml(test.test_name) + '</div>') +
   '</div>';
-  if (test.error) {
-    html += '<div class="detail-label">' + (test.overall_status === 'flaky' ? 'First attempt failed with' : 'Failed with') + '</div>' +
-      '<pre class="detail-error">' + escapeHtml(test.error) + '</pre>';
+
+  if (st === 'fail' || st === 'flaky') {
+    html += '<div class="callout ' + st + '">' + (st === 'fail' ? ICONS.fail : ICONS.flaky) + '<div class="callout-body">' +
+      '<div class="callout-title">' + (st === 'fail' ? 'Why it failed' : 'Failed on the first try, passed on retry') + '</div>' +
+      explainError(test) +
+      (failedStep ? '<div>Failed at: <b>' + escapeHtml(failedStep.code || plainStep(failedStep)) + '</b>' + (failedStep.at ? ' (' + escapeHtml(failedStep.at) + ')' : '') + '</div>' : '') +
+      '<details class="raw"><summary>Technical error</summary><pre class="detail-error">' + escapeHtml(test.error) + '</pre></details>' +
+    '</div></div>';
+  } else if (st === 'pass') {
+    html += '<div class="callout pass">' + ICONS.pass + '<div class="callout-body">' +
+      '<div class="callout-title">Passed</div>' +
+      (checks.length ? checks.length + ' check' + (checks.length === 1 ? '' : 's') + ' confirmed' : 'Finished without errors') +
+      (calls.length ? ' after ' + calls.length + ' request' + (calls.length === 1 ? '' : 's') + ' to the app' : '') +
+      ', in ' + test.duration + '.' +
+    '</div></div>';
+  } else if (st === 'skipped') {
+    html += '<div class="callout flaky">' + ICONS.skipped + '<div class="callout-body"><div class="callout-title">Skipped</div>' +
+      escapeHtml(test.skip_reason || 'Not run in this pass.') + '</div></div>';
   }
+
+  if (test.notes.length) {
+    html += '<div class="notes">' + test.notes.map(function (n) {
+      return '<span class="pill note">' + ICONS.notTestedSmall + escapeHtml(n) + '</span>';
+    }).join('') + '</div>';
+  }
+
   if (test.shots.length) {
-    html += '<div class="detail-label">Screenshots</div><div class="shot-list">' +
+    html += '<div><div class="section-label">' + ICONS.image + 'Proof: screenshots</div><div class="shot-list">' +
       test.shots.map(function (src, i) {
-        var cap = test.test_name + (test.shots.length > 1 ? ' (' + (i + 1) + ')' : '');
-        return '<button class="shot-thumb" data-src="' + escapeHtml(src) + '" data-cap="' + escapeHtml(cap) + '">' +
-          '<img src="' + escapeHtml(src) + '" alt="Screenshot" loading="lazy"></button>';
-      }).join('') + '</div>';
+        var cap = test.shots.length > 1 ? 'Screenshot ' + (i + 1) + ' of ' + test.shots.length : 'Screenshot';
+        return '<button class="shot-thumb" data-src="' + escapeHtml(src) + '" data-cap="' + escapeHtml(test.test_name + ' · ' + cap) + '">' +
+          '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(cap) + '" loading="lazy"><span>' + cap + '</span></button>';
+      }).join('') + '</div></div>';
   }
-  if (test.steps.length) {
-    html += '<div class="detail-label">What it did</div><ol class="step-list">' +
-      test.steps.map(function (s) {
-        return '<li class="step-item ' + s.kind + (s.failed ? ' failed' : '') + '">' +
-          '<span class="step-kind">' + (s.kind === 'check' ? 'CHECK' : s.kind === 'step' ? 'STEP' : 'ACTION') + '</span>' +
-          '<div class="step-body">' +
-            '<div class="step-title">' + escapeHtml(s.title) + (s.count > 1 ? ' <span class="step-count">×' + s.count + '</span>' : '') + '</div>' +
-            (s.code ? '<code class="step-code">' + escapeHtml(s.code) + '</code>' : '') +
-          '</div>' +
-          '<span class="step-ms">' + (s.ms >= 1000 ? (s.ms / 1000).toFixed(1) + ' s' : s.ms + ' ms') + '</span>' +
-        '</li>';
-      }).join('') + '</ol>';
-  } else if (test.overall_status !== 'skipped') {
-    html += '<div class="detail-label">No step details in this run.</div>';
+
+  if (flow.length) {
+    html += '<div><div class="section-label">' + ICONS.list + 'Proof: steps and checks</div><ol class="check-list">' +
+      flow.map(function (s) {
+        var ico = s.failed ? ICONS.xSmall : s.kind === 'check' ? ICONS.checkSmall : ICONS.dotSmall;
+        return '<li class="check-item ' + s.kind + (s.failed ? ' failed' : '') + '">' + ico +
+          '<div class="check-text">' + escapeHtml(plainStep(s)) + (s.count > 1 ? '<span class="step-count">×' + s.count + '</span>' : '') +
+            (s.code ? '<code class="check-code">' + escapeHtml(s.code) + '</code>' : '') + '</div>' +
+          '<span class="check-ms">' + fmtMs(s.ms) + '</span></li>';
+      }).join('') + '</ol></div>';
   }
+
+  if (calls.length) {
+    html += '<details class="raw"><summary>Requests to the app (' + calls.length + ')</summary><ul class="call-list">' +
+      calls.map(function (s) {
+        return '<li class="call-item' + (s.failed ? ' failed' : '') + '">' + escapeHtml(s.title.replace(/"/g, '')) +
+          (s.count > 1 ? '<span class="step-count">×' + s.count + '</span>' : '') +
+          '<span class="check-ms">' + fmtMs(s.ms) + '</span></li>';
+      }).join('') + '</ul></details>';
+  }
+
+  html += '<div class="detail-meta">' +
+    (test.file ? '<span>' + ICONS.file + escapeHtml(test.file) + '</span>' : '') +
+    (test.started_at ? '<span>' + ICONS.calendar + formatTime(test.started_at) + '</span>' : '') +
+    '<span>' + ICONS.time + test.duration + '</span>' +
+  '</div>';
   return html;
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function closeModal() {
@@ -578,7 +570,7 @@ function toggleTest(idx) {
 }
 
 
-/* ── Screenshot Overlay ── */
+/* ── Screenshot viewer ── */
 
 function openScreenshot(src, caption) {
   document.getElementById('screenshot-img').src = src;
@@ -590,33 +582,6 @@ function closeScreenshot() {
   document.getElementById('screenshot-overlay').classList.remove('active');
   document.getElementById('screenshot-img').src = '';
 }
-
-
-/* ── Video Overlay ── */
-
-function openVideo(src) {
-  var player = document.getElementById('video-player');
-  player.src = src;
-  player.playbackRate = 1;
-  document.querySelectorAll('.video-controls button').forEach(function (b) { b.classList.remove('active'); });
-  document.querySelectorAll('.video-controls button')[1].classList.add('active');
-  document.getElementById('video-overlay').classList.add('active');
-  player.play();
-}
-
-function closeVideo() {
-  var player = document.getElementById('video-player');
-  player.pause();
-  player.src = '';
-  document.getElementById('video-overlay').classList.remove('active');
-}
-
-function setSpeed(rate, btn) {
-  document.getElementById('video-player').playbackRate = rate;
-  document.querySelectorAll('.video-controls button').forEach(function (b) { b.classList.remove('active'); });
-  btn.classList.add('active');
-}
-
 
 /* ── Utilities ── */
 

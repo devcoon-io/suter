@@ -3,7 +3,7 @@ import { createProject, deleteProject } from '../../src/data/projects';
 
 // Silo refill order. Created over the API with no supplier, because a supplier gets a mail.
 test.describe('orders (UI)', () => {
-  test('silo order is found, confirmed and removed @smoke', async ({ tenant, openAs, uniq, cleanup }, info) => {
+  test('silo order is found, confirmed and removed @smoke', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET. A silo refill order of 5 t is set up for a new test project (no supplier, so no e-mail). Opens Projects > Orders and searches the order number: the order and its silo serial number are listed. Opens the order, confirms it, then deletes it. Passes when the order becomes confirmed, is gone after deleting, and nothing else was saved.' } }, async ({ tenant, openAs, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const project = await createProject(api, { subName: uniq('Order') });
     cleanup('project', () => deleteProject(api, project));

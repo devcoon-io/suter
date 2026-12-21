@@ -3,7 +3,7 @@ import { createProject, deleteProject, getProject } from '../../src/data/project
 import { createNote, deliveries, freeHeaters } from '../../src/data/devices';
 
 test.describe('material list approval page', () => {
-  test('a delivery note is confirmed and then approved from the approval page', async ({ tenant, openAs, uniq, cleanup }, info) => {
+  test('a delivery note is confirmed and then approved from the approval page', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET with a new active project that has an open delivery note for one free heater. Opens the Material list approval page searched by the project name: the row has Confirm but no Approve yet. Confirms (saving the dialog), then approves. Passes when the note goes to confirmed and then approved, the row leaves the list, and the heater is on the project\'s material list.' } }, async ({ tenant, openAs, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const name = uniq('Approval Page');
     const p = await createProject(api, { subName: name, state: 'active' });

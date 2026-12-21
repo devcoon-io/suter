@@ -6,7 +6,7 @@ import { ProjectPage } from '../../src/ui/project';
 // Never clicked here: "Preparation" (emails the invoicing reminder list), "Approve prepayment" (mail),
 // and the dashboard refresh (Abacus sync). Our projects have no abacusId, so an invoice stays in the DB.
 test.describe('invoicing (UI)', () => {
-  test('rental is billed per day and can be invoiced @smoke', async ({ tenant, openAs, uniq, cleanup }, info) => {
+  test('rental is billed per day and can be invoiced @smoke', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET with a test project that has one heater on site for 11 days at CHF 151 a day, marked as prepared for invoicing. On the project page the Rental equipment and Total rows show 1\'661.00 not yet billed, 0.00 billed and 1\'661.00 in total; the user clicks Invoice and confirms. Passes when one invoice of 1\'661.00 for equipment is saved and nothing else, and the Rental equipment row then shows 0.00 not yet billed and 1\'661.00 billed.' } }, async ({ tenant, openAs, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const { project: p, note } = await rentedHeater(api, uniq('Invoice UI'), cleanup, info.parallelIndex);
     cleanup('undo delivery', () => undoDelivery(api, note));

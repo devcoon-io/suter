@@ -1,92 +1,40 @@
 /**
- * Suter Test Dashboard — SVG Icon Library
+ * Suter Test Dashboard — icons in the same style as the Workspace sidebar
+ * (Lucide shapes, 1.5px stroke, currentColor).
  */
 
+function icon(body, cls) {
+  return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+}
+
 var ICONS = {
-  total:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#ef5f17" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
-      '<rect x="3" y="3" width="7" height="7" rx="1"/>' +
-      '<rect x="14" y="3" width="7" height="7" rx="1"/>' +
-      '<rect x="3" y="14" width="7" height="7" rx="1"/>' +
-      '<rect x="14" y="14" width="7" height="7" rx="1"/>' +
-    '</svg>',
-
-  pass:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#3a963f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>' +
-      '<polyline points="22 4 12 14.01 9 11.01"/>' +
-    '</svg>',
-
-  fail:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#d32f2f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
-      '<circle cx="12" cy="12" r="10"/>' +
-      '<line x1="15" y1="9" x2="9" y2="15"/>' +
-      '<line x1="9" y1="9" x2="15" y2="15"/>' +
-    '</svg>',
-
-  notTested:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#b8900f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
-      '<circle cx="12" cy="12" r="10"/>' +
-      '<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>' +
-      '<line x1="12" y1="17" x2="12.01" y2="17"/>' +
-    '</svg>',
-
-  clock:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#00366d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
-      '<circle cx="12" cy="12" r="10"/>' +
-      '<polyline points="12 6 12 12 16 14"/>' +
-    '</svg>',
-
-  time:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<circle cx="12" cy="12" r="10"/>' +
-      '<polyline points="12 6 12 12 16 14"/>' +
-    '</svg>',
-
-  play:
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">' +
-      '<polygon points="5 3 19 12 5 21 5 3"/>' +
-    '</svg>',
-
-  camera:
-    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>' +
-      '<circle cx="12" cy="13" r="4"/>' +
-    '</svg>',
-
-  image:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>' +
-      '<circle cx="8.5" cy="8.5" r="1.5"/>' +
-      '<polyline points="21 15 16 10 5 21"/>' +
-    '</svg>',
-
-  chevron:
-    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
-      '<polyline points="9 18 15 12 9 6"/>' +
-    '</svg>',
-
-  checkSmall:
-    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
-      '<polyline points="20 6 9 17 4 12"/>' +
-    '</svg>',
-
-  xSmall:
-    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
-      '<line x1="18" y1="6" x2="6" y2="18"/>' +
-      '<line x1="6" y1="6" x2="18" y2="18"/>' +
-    '</svg>',
-
-  notTestedSmall:
-    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
-      '<circle cx="12" cy="12" r="10"/>' +
-      '<line x1="12" y1="8" x2="12" y2="13"/>' +
-      '<line x1="12" y1="16" x2="12.01" y2="16"/>' +
-    '</svg>',
-
-  file:
-    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>' +
-      '<polyline points="14 2 14 8 20 8"/>' +
-    '</svg>'
+  total:    icon('<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>'),
+  pass:     icon('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),
+  fail:     icon('<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>'),
+  skipped:  icon('<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>'),
+  flaky:    icon('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
+  clock:    icon('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'),
+  time:     icon('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', 'sm'),
+  calendar: icon('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>', 'sm'),
+  chevron:  icon('<path d="m6 9 6 6 6-6"/>'),
+  back:     icon('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>'),
+  close:    icon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
+  search:   icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
+  folder:   icon('<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>', 'sm'),
+  file:     icon('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>', 'sm'),
+  info:     icon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'),
+  image:    icon('<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>'),
+  list:     icon('<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>'),
+  globe:    icon('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>', 'sm'),
+  health:   icon('<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>'),
+  api:      icon('<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>'),
+  ui:       icon('<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>'),
+  play:     icon('<polygon points="6 3 20 12 6 21 6 3"/>', 'sm'),
 };
+
+ICONS.checkSmall     = icon('<path d="M20 6 9 17l-5-5"/>', 'sm');
+ICONS.xSmall         = icon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', 'sm');
+ICONS.notTestedSmall = icon('<path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/>', 'sm');
+ICONS.minusSmall     = icon('<path d="M5 12h14"/>', 'sm');
+ICONS.dotSmall       = icon('<circle cx="12" cy="12" r="3"/>', 'sm');

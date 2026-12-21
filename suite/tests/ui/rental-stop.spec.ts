@@ -3,7 +3,7 @@ import { daysAgo, equipmentBilling, rentedHeater } from '../../src/data/billing'
 import { ProjectPage, dmy } from '../../src/ui/project';
 
 test.describe('rental stop (UI)', () => {
-  test('switch on, add a 50 % stop for 3 days, see it billed, delete it @smoke', async ({ tenant, openAs, uniq, cleanup }, info) => {
+  test('switch on, add a 50 % stop for 3 days, see it billed, delete it @smoke', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET with a test project that has one heater on site for 11 days at CHF 151 a day (1\'661.00). Switches on Rental stop management and adds a billable rental stop for the heater from 6 to 4 days ago at 50 % charge (the estimate for 3 days goes from 0.00 to 226.50). Passes when the stop is listed with 3 days and equipment billing drops to 1\'434.50 (8 x 151 + 3 x 75.50), deleting the stop brings it back to 1\'661.00, and switching the feature off hides the Rental stop tab again.' } }, async ({ tenant, openAs, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const { project: p, heater, note } = await rentedHeater(api, uniq('Rental stop UI'), cleanup, info.parallelIndex);
     cleanup('undo delivery', () => api.delete(`materialList/${note._id}/log`));

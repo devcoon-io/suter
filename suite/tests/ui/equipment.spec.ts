@@ -5,7 +5,7 @@ import { freeHeaters, planHeater, unplan } from '../../src/data/devices';
 const idOf = (s: any) => String(s?._id ?? s);
 
 test.describe('equipment pages (UI)', () => {
-  test('silo detail shows the filling level in percent and amount', async ({ tenant, openAs, cleanup }) => {
+  test('silo detail shows the filling level in percent and amount', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET. Sets the test silo "QA2356 OIL-SYSTEM-003 Internal tank" to a 40 % filling level and opens its detail page. Passes when it shows 40% with an orange meter, the matching amount (40 % of the silo\'s capacity, in litres or tons) and today\'s date as time of last measurement. The old level is restored afterwards; skipped if the test silo is missing.' } }, async ({ tenant, openAs, cleanup }) => {
     const api = await tenant('SET');
     // No supplier, so no reminder mail. Not the tank silos.spec.ts uses.
     const silo = (await api.must<any[]>('GET', 'silos')).find((s) => s.serial === 'QA2356 OIL-SYSTEM-003 Internal tank');
@@ -25,7 +25,7 @@ test.describe('equipment pages (UI)', () => {
     await expect(row('Time stamp of last measurement')).toContainText(stamp);
   });
 
-  test('peripheral inventory marks stock faulty and writes the inventory log', async ({ tenant, openAs, cleanup }) => {
+  test('peripheral inventory marks stock faulty and writes the inventory log', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET, opens Equipment > Peripherals and opens the inventory dialog of the test peripheral "QA-PERI-3". Moves 1 item in one storage from Available to Faulty and clicks Update. Passes when that storage has one more faulty item with the same total quantity and the inventory log has an entry Available to Faulty, quantity 1. Stock and log are restored afterwards; skipped if the peripheral is missing.' } }, async ({ tenant, openAs, cleanup }) => {
     const api = await tenant('SET');
     const NAME = 'QA-PERI-3';
     const peri = (await api.must<any[]>('GET', 'peripherals')).find((x) => x.description === NAME);
@@ -74,7 +74,7 @@ test.describe('equipment pages (UI)', () => {
     );
   });
 
-  test('utilization lists a planned heater under Active for its project', async ({ tenant, companies, openAs, uniq, cleanup }, info) => {
+  test('utilization lists a planned heater under Active for its project', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET with a new active project that has one free warm-air heater planned on it. Opens Equipment > Utilization for warm air over the project\'s dates, then expands the heater\'s group and its Active row. Passes when the new project is listed there.' } }, async ({ tenant, companies, openAs, uniq, cleanup }, info) => {
     const api = await tenant('SET');
     const company = companies.find((c) => c.alias.toUpperCase() === 'SET')!._id;
     const groups = (await api.must<any>('GET', `utilizationEquipmentsGroup?companies=${company}&category=air`)).air ?? [];
