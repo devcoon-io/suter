@@ -45,7 +45,7 @@ test.describe('equipment pages (UI)', () => {
     const page = await openAs('super_user', '/devices/peripherals', { tenant: 'SET' });
     await page.locator('app-search-field input').fill(NAME);
     const item = page.getByRole('row').filter({ hasText: NAME }).first();
-    await item.locator('mat-icon', { hasText: /^\s*inventory\s*$/ }).click();
+    await item.locator('mat-icon[data-mat-icon-name="icon-clipboard-check"]').click();
     const dlg = page.getByRole('dialog').filter({ hasText: `${NAME} Inventory` });
     await expect(dlg).toBeVisible();
 

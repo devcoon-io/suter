@@ -10,7 +10,7 @@ function recordWrites(page: Page) {
 
 // Comments and opportunities are plain records: no mail, Abacus or ownCloud.
 test.describe('CRM (UI)', () => {
-  test('customer search finds the customer and opens its page @smoke', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET and opens Customers. Searches for a QA test customer by name and clicks the result. Passes when the customer\'s page opens with the customer name as its heading.' } }, async ({ tenant, openAs }) => {
+  test('customer search finds the customer and opens its page @smoke', { annotation: { type: 'description', description: 'Signs in as super user on tenant SET and opens Customers. Searches for a QA test customer by name and clicks the result. Passes when the customer\'s page opens with the customer name at the top.' } }, async ({ tenant, openAs }) => {
     const api = await tenant('SET');
     const customer = await qaCustomer(api);
     const page = await openAs('super_user', '/customers', { tenant: 'SET' });
@@ -19,7 +19,7 @@ test.describe('CRM (UI)', () => {
     await expect(link).toBeVisible();
     await link.click();
     await expect(page).toHaveURL(new RegExp(`/customers/view/${customer._id}`));
-    await expect(page.getByRole('heading', { level: 2, name: customer.name })).toBeVisible();
+    await expect(page.locator('.customer-name')).toHaveText(customer.name);
   });
 
   // Also sets the customer's follow-up date; the test keeps the one the form proposes.
@@ -31,7 +31,7 @@ test.describe('CRM (UI)', () => {
     const writes = recordWrites(page);
 
     await page.getByRole('textbox', { name: 'Subject' }).fill(subject);
-    await page.getByRole('combobox', { name: 'Type*' }).click();
+    await page.getByRole('combobox', { name: /^Type\*?$/ }).click();
     await page.getByRole('option', { name: 'Phone' }).click();
     await page.locator('.angular-editor-textarea').first().fill('QA call notes');
     await expect(page.getByRole('textbox', { name: 'Follow-up date' })).not.toBeEmpty();
